@@ -100,22 +100,21 @@ am__quote = @am__quote@
 install_sh = @install_sh@
 INCLUDES = $(all_includes)
 METASOURCES = AUTO
-noinst_LIBRARIES = liblinuxsamplergigengine.a
-liblinuxsamplergigengine_a_SOURCES = DiskThread.cpp DiskThread.h EGADSR.cpp EGADSR.h EGDecay.cpp EGDecay.h Engine.cpp Engine.h Filter.h InstrumentResourceManager.cpp InstrumentResourceManager.h Manipulator.h Stream.cpp Stream.h Voice.cpp Voice.h
+noinst_LTLIBRARIES = liblinuxsamplergigengine.la
+liblinuxsamplergigengine_la_SOURCES = DiskThread.cpp DiskThread.h EGADSR.cpp EGADSR.h EGDecay.cpp EGDecay.h Engine.cpp Engine.h Filter.h InstrumentResourceManager.cpp InstrumentResourceManager.h Manipulator.h Stream.cpp Stream.h Voice.cpp Voice.h
 subdir = src/engines/gig
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = $(top_builddir)/config.h
 CONFIG_CLEAN_FILES =
-LIBRARIES = $(noinst_LIBRARIES)
+LTLIBRARIES = $(noinst_LTLIBRARIES)
 
-liblinuxsamplergigengine_a_AR = $(AR) cru
-liblinuxsamplergigengine_a_LIBADD =
-am_liblinuxsamplergigengine_a_OBJECTS = DiskThread.$(OBJEXT) \
-	EGADSR.$(OBJEXT) EGDecay.$(OBJEXT) Engine.$(OBJEXT) \
-	InstrumentResourceManager.$(OBJEXT) Stream.$(OBJEXT) \
-	Voice.$(OBJEXT)
-liblinuxsamplergigengine_a_OBJECTS = \
-	$(am_liblinuxsamplergigengine_a_OBJECTS)
+liblinuxsamplergigengine_la_LDFLAGS =
+liblinuxsamplergigengine_la_LIBADD =
+am_liblinuxsamplergigengine_la_OBJECTS = DiskThread.lo EGADSR.lo \
+	EGDecay.lo Engine.lo InstrumentResourceManager.lo Stream.lo \
+	Voice.lo
+liblinuxsamplergigengine_la_OBJECTS = \
+	$(am_liblinuxsamplergigengine_la_OBJECTS)
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I$(top_builddir)
@@ -124,10 +123,11 @@ LDFLAGS = @LDFLAGS@
 LIBS = @LIBS@
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
-@AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/DiskThread.Po ./$(DEPDIR)/EGADSR.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/EGDecay.Po ./$(DEPDIR)/Engine.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/InstrumentResourceManager.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/Stream.Po ./$(DEPDIR)/Voice.Po
+@AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/DiskThread.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/EGADSR.Plo ./$(DEPDIR)/EGDecay.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Engine.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/InstrumentResourceManager.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Stream.Plo ./$(DEPDIR)/Voice.Plo
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 LTCXXCOMPILE = $(LIBTOOL) --mode=compile $(CXX) $(DEFS) \
@@ -145,9 +145,9 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(liblinuxsamplergigengine_a_SOURCES)
+DIST_SOURCES = $(liblinuxsamplergigengine_la_SOURCES)
 DIST_COMMON = Makefile.am Makefile.in
-SOURCES = $(liblinuxsamplergigengine_a_SOURCES)
+SOURCES = $(liblinuxsamplergigengine_la_SOURCES)
 
 all: all-am
 
@@ -159,12 +159,16 @@ $(srcdir)/Makefile.in:  Makefile.am  $(top_srcdir)/configure.in $(ACLOCAL_M4)
 Makefile:  $(srcdir)/Makefile.in  $(top_builddir)/config.status
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@ $(am__depfiles_maybe)
 
-clean-noinstLIBRARIES:
-	-test -z "$(noinst_LIBRARIES)" || rm -f $(noinst_LIBRARIES)
-liblinuxsamplergigengine.a: $(liblinuxsamplergigengine_a_OBJECTS) $(liblinuxsamplergigengine_a_DEPENDENCIES) 
-	-rm -f liblinuxsamplergigengine.a
-	$(liblinuxsamplergigengine_a_AR) liblinuxsamplergigengine.a $(liblinuxsamplergigengine_a_OBJECTS) $(liblinuxsamplergigengine_a_LIBADD)
-	$(RANLIB) liblinuxsamplergigengine.a
+clean-noinstLTLIBRARIES:
+	-test -z "$(noinst_LTLIBRARIES)" || rm -f $(noinst_LTLIBRARIES)
+	@list='$(noinst_LTLIBRARIES)'; for p in $$list; do \
+	  dir="`echo $$p | sed -e 's|/[^/]*$$||'`"; \
+	  test -z "$dir" && dir=.; \
+	  echo "rm -f \"$${dir}/so_locations\""; \
+	  rm -f "$${dir}/so_locations"; \
+	done
+liblinuxsamplergigengine.la: $(liblinuxsamplergigengine_la_OBJECTS) $(liblinuxsamplergigengine_la_DEPENDENCIES) 
+	$(CXXLINK)  $(liblinuxsamplergigengine_la_LDFLAGS) $(liblinuxsamplergigengine_la_OBJECTS) $(liblinuxsamplergigengine_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core
@@ -172,13 +176,13 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/DiskThread.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EGADSR.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EGDecay.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Engine.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InstrumentResourceManager.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Stream.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Voice.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/DiskThread.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EGADSR.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EGDecay.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Engine.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InstrumentResourceManager.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Stream.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Voice.Plo@am__quote@
 
 distclean-depend:
 	-rm -rf ./$(DEPDIR)
@@ -275,7 +279,7 @@ distdir: $(DISTFILES)
 	done
 check-am: all-am
 check: check-am
-all-am: Makefile $(LIBRARIES)
+all-am: Makefile $(LTLIBRARIES)
 
 installdirs:
 
@@ -305,7 +309,7 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-generic clean-libtool clean-noinstLIBRARIES \
+clean-am: clean-generic clean-libtool clean-noinstLTLIBRARIES \
 	mostlyclean-am
 
 distclean: distclean-am
@@ -343,15 +347,16 @@ mostlyclean-am: mostlyclean-compile mostlyclean-generic \
 uninstall-am: uninstall-info-am
 
 .PHONY: GTAGS all all-am check check-am clean clean-generic \
-	clean-libtool clean-noinstLIBRARIES distclean distclean-compile \
-	distclean-depend distclean-generic distclean-libtool \
-	distclean-tags distdir dvi dvi-am info info-am install \
-	install-am install-data install-data-am install-exec \
-	install-exec-am install-info install-info-am install-man \
-	install-strip installcheck installcheck-am installdirs \
-	maintainer-clean maintainer-clean-generic mostlyclean \
-	mostlyclean-compile mostlyclean-generic mostlyclean-libtool \
-	tags uninstall uninstall-am uninstall-info-am
+	clean-libtool clean-noinstLTLIBRARIES distclean \
+	distclean-compile distclean-depend distclean-generic \
+	distclean-libtool distclean-tags distdir dvi dvi-am info \
+	info-am install install-am install-data install-data-am \
+	install-exec install-exec-am install-info install-info-am \
+	install-man install-strip installcheck installcheck-am \
+	installdirs maintainer-clean maintainer-clean-generic \
+	mostlyclean mostlyclean-compile mostlyclean-generic \
+	mostlyclean-libtool tags uninstall uninstall-am \
+	uninstall-info-am
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
