@@ -23,17 +23,17 @@
 #include "modulationsystem.h"
 
 float** ModulationSystem::pDestinationParameter = NULL;
-uint    ModulationSystem::SampleRate;
-uint    ModulationSystem::FragmentSize;
+uint    ModulationSystem::uiSampleRate;
+uint    ModulationSystem::uiMaxSamplesPerCycle;
 
-void ModulationSystem::Initialize(uint SampleRate, uint FragmentSize) {
-    ModulationSystem::FragmentSize = FragmentSize;
-    ModulationSystem::SampleRate   = SampleRate;
+void ModulationSystem::Initialize(uint SampleRate, uint MaxSamplesPerCycle) {
+    ModulationSystem::uiMaxSamplesPerCycle = MaxSamplesPerCycle;
+    ModulationSystem::uiSampleRate         = SampleRate;
     if (!pDestinationParameter) {
         pDestinationParameter    = new float*[destination_count];
-        pDestinationParameter[0] = new float[destination_count * FragmentSize];
+        pDestinationParameter[0] = new float[destination_count * MaxSamplesPerCycle];
         for (int i = 1; i < destination_count; i++) {
-            pDestinationParameter[i] = pDestinationParameter[i - 1] + FragmentSize;
+            pDestinationParameter[i] = pDestinationParameter[i - 1] + MaxSamplesPerCycle;
         }
     }
 }
@@ -50,5 +50,5 @@ void ModulationSystem::Close() {
  * by 'dst' with the constant value given by val.
  */
 void ModulationSystem::ResetDestinationParameter(ModulationSystem::destination_t dst, float val) {
-    for (int i = 0; i < FragmentSize; i++) pDestinationParameter[dst][i] = val;
+    for (int i = 0; i < uiMaxSamplesPerCycle; i++) pDestinationParameter[dst][i] = val;
 }
