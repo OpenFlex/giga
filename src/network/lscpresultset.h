@@ -54,11 +54,6 @@ class LSCPResultSet {
 	int result_type;
 	int result_index;
 
-	template<class T> inline String ToString(T o) {
-            std::stringstream ss;
-            ss << o;
-            return ss.str();
-	}
 };
 
 #endif // __LSCPRESULTSET_H_
