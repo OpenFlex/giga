@@ -25,11 +25,12 @@
 #ifndef __GLOBAL_H__
 #define __GLOBAL_H__
 
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 
 #ifdef HAVE_CONFIG_H
-#include <config.h>
+#  include <config.h>
 #endif
 
 #define LS_DEBUG_LEVEL	1  ///< the higher this value the higher verbosity, 0 means no debug messages at all
