@@ -50,4 +50,24 @@ typedef int16_t sample_t;
 
 typedef std::string String;
 
+/**
+ * Wether a function / method call was successful, or if warnings or even an
+ * error occured.
+ */
+enum result_type_t {
+    result_type_success,
+    result_type_warning,
+    result_type_error
+};
+
+/**
+ * Used whenever a detailed description of the result of a function / method
+ * call is needed.
+ */
+struct result_t {
+    result_type_t type;     ///< success, warning or error
+    int           code;     ///< warning or error code
+    String        message;  ///< detailed warning or error message
+};
+
 #endif // __GLOBAL_H__
