@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005, 2006 Christian Schoenebeck                        *
+ *   Copyright (C) 2005-2007 Christian Schoenebeck                        *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -37,6 +37,9 @@ namespace LinuxSampler {
             static Engine* Create(String EngineType) throw (Exception);
             static void Destroy(Engine* pEngine);
             static const std::set<Engine*>& EngineInstances();
+        protected:
+            static void Erase(Engine* pEngine);
+            friend class Engine;
     };
 
 } // namespace LinuxSampler
