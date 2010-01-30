@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 Christian Schoenebeck                              *
+ *   Copyright (C) 2005 - 2010 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -24,8 +24,7 @@
 #ifndef __LS_GIG_EGADSR_H__
 #define __LS_GIG_EGADSR_H__
 
-#include "../../common/global.h"
-#include "../../common/RTMath.h"
+#include "../common/EG.h"
 
 namespace LinuxSampler { namespace gig {
 
@@ -36,37 +35,8 @@ namespace LinuxSampler { namespace gig {
  * 'Decay_2', 'Sustain' and 'Release' for modulating arbitrary synthesis
  * parameters.
  */
-class EGADSR {
+class EGADSR : public EG {
     public:
-
-        /**
-         * Used to define what kind of segment the envelope currently is at.
-         */
-        enum segment_t {
-            segment_end = 0, ///< final end state of envelope reached
-            segment_lin = 1, ///< envelope is currently at a linear segment
-            segment_exp = 2  ///< envelope is currently at a exponental segment
-        };
-
-        /**
-         * Used to inform the EG about an event.
-         */
-        enum event_t {
-            event_stage_end,
-            event_release,
-            event_cancel_release,
-            event_hold_end
-        };
-
-        /**
-         * Constructor
-         */
-        EGADSR();
-
-        /**
-         * Change fade out time.
-         */
-        void CalculateFadeOutCoeff(float FadeOutTime, float SampleRate);
 
         /**
          * Will be called by the voice when the key / voice was triggered.
@@ -97,34 +67,6 @@ class EGADSR {
         void trigger(uint PreAttack, float AttackTime, bool HoldAttack, float Decay1Time, double Decay2Time, bool InfiniteSustain, uint SustainLevel, float ReleaseTime, float Volume, uint SampleRate); //FIXME: we should better use 'float' for SampleRate
 
         /**
-         * Returns true in case envelope hasn't reached its final end state yet.
-         */
-        inline bool active() {
-            return (bool) Segment;
-        }
-
-        /**
-         * Returns what kind of segment the envelope currently is at.
-         */
-        inline segment_t getSegmentType() {
-            return Segment;
-        }
-
-        /**
-         * Advance envelope by \a SamplePoints steps.
-         */
-        inline void increment(int SamplePoints) {
-            StepsLeft = RTMath::Max(0, StepsLeft - SamplePoints);
-        }
-
-        /**
-         * Returns amount of steps until the end of current envelope stage.
-         */
-        inline int toStageEndLeft() {
-            return StepsLeft;
-        }
-
-        /**
          * Should be called to inform the EG about an external event and
          * also whenever an envelope stage is completed. This will handle
          * the envelope's transition to the respective next stage.
@@ -132,41 +74,6 @@ class EGADSR {
          * @param Event        - what happened
          */
         void update(event_t Event, uint SampleRate);
-
-        /**
-         * Calculates exactly one, the next sample point of EG
-         * (linear segment). Call this if envelope is currently in a linear
-         * segment.
-         *
-         * @returns next envelope level
-         */
-        inline float processLin() {
-            return (Level += Coeff);
-        }
-
-        /**
-         * Calculates exactly one, the next sample point of EG
-         * (exponential segment). Call this if envelope is currently in an
-         * exponential segment.
-         *
-         * @returns next envelope level
-         */
-        inline float processExp() {
-            return (Level = Level * Coeff + Offset);
-        }
-
-        /**
-         * Returns current envelope level without modifying anything. This
-         * might be needed once the envelope reached its final end state,
-         * because calling processLin() or processExp() at this point will
-         * result in undesired behavior.
-         */
-        inline float getLevel() {
-            return Level;
-        }
-
-        void enterFadeOutStage();
-        void enterFadeOutStage(int maxFadeOutSteps);
 
     private:
 
@@ -183,11 +90,6 @@ class EGADSR {
             stage_end
         };
 
-        float     Level;
-        float     Coeff;
-        float     Offset;
-        int       StepsLeft;
-        segment_t Segment;
         stage_t   Stage;
         bool      HoldAttack;
         bool      InfiniteSustain;
@@ -203,7 +105,6 @@ class EGADSR {
         float     ReleaseSlope;
         float     invVolume;
         float     ExpOffset;
-        float     FadeOutCoeff; ///< very fast ramp down for e.g. voice stealing
 
         void enterAttackStage(const uint PreAttack, const float AttackTime, const uint SampleRate);
         void enterAttackHoldStage();
@@ -213,7 +114,6 @@ class EGADSR {
         void enterSustainStage();
         void enterReleasePart1Stage();
         void enterReleasePart2Stage();
-        void enterEndStage();
 };
 
 }} // namespace LinuxSampler::gig
