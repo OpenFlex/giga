@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 Christian Schoenebeck
+ * Copyright (c) 2014 - 2017 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -19,7 +19,7 @@ namespace LinuxSampler { namespace gig {
     }
 
     std::map<String,int> InstrumentScriptVM::builtInConstIntVariables() {
-        // first get buil-in integer variables of derived VM class
+        // first get built-in integer variables of derived VM class
         std::map<String,int> m =
             ::LinuxSampler::InstrumentScriptVM::builtInConstIntVariables();
 
