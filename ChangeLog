@@ -14,6 +14,7 @@ Version SVN trunk (?)
       (see bug #169).
     - LSCP doc: Be more clear describing the two distinct approaches
       of using external vs. internal effects (see bug #169).
+    - "optional" class: Fixed comparison operators.
 
   * Gigasampler/GigaStudio format engine:
     - Format extension: If requested by instrument then don't play release
