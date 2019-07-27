@@ -1,4 +1,4 @@
-Version SVN trunk (?)
+Version 2.1.1 (27 Jul 2019)
 
   * Real-time instrument scripts:
     - Fixed behavior of built-in NKSP functions change_sustain(),
