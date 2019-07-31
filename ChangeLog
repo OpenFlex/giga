@@ -1,3 +1,14 @@
+Version SVN trunk (?)
+
+  * general changes:
+    - Fixed compiler error in Pool.h.
+    - Fixed compiler errors in test cases.
+    - Updated README for how to compile & run test cases.
+    - Updated test case
+      MutexTest::testDoubleLockStillBlocksConcurrentThread() to latest
+      expected behaviour of the Mutex class implementation (recursive
+      mutex type).
+
 Version 2.1.1 (27 Jul 2019)
 
   * Real-time instrument scripts:
