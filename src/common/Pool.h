@@ -39,6 +39,9 @@
 #endif // CONFIG_RT_EXCEPTIONS
 
 #include <iostream>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stddef.h>
 
 #if CONFIG_DEVMODE
 # include <string>
