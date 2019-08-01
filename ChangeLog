@@ -2,6 +2,8 @@ Version SVN trunk (?)
 
   * general changes:
     - Fixed compiler error in Pool.h.
+
+  * test cases:
     - Fixed compiler errors in test cases.
     - Updated README for how to compile & run test cases.
     - Updated test case
