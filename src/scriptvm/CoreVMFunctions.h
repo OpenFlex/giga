@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2017 Christian Schoenebeck
+ * Copyright (c) 2014-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -133,11 +133,14 @@ public:
  */
 class CoreVMFunction_exit : public VMEmptyResultFunction {
 public:
-    int minRequiredArgs() const { return 0; }
-    int maxAllowedArgs() const { return 0; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return false; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; /*whatever*/ }
+    CoreVMFunction_exit(ScriptVM* vm) : vm(vm) {}
+    int minRequiredArgs() const OVERRIDE { return 0; }
+    int maxAllowedArgs() const OVERRIDE;
+    bool acceptsArgType(int iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(int iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args);
+protected:
+    ScriptVM* vm;
 };
 
 /**

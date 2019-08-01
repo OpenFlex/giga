@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2017 Christian Schoenebeck and Andreas Persson
+ * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
  *
  * http://www.linuxsampler.org
  *
@@ -1064,6 +1064,13 @@ void ParserContext::registerBuiltInDynVariables(const std::map<String,VMDynVar*>
         DynamicVariableCallRef ref = new DynamicVariableCall(it->first, this, it->second);
         vartable[it->first] = ref;
     }
+}
+
+ExecContext::ExecContext() :
+    status(VM_EXEC_NOT_RUNNING), flags(STMT_SUCCESS), stackFrame(-1),
+    suspendMicroseconds(0), instructionsCount(0)
+{
+    exitRes.value = NULL;
 }
 
 void ExecContext::forkTo(VMExecContext* ectx) const {

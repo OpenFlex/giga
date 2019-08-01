@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2017 Christian Schoenebeck
+ * Copyright (c) 2014-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -267,6 +267,29 @@ namespace LinuxSampler {
          */
         bool isAutoSuspendEnabled() const;
 
+        /**
+         * By default (i.e. in production use) the built-in exit() function
+         * prohibits any arguments to be passed to its function by scripts. So
+         * by default, scripts trying to pass any arguments to the built-in
+         * exit() function will yield in a parser error.
+         *
+         * By calling this method the built-in exit() function will optionally
+         * accept one argument to be passed to its function call by scripts. The
+         * value of that function argument will become available by calling
+         * VMExecContext::exitResult() after execution of the script.
+         *
+         * @see VMExecContext::exitResult()
+         */
+        void setExitResultEnabled(bool b = true);
+
+        /**
+         * Returns @c true if the built-in exit() function optionally accepts
+         * a function argument by scripts.
+         *
+         * @see setExitResultEnabled()
+         */
+        bool isExitResultEnabled() const;
+
         VMEventHandler* currentVMEventHandler(); //TODO: should be protected (only usable during exec() calls, intended only for VMFunctions)
         VMParserContext* currentVMParserContext(); //TODO: should be protected (only usable during exec() calls, intended only for VMFunctions)
         VMExecContext* currentVMExecContext(); //TODO: should be protected (only usable during exec() calls, intended only for VMFunctions)
@@ -275,6 +298,7 @@ namespace LinuxSampler {
         VMEventHandler* m_eventHandler;
         ParserContext* m_parserContext;
         bool m_autoSuspend;
+        bool m_acceptExitRes;
         class CoreVMFunction_message* m_fnMessage;
         class CoreVMFunction_exit* m_fnExit;
         class CoreVMFunction_wait* m_fnWait;

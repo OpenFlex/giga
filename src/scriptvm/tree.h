@@ -82,8 +82,8 @@ public:
 typedef Ref<StringExpr,Node> StringExprRef;
 
 class IntLiteral : virtual public IntExpr {
-    int value;
 public:
+    int value;
     IntLiteral(int value) : value(value) { }
     int evalInt();
     void dump(int level = 0);
@@ -709,11 +709,15 @@ public:
     int stackFrame;
     int suspendMicroseconds;
     size_t instructionsCount;
+    struct ExitRes {
+        Expression* value;
+        IntLiteral intLiteral;
+        StringLiteral stringLiteral;
 
-    ExecContext() :
-        status(VM_EXEC_NOT_RUNNING), flags(STMT_SUCCESS), stackFrame(-1),
-        suspendMicroseconds(0), instructionsCount(0) {}
+        ExitRes() : intLiteral(0), stringLiteral("") { }
+    } exitRes;
 
+    ExecContext();
     virtual ~ExecContext() {}
 
     inline void pushStack(Statement* stmt) {
@@ -738,6 +742,10 @@ public:
         flags = STMT_SUCCESS;
     }
 
+    inline void clearExitRes() {
+        exitRes.value = NULL;
+    }
+
     int suspensionTimeMicroseconds() const OVERRIDE {
         return suspendMicroseconds;
     }
@@ -756,6 +764,10 @@ public:
     }
 
     void forkTo(VMExecContext* ectx) const OVERRIDE;
+
+    VMExpr* exitResult() OVERRIDE {
+        return exitRes.value;
+    }
 };
 
 } // namespace LinuxSampler

@@ -1,0 +1,90 @@
+#ifndef __LS_NKSPCPPUNITTESTS_H__
+#define __LS_NKSPCPPUNITTESTS_H__
+
+#include <cppunit/TestFixture.h>
+#include <cppunit/extensions/HelperMacros.h>
+
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+
+class NKSPTest : public CppUnit::TestFixture {
+    CPPUNIT_TEST_SUITE(NKSPTest);
+    CPPUNIT_TEST(printTestSuiteName);
+    CPPUNIT_TEST(testNKSPBuiltInExitFunction);
+    CPPUNIT_TEST(testNKSPStringConcatOperator);
+    CPPUNIT_TEST(testNKSPPlusOperator);
+    CPPUNIT_TEST(testNKSPMinusOperator);
+    CPPUNIT_TEST(testNKSPModuloOperator);
+    CPPUNIT_TEST(testNKSPMultiplyOperator);
+    CPPUNIT_TEST(testNKSPDivideOperator);
+    CPPUNIT_TEST(testNKSPSmallerThanOperator);
+    CPPUNIT_TEST(testNKSPGreaterThanOperator);
+    CPPUNIT_TEST(testNKSPSmallerOrEqualOperator);
+    CPPUNIT_TEST(testNKSPGreaterOrEqualOperator);
+    CPPUNIT_TEST(testNKSPEqualOperator);
+    CPPUNIT_TEST(testNKSPUnequalOperator);
+    CPPUNIT_TEST(testNKSPLogicalAndOperator);
+    CPPUNIT_TEST(testNKSPLogicalOrOperator);
+    CPPUNIT_TEST(testNKSPLogicalNotOperator);
+    CPPUNIT_TEST(testNKSPBitwiseAndOperator);
+    CPPUNIT_TEST(testNKSPBitwiseOrOperator);
+    CPPUNIT_TEST(testNKSPBitwiseNotOperator);
+    CPPUNIT_TEST(testNKSPPrecedenceOfOperators);
+    CPPUNIT_TEST(testNKSPBuiltInMinFunction);
+    CPPUNIT_TEST(testNKSPBuiltInMaxFunction);
+    CPPUNIT_TEST(testNKSPBuiltInAbsFunction);
+    CPPUNIT_TEST(testNKSPBuiltInIncFunction);
+    CPPUNIT_TEST(testNKSPBuiltInDecFunction);
+    CPPUNIT_TEST(testNKSPBuiltInInRangeFunction);
+    CPPUNIT_TEST(testNKSPBuiltInRandomFunction);
+    CPPUNIT_TEST(testNKSPBuiltInShiftLeftFunction);
+    CPPUNIT_TEST(testNKSPBuiltInShiftRightFunction);
+    CPPUNIT_TEST(testNKSPBuiltInArrayEqualFunction);
+    CPPUNIT_TEST(testNKSPBuiltInSortFunction);
+    CPPUNIT_TEST(testNKSPBuiltInNumElementsFunction);
+    CPPUNIT_TEST(testNKSPBuiltInSearchFunction);
+    CPPUNIT_TEST(testNKSPIfStatement);
+    CPPUNIT_TEST(testNKSPWhileStatement);
+    CPPUNIT_TEST_SUITE_END();
+
+    public:
+        void printTestSuiteName();
+        void testNKSPBuiltInExitFunction();
+        void testNKSPStringConcatOperator();
+        void testNKSPPlusOperator();
+        void testNKSPMinusOperator();
+        void testNKSPModuloOperator();
+        void testNKSPMultiplyOperator();
+        void testNKSPDivideOperator();
+        void testNKSPSmallerThanOperator();
+        void testNKSPGreaterThanOperator();
+        void testNKSPSmallerOrEqualOperator();
+        void testNKSPGreaterOrEqualOperator();
+        void testNKSPEqualOperator();
+        void testNKSPUnequalOperator();
+        void testNKSPLogicalAndOperator();
+        void testNKSPLogicalOrOperator();
+        void testNKSPLogicalNotOperator();
+        void testNKSPBitwiseAndOperator();
+        void testNKSPBitwiseOrOperator();
+        void testNKSPBitwiseNotOperator();
+        void testNKSPPrecedenceOfOperators();
+        void testNKSPBuiltInMinFunction();
+        void testNKSPBuiltInMaxFunction();
+        void testNKSPBuiltInAbsFunction();
+        void testNKSPBuiltInIncFunction();
+        void testNKSPBuiltInDecFunction();
+        void testNKSPBuiltInInRangeFunction();
+        void testNKSPBuiltInRandomFunction();
+        void testNKSPBuiltInShiftLeftFunction();
+        void testNKSPBuiltInShiftRightFunction();
+        void testNKSPBuiltInArrayEqualFunction();
+        void testNKSPBuiltInSortFunction();
+        void testNKSPBuiltInNumElementsFunction();
+        void testNKSPBuiltInSearchFunction();
+        void testNKSPIfStatement();
+        void testNKSPWhileStatement();
+};
+
+#endif // __LS_NKSPCPPUNITTESTS_H__
