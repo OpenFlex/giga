@@ -19,6 +19,7 @@ Version SVN trunk (?)
       mutex type).
     - Added test cases for NKSP core language aspects and core built-in
       functions.
+    - Fixed thread tests segfaulting on Linux.
 
 Version 2.1.1 (27 Jul 2019)
 

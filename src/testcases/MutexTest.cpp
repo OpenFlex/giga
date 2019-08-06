@@ -19,6 +19,7 @@ int MutexTest::ConcurrentThread::Main() {
     mutex.Lock();
     resource++;
     mutex.Unlock();
+    return 0;
 }
 
 
@@ -35,6 +36,7 @@ int MutexTest::DummyThread::Main() {
     mutex.Lock();
     resource++;
     mutex.Unlock();
+    return 0;
 }
 
 
