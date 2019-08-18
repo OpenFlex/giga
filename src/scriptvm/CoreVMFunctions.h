@@ -42,10 +42,10 @@ public:
 class VMIntResult : public VMFnResult, public VMIntExpr {
 public:
     StmtFlags_t flags; ///< general completion status (i.e. success or failure) of the function call
-    int value; ///< result value of the function call
+    vmint value; ///< result value of the function call
 
     VMIntResult() : flags(STMT_SUCCESS) {}
-    int evalInt() OVERRIDE { return value; }
+    vmint evalInt() OVERRIDE { return value; }
     VMExpr* resultValue() OVERRIDE { return this; }
     StmtFlags_t resultFlags() OVERRIDE { return flags; }
     bool isConstExpr() const OVERRIDE { return false; }
@@ -77,7 +77,7 @@ protected:
     ExprType_t returnType() OVERRIDE { return EMPTY_EXPR; }
     VMFnResult* errorResult();
     VMFnResult* successResult();
-    bool modifiesArg(int iArg) const OVERRIDE { return false; }
+    bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
 protected:
     VMEmptyResult result;
 };
@@ -90,9 +90,9 @@ class VMIntResultFunction : public VMFunction {
 protected:
     virtual ~VMIntResultFunction() {}
     ExprType_t returnType() OVERRIDE { return INT_EXPR; }
-    VMFnResult* errorResult(int i = 0);
-    VMFnResult* successResult(int i = 0);
-    bool modifiesArg(int iArg) const OVERRIDE { return false; }
+    VMFnResult* errorResult(vmint i = 0);
+    VMFnResult* successResult(vmint i = 0);
+    bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
 protected:
     VMIntResult result;
 };
@@ -107,7 +107,7 @@ protected:
     ExprType_t returnType() OVERRIDE { return STRING_EXPR; }
     VMFnResult* errorResult(const String& s = "");
     VMFnResult* successResult(const String& s = "");
-    bool modifiesArg(int iArg) const OVERRIDE { return false; }
+    bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
 protected:
     VMStringResult result;
 };
@@ -121,11 +121,11 @@ protected:
  */
 class CoreVMFunction_message : public VMEmptyResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const { return STRING_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE { return STRING_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -134,11 +134,11 @@ public:
 class CoreVMFunction_exit : public VMEmptyResultFunction {
 public:
     CoreVMFunction_exit(ScriptVM* vm) : vm(vm) {}
-    int minRequiredArgs() const OVERRIDE { return 0; }
-    int maxAllowedArgs() const OVERRIDE;
-    bool acceptsArgType(int iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(int iArg) const OVERRIDE { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 0; }
+    vmint maxAllowedArgs() const OVERRIDE;
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 protected:
     ScriptVM* vm;
 };
@@ -149,11 +149,11 @@ protected:
 class CoreVMFunction_wait : public VMEmptyResultFunction {
 public:
     CoreVMFunction_wait(ScriptVM* vm) : vm(vm) {}
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 protected:
     ScriptVM* vm;
 };
@@ -163,11 +163,11 @@ protected:
  */
 class CoreVMFunction_abs : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -175,11 +175,11 @@ public:
  */
 class CoreVMFunction_random : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -187,11 +187,11 @@ public:
  */
 class CoreVMFunction_num_elements : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const { return INT_ARR_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_ARR_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -199,12 +199,12 @@ public:
  */
 class CoreVMFunction_inc : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    bool modifiesArg(int iArg) const { return true; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -212,12 +212,12 @@ public:
  */
 class CoreVMFunction_dec : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 1; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    bool modifiesArg(int iArg) const { return true; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -225,11 +225,11 @@ public:
  */
 class CoreVMFunction_in_range : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 3; }
-    int maxAllowedArgs() const { return 3; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 3; }
+    vmint maxAllowedArgs() const OVERRIDE { return 3; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -237,11 +237,11 @@ public:
  */
 class CoreVMFunction_sh_left : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -249,11 +249,11 @@ public:
  */
 class CoreVMFunction_sh_right : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -261,11 +261,11 @@ public:
  */
 class CoreVMFunction_min : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -273,11 +273,11 @@ public:
  */
 class CoreVMFunction_max : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -285,11 +285,11 @@ public:
  */
 class CoreVMFunction_array_equal : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const { return type == INT_ARR_EXPR; }
-    ExprType_t argType(int iArg) const { return INT_ARR_EXPR; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_ARR_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_ARR_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -297,11 +297,11 @@ public:
  */
 class CoreVMFunction_search : public VMIntResultFunction {
 public:
-    int minRequiredArgs() const { return 2; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const;
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 2; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE;
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 /**
@@ -309,12 +309,12 @@ public:
  */
 class CoreVMFunction_sort : public VMEmptyResultFunction {
 public:
-    int minRequiredArgs() const { return 1; }
-    int maxAllowedArgs() const { return 2; }
-    bool acceptsArgType(int iArg, ExprType_t type) const;
-    ExprType_t argType(int iArg) const;
-    bool modifiesArg(int iArg) const { return iArg == 0; }
-    VMFnResult* exec(VMFnArgs* args);
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 2; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+    ExprType_t argType(vmint iArg) const OVERRIDE;
+    bool modifiesArg(vmint iArg) const OVERRIDE { return iArg == 0; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
 } // namespace LinuxSampler

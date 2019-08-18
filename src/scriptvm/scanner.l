@@ -119,7 +119,10 @@ ID       [a-zA-Z0-9_]+
 }
 
 {DIGIT}+ {
-    yylval->iValue = atoi(yytext);
+    if (sizeof(vmint) < 8)
+        yylval->iValue = atoi(yytext);
+    else
+        yylval->iValue = atoll(yytext);
     return INTEGER;
 }
 

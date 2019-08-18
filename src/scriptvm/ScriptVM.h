@@ -191,7 +191,7 @@ namespace LinuxSampler {
          * This method is re-implemented by deriving classes to add more use
          * case specific built-in variables.
          */
-        std::map<String,VMIntRelPtr*> builtInIntVariables() OVERRIDE;
+        std::map<String,VMIntPtr*> builtInIntVariables() OVERRIDE;
 
         /**
          * Returns all built-in (8 bit) integer array script variables. This
@@ -227,7 +227,7 @@ namespace LinuxSampler {
          * DECLARE_VMINT_READONLY() to define the variable for read-only
          * access by scripts.
          */
-        std::map<String,int> builtInConstIntVariables() OVERRIDE;
+        std::map<String,vmint> builtInConstIntVariables() OVERRIDE;
 
         /**
          * Returns all built-in dynamic variables. This method returns a STL

@@ -229,7 +229,7 @@ statement:
                 PARSE_WRN(@2, (String("Variable '") + name + "' declared as string, integer expression assigned though.").c_str());
             IntExprRef expr = $4;
             if (expr->isConstExpr()) {
-                const int i = expr->evalInt();
+                const vmint i = expr->evalInt();
                 IntVariableRef var = new IntVariable(context);
                 context->vartable[name] = var;
                 $$ = new Assignment(var, new IntLiteral(i));
@@ -254,7 +254,7 @@ statement:
             $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else {
             IntExprRef expr = $4;
-            int size = expr->evalInt();
+            vmint size = expr->evalInt();
             if (size <= 0) {
                 PARSE_ERR(@4, (String("Array variable '") + name + "' declared with array size " + ToString(size) + ".").c_str());
                 $$ = new FunctionCall("nothing", new Args, NULL); // whatever
@@ -278,7 +278,7 @@ statement:
         } else {
             IntExprRef sizeExpr = $4;
             ArgsRef args = $8;
-            int size = sizeExpr->evalInt();
+            vmint size = sizeExpr->evalInt();
             if (size <= 0) {
                 PARSE_ERR(@4, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
                 $$ = new FunctionCall("nothing", new Args, NULL); // whatever
@@ -290,7 +290,7 @@ statement:
                 $$ = new FunctionCall("nothing", new Args, NULL); // whatever           
             } else {
                 bool argsOK = true;
-                for (int i = 0; i < args->argsCount(); ++i) {
+                for (vmint i = 0; i < args->argsCount(); ++i) {
                     if (args->arg(i)->exprType() != INT_EXPR) {
                         PARSE_ERR(
                             @8, 
@@ -324,7 +324,7 @@ statement:
         } else {
             IntExprRef sizeExpr = $5;
             ArgsRef args = $9;
-            int size = sizeExpr->evalInt();
+            vmint size = sizeExpr->evalInt();
             if (size <= 0) {
                 PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
                 $$ = new FunctionCall("nothing", new Args, NULL); // whatever
@@ -336,7 +336,7 @@ statement:
                 $$ = new FunctionCall("nothing", new Args, NULL); // whatever           
             } else {
                 bool argsOK = true;
-                for (int i = 0; i < args->argsCount(); ++i) {
+                for (vmint i = 0; i < args->argsCount(); ++i) {
                     if (args->arg(i)->exprType() != INT_EXPR) {
                         PARSE_ERR(
                             @9,
@@ -384,7 +384,7 @@ statement:
         } else {
             if (name[0] == '@')
                 PARSE_WRN(@5, "Variable declared as string, integer expression assigned though.");
-            int i = 0;
+            vmint i = 0;
             IntExprRef expr = $5;
             if (expr->isConstExpr())
                 i = expr->evalInt();
@@ -486,7 +486,7 @@ functioncall:
             $$ = new FunctionCall(name, args, NULL);
         } else {
             bool argsOK = true;
-            for (int i = 0; i < args->argsCount(); ++i) {
+            for (vmint i = 0; i < args->argsCount(); ++i) {
                 if (args->arg(i)->exprType() != fn->argType(i) && !fn->acceptsArgType(i, args->arg(i)->exprType())) {
                     PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects " + typeStr(fn->argType(i)) + " type, but type " + typeStr(args->arg(i)->exprType()) + " was given instead.").c_str());
                     argsOK = false;

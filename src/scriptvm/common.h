@@ -23,6 +23,20 @@
 namespace LinuxSampler {
 
     /**
+     * Native data type used by the script engine both internally, as well as
+     * for all integer data types used by scripts (i.e. for all $foo variables
+     * in NKSP scripts). Note that this is different from the original KSP which
+     * is limited to 32 bit for integer variables in KSP scripts.
+     */
+    typedef int64_t vmint;
+
+    /**
+     * Native data type used internally by the script engine for all unsigned
+     * integer types. This type is currently not exposed to scripts.
+     */
+    typedef uint64_t vmuint;
+
+    /**
      * Identifies the type of a noteworthy issue identified by the script
      * parser. That's either a parser error or parser warning.
      */
@@ -81,8 +95,17 @@ namespace LinuxSampler {
      *
      * Identifies one of the possible event handler callback types defined by
      * the NKSP script language.
+     *
+     * IMPORTANT: this type is forced to be emitted as int32_t type ATM, because
+     * that's the native size expected by the built-in instrument script
+     * variable bindings (see occurrences of VMInt32RelPtr and DECLARE_VMINT
+     * respectively. A native type mismatch between the two could lead to
+     * undefined behavior! Background: By definition the C/C++ compiler is free
+     * to choose a bit size for individual enums which it might find
+     * appropriate, which is usually decided by the compiler according to the
+     * biggest enum constant value defined (in practice it is usually 32 bit).
      */
-    enum VMEventHandlerType_t {
+    enum VMEventHandlerType_t : int32_t {
         VM_EVENT_HANDLER_INIT, ///< Initilization event handler, that is script's "on init ... end on" code block.
         VM_EVENT_HANDLER_NOTE, ///< Note event handler, that is script's "on note ... end on" code block.
         VM_EVENT_HANDLER_RELEASE, ///< Release event handler, that is script's "on release ... end on" code block.
@@ -215,7 +238,7 @@ namespace LinuxSampler {
          * Returns the result of this expression as integer (scalar) value.
          * This abstract method must be implemented by deriving classes.
          */
-        virtual int evalInt() = 0;
+        virtual vmint evalInt() = 0;
 
         /**
          * Returns always INT_EXPR for instances of this class.
@@ -257,7 +280,7 @@ namespace LinuxSampler {
          * Returns amount of elements in this array. This abstract method must
          * be implemented by deriving classes.
          */
-        virtual int arraySize() const = 0;
+        virtual vmint arraySize() const = 0;
     };
 
     /** @brief Virtual Machine Integer Array Expression
@@ -275,7 +298,7 @@ namespace LinuxSampler {
          *
          * @param i - array element index (must be between 0 .. arraySize() - 1)
          */
-        virtual int evalIntElement(uint i) = 0;
+        virtual vmint evalIntElement(vmuint i) = 0;
 
         /**
          * Changes the current value of an element (given by array element
@@ -284,7 +307,7 @@ namespace LinuxSampler {
          * @param i - array element index (must be between 0 .. arraySize() - 1)
          * @param value - new integer scalar value to be assigned to that array element
          */
-        virtual void assignIntElement(uint i, int value) = 0;
+        virtual void assignIntElement(vmuint i, vmint value) = 0;
 
         /**
          * Returns always INT_ARR_EXPR for instances of this class.
@@ -306,7 +329,7 @@ namespace LinuxSampler {
          * Returns the amount of arguments going to be passed to the script
          * function.
          */
-        virtual int argsCount() const = 0;
+        virtual vmint argsCount() const = 0;
 
         /**
          * Returns the respective argument (requested by argument index @a i) of
@@ -316,7 +339,7 @@ namespace LinuxSampler {
          *
          * @param i - function argument index (indexed from left to right)
          */
-        virtual VMExpr* arg(int i) = 0;
+        virtual VMExpr* arg(vmint i) = 0;
     };
 
     /** @brief Result value returned from a call to a built-in script function.
@@ -380,14 +403,14 @@ namespace LinuxSampler {
          * script is calling this function with less arguments, the script
          * parser will throw a parser error.
          */
-        virtual int minRequiredArgs() const = 0;
+        virtual vmint minRequiredArgs() const = 0;
 
         /**
          * Maximum amount of function arguments this functions accepts. If a
          * script is calling this function with more arguments, the script
          * parser will throw a parser error.
          */
-        virtual int maxAllowedArgs() const = 0;
+        virtual vmint maxAllowedArgs() const = 0;
 
         /**
          * Script data type of the function's @c iArg 'th function argument.
@@ -403,7 +426,7 @@ namespace LinuxSampler {
          * @param iArg - index of the function argument in question
          *               (must be between 0 .. maxAllowedArgs() - 1)
          */
-        virtual ExprType_t argType(int iArg) const = 0;
+        virtual ExprType_t argType(vmint iArg) const = 0;
 
         /**
          * This method is called by the parser to check whether arguments
@@ -421,7 +444,7 @@ namespace LinuxSampler {
          * @return true if the given data type would be accepted for the
          *         respective function argument by the function
          */
-        virtual bool acceptsArgType(int iArg, ExprType_t type) const = 0;
+        virtual bool acceptsArgType(vmint iArg, ExprType_t type) const = 0;
 
         /**
          * This method is called by the parser to check whether some arguments
@@ -436,7 +459,7 @@ namespace LinuxSampler {
          * @param iArg - index of the function argument in question
          *               (must be between 0 .. maxAllowedArgs() - 1)
          */
-        virtual bool modifiesArg(int iArg) const = 0;
+        virtual bool modifiesArg(vmint iArg) const = 0;
 
         /**
          * Implements the actual function execution. This exec() method is
@@ -470,25 +493,43 @@ namespace LinuxSampler {
 
     /** @brief Virtual machine relative pointer.
      *
-     * POD base of VMIntRelPtr and VMInt8RelPtr structures. Not intended to be
-     * used directly. Use VMIntRelPtr or VMInt8RelPtr instead.
+     * POD base of VMInt64RelPtr, VMInt32RelPtr and VMInt8RelPtr structures. Not
+     * intended to be used directly. Use VMInt64RelPtr, VMInt32RelPtr,
+     * VMInt8RelPtr instead.
      *
-     * @see VMIntRelPtr, VMInt8RelPtr
+     * @see VMInt64RelPtr, VMInt32RelPtr, VMInt8RelPtr
      */
     struct VMRelPtr {
         void** base; ///< Base pointer.
-        int offset;  ///< Offset (in bytes) relative to base pointer.
+        vmint offset;  ///< Offset (in bytes) relative to base pointer.
         bool readonly; ///< Whether the pointed data may be modified or just be read.
     };
 
-    /** @brief Pointer to built-in VM integer variable (of C/C++ type int).
+    /** @brief Pointer to built-in VM integer variable (interface class).
      *
-     * Used for defining built-in 32 bit integer script variables.
+     * This class acts as an abstract interface to all built-in integer script
+     * variables, independent of their actual native size (i.e. some built-in
+     * script variables are internally using a native int size of 64 bit or 32
+     * bit or 8 bit). The virtual machine is using this interface class instead
+     * of its implementing descendants (VMInt64RelPtr, VMInt32RelPtr,
+     * VMInt8RelPtr) in order for the virtual machine for not being required to
+     * handle each of them differently.
+     */
+    struct VMIntPtr {
+        virtual vmint evalInt() = 0;
+        virtual void assign(vmint i) = 0;
+        virtual bool isAssignable() const = 0;
+    };
+
+    /** @brief Pointer to built-in VM integer variable (of C/C++ type int64_t).
+     *
+     * Used for defining built-in 64 bit integer script variables.
      *
      * @b CAUTION: You may only use this class for pointing to C/C++ variables
-     * of type "int" (which on most systems is 32 bit in size). If the C/C++ int
-     * variable you want to reference is only 8 bit in size, then you @b must
-     * use VMInt8RelPtr instead!
+     * of type "int64_t" (thus being exactly 64 bit in size). If the C/C++ int
+     * variable you want to reference is only 32 bit in size then you @b must
+     * use VMInt32RelPtr instead! Respectively for a referenced native variable
+     * with only 8 bit in size you @b must use VMInt8RelPtr instead!
      *
      * For efficiency reasons the actual native C/C++ int variable is referenced
      * by two components here. The actual native int C/C++ variable in memory
@@ -500,21 +541,68 @@ namespace LinuxSampler {
      *
      * Refer to DECLARE_VMINT() for example code.
      *
-     * @see VMInt8RelPtr, DECLARE_VMINT()
+     * @see VMInt32RelPtr, VMInt8RelPtr, DECLARE_VMINT()
      */
-    struct VMIntRelPtr : VMRelPtr {
-        VMIntRelPtr() {
+    struct VMInt64RelPtr : VMRelPtr, VMIntPtr {
+        VMInt64RelPtr() {
             base   = NULL;
             offset = 0;
             readonly = false;
         }
-        VMIntRelPtr(const VMRelPtr& data) {
+        VMInt64RelPtr(const VMRelPtr& data) {
             base   = data.base;
             offset = data.offset;
             readonly = false;
         }
-        virtual int evalInt() { return *(int*)&(*(uint8_t**)base)[offset]; }
-        virtual void assign(int i) { *(int*)&(*(uint8_t**)base)[offset] = i; }
+        vmint evalInt() OVERRIDE {
+            return (vmint)*(int64_t*)&(*(uint8_t**)base)[offset];
+        }
+        void assign(vmint i) OVERRIDE {
+            *(int64_t*)&(*(uint8_t**)base)[offset] = (int64_t)i;
+        }
+        bool isAssignable() const OVERRIDE { return !readonly; }
+    };
+
+    /** @brief Pointer to built-in VM integer variable (of C/C++ type int32_t).
+     *
+     * Used for defining built-in 32 bit integer script variables.
+     *
+     * @b CAUTION: You may only use this class for pointing to C/C++ variables
+     * of type "int32_t" (thus being exactly 32 bit in size). If the C/C++ int
+     * variable you want to reference is 64 bit in size then you @b must use
+     * VMInt64RelPtr instead! Respectively for a referenced native variable with
+     * only 8 bit in size you @b must use VMInt8RelPtr instead!
+     *
+     * For efficiency reasons the actual native C/C++ int variable is referenced
+     * by two components here. The actual native int C/C++ variable in memory
+     * is dereferenced at VM run-time by taking the @c base pointer dereference
+     * and adding @c offset bytes. This has the advantage that for a large
+     * number of built-in int variables, only one (or few) base pointer need
+     * to be re-assigned before running a script, instead of updating each
+     * built-in variable each time before a script is executed.
+     *
+     * Refer to DECLARE_VMINT() for example code.
+     *
+     * @see VMInt64RelPtr, VMInt8RelPtr, DECLARE_VMINT()
+     */
+    struct VMInt32RelPtr : VMRelPtr, VMIntPtr {
+        VMInt32RelPtr() {
+            base   = NULL;
+            offset = 0;
+            readonly = false;
+        }
+        VMInt32RelPtr(const VMRelPtr& data) {
+            base   = data.base;
+            offset = data.offset;
+            readonly = false;
+        }
+        vmint evalInt() OVERRIDE {
+            return (vmint)*(int32_t*)&(*(uint8_t**)base)[offset];
+        }
+        void assign(vmint i) OVERRIDE {
+            *(int32_t*)&(*(uint8_t**)base)[offset] = (int32_t)i;
+        }
+        bool isAssignable() const OVERRIDE { return !readonly; }
     };
 
     /** @brief Pointer to built-in VM integer variable (of C/C++ type int8_t).
@@ -523,8 +611,9 @@ namespace LinuxSampler {
      *
      * @b CAUTION: You may only use this class for pointing to C/C++ variables
      * of type "int8_t" (8 bit integer). If the C/C++ int variable you want to
-     * reference is an "int" type (which is 32 bit on most systems), then you
-     * @b must use VMIntRelPtr instead!
+     * reference is not exactly 8 bit in size then you @b must respectively use
+     * either VMInt32RelPtr for native 32 bit variables or VMInt64RelPtrl for
+     * native 64 bit variables instead!
      *
      * For efficiency reasons the actual native C/C++ int variable is referenced
      * by two components here. The actual native int C/C++ variable in memory
@@ -536,18 +625,36 @@ namespace LinuxSampler {
      *
      * Refer to DECLARE_VMINT() for example code.
      *
-     * @see VMIntRelPtr, DECLARE_VMINT()
+     * @see VMIntRel32Ptr, VMIntRel64Ptr, DECLARE_VMINT()
      */
-    struct VMInt8RelPtr : VMIntRelPtr {
-        VMInt8RelPtr() : VMIntRelPtr() {}
-        VMInt8RelPtr(const VMRelPtr& data) : VMIntRelPtr(data) {}
-        virtual int evalInt() OVERRIDE {
-            return *(uint8_t*)&(*(uint8_t**)base)[offset];
+    struct VMInt8RelPtr : VMRelPtr, VMIntPtr {
+        VMInt8RelPtr() {
+            base   = NULL;
+            offset = 0;
+            readonly = false;
         }
-        virtual void assign(int i) OVERRIDE {
-            *(uint8_t*)&(*(uint8_t**)base)[offset] = i;
+        VMInt8RelPtr(const VMRelPtr& data) {
+            base   = data.base;
+            offset = data.offset;
+            readonly = false;
         }
+        vmint evalInt() OVERRIDE {
+            return (vmint)*(uint8_t*)&(*(uint8_t**)base)[offset];
+        }
+        void assign(vmint i) OVERRIDE {
+            *(uint8_t*)&(*(uint8_t**)base)[offset] = (uint8_t)i;
+        }
+        bool isAssignable() const OVERRIDE { return !readonly; }
     };
+
+    /** @brief Pointer to built-in VM integer variable (of C/C++ type vmint).
+     *
+     * Use this typedef if the native variable to be pointed to is using the
+     * typedef vmint. If the native C/C++ variable to be pointed to is using
+     * another C/C++ type then better use one of VMInt64RelPtr or VMInt32RelPtr
+     * instead.
+     */
+    typedef VMInt64RelPtr VMIntRelPtr;
 
     #if HAVE_CXX_EMBEDDED_PRAGMA_DIAGNOSTICS
     # define COMPILER_DISABLE_OFFSETOF_WARNING                    \
@@ -561,13 +668,13 @@ namespace LinuxSampler {
     #endif
 
     /**
-     * Convenience macro for initializing VMIntRelPtr and VMInt8RelPtr
-     * structures. Usage example:
+     * Convenience macro for initializing VMInt64RelPtr, VMInt32RelPtr and
+     * VMInt8RelPtr structures. Usage example:
      * @code
      * struct Foo {
      *   uint8_t a; // native representation of a built-in integer script variable
-     *   int b; // native representation of another built-in integer script variable
-     *   int c; // native representation of another built-in integer script variable
+     *   int64_t b; // native representation of another built-in integer script variable
+     *   int64_t c; // native representation of another built-in integer script variable
      *   uint8_t d; // native representation of another built-in integer script variable
      * };
      *
@@ -578,8 +685,8 @@ namespace LinuxSampler {
      * Foo* pFoo;
      *
      * VMInt8RelPtr varA = DECLARE_VMINT(pFoo, class Foo, a);
-     * VMIntRelPtr  varB = DECLARE_VMINT(pFoo, class Foo, b);
-     * VMIntRelPtr  varC = DECLARE_VMINT(pFoo, class Foo, c);
+     * VMInt64RelPtr varB = DECLARE_VMINT(pFoo, class Foo, b);
+     * VMInt64RelPtr varC = DECLARE_VMINT(pFoo, class Foo, c);
      * VMInt8RelPtr varD = DECLARE_VMINT(pFoo, class Foo, d);
      *
      * pFoo = &foo1;
@@ -614,10 +721,10 @@ namespace LinuxSampler {
     )                                                             \
 
     /**
-     * Same as DECLARE_VMINT(), but this one defines the VMIntRelPtr and
-     * VMInt8RelPtr structures to be of read-only type. That means the script
-     * parser will abort any script at parser time if the script is trying to
-     * modify such a read-only built-in variable.
+     * Same as DECLARE_VMINT(), but this one defines the VMInt64RelPtr,
+     * VMInt32RelPtr and VMInt8RelPtr structures to be of read-only type.
+     * That means the script parser will abort any script at parser time if the
+     * script is trying to modify such a read-only built-in variable.
      *
      * @b NOTE: this is only intended for built-in read-only variables that
      * may change during runtime! If your built-in variable's data is rather
@@ -645,7 +752,7 @@ namespace LinuxSampler {
      */
     struct VMInt8Array {
         int8_t* data;
-        int size;
+        vmint size;
         bool readonly; ///< Whether the array data may be modified or just be read.
 
         VMInt8Array() : data(NULL), size(0), readonly(false) {}
@@ -809,7 +916,7 @@ namespace LinuxSampler {
          * Returns a variable name indexed map of all built-in script variables
          * which point to native "int" scalar (usually 32 bit) variables.
          */
-        virtual std::map<String,VMIntRelPtr*> builtInIntVariables() = 0;
+        virtual std::map<String,VMIntPtr*> builtInIntVariables() = 0;
 
         /**
          * Returns a variable name indexed map of all built-in script integer
@@ -821,7 +928,7 @@ namespace LinuxSampler {
          * Returns a variable name indexed map of all built-in constant script
          * variables, which never change their value at runtime.
          */
-        virtual std::map<String,int> builtInConstIntVariables() = 0;
+        virtual std::map<String,vmint> builtInConstIntVariables() = 0;
 
         /**
          * Returns a variable name indexed map of all built-in dynamic variables,
@@ -870,7 +977,7 @@ namespace LinuxSampler {
          *
          * @see ScriptVM::exec()
          */
-        virtual int suspensionTimeMicroseconds() const = 0;
+        virtual vmint suspensionTimeMicroseconds() const = 0;
 
         /**
          * Causes all polyphonic variables to be reset to zero values. A

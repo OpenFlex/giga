@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2017 Christian Schoenebeck
+ * Copyright (c) 2014 - 2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -24,11 +24,11 @@ namespace LinuxSampler { namespace gig {
     class InstrumentScriptVMFunction_gig_set_dim_zone : public VMEmptyResultFunction {
     public:
         InstrumentScriptVMFunction_gig_set_dim_zone(InstrumentScriptVM* parent);
-        int minRequiredArgs() const { return 3; }
-        int maxAllowedArgs() const { return 3; }
-        bool acceptsArgType(int iArg, ExprType_t type) const;
-        ExprType_t argType(int iArg) const { return INT_EXPR; }
-        VMFnResult* exec(VMFnArgs* args);
+        vmint minRequiredArgs() const OVERRIDE { return 3; }
+        vmint maxAllowedArgs() const OVERRIDE { return 3; }
+        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+        VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
     };
@@ -41,11 +41,11 @@ namespace LinuxSampler { namespace gig {
     class InstrumentScriptVMFunction_same_region : public VMIntResultFunction {
     public:
         InstrumentScriptVMFunction_same_region(InstrumentScriptVM* parent);
-        int minRequiredArgs() const { return 2; }
-        int maxAllowedArgs() const { return 2; }
-        bool acceptsArgType(int iArg, ExprType_t type) const { return INT_EXPR; }
-        ExprType_t argType(int iArg) const { return INT_EXPR; }
-        VMFnResult* exec(VMFnArgs* args);
+        vmint minRequiredArgs() const OVERRIDE { return 2; }
+        vmint maxAllowedArgs() const OVERRIDE { return 2; }
+        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return INT_EXPR; }
+        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
+        VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
     };

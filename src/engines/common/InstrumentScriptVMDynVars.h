@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016 - 2017 Christian Schoenebeck
+ * Copyright (c) 2016 - 2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -25,7 +25,7 @@ namespace LinuxSampler {
     public:
         InstrumentScriptVMDynVar_ENGINE_UPTIME(InstrumentScriptVM* parent) : m_vm(parent) {}
         bool isAssignable() const OVERRIDE { return false; }
-        int evalInt() OVERRIDE;
+        vmint evalInt() OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
     };
@@ -37,7 +37,7 @@ namespace LinuxSampler {
     public:
         InstrumentScriptVMDynVar_NI_CALLBACK_ID(InstrumentScriptVM* parent) : m_vm(parent) {}
         bool isAssignable() const OVERRIDE { return false; }
-        int evalInt() OVERRIDE;
+        vmint evalInt() OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
     };
@@ -49,10 +49,10 @@ namespace LinuxSampler {
     public:
         InstrumentScriptVMDynVar_NKSP_CALLBACK_CHILD_ID(InstrumentScriptVM* parent);
         VMIntArrayExpr* asIntArray() const OVERRIDE;
-        int arraySize() const OVERRIDE;
+        vmint arraySize() const OVERRIDE;
         bool isAssignable() const OVERRIDE { return false; }
-        int evalIntElement(uint i) OVERRIDE;
-        void assignIntElement(uint i, int value) OVERRIDE {}
+        vmint evalIntElement(vmuint i) OVERRIDE;
+        void assignIntElement(vmuint i, vmint value) OVERRIDE {}
     protected:
         InstrumentScriptVM* m_vm;
     };
@@ -65,16 +65,16 @@ namespace LinuxSampler {
         InstrumentScriptVMDynVar_ALL_EVENTS(InstrumentScriptVM* parent);
         virtual ~InstrumentScriptVMDynVar_ALL_EVENTS();
         VMIntArrayExpr* asIntArray() const OVERRIDE;
-        int arraySize() const OVERRIDE;
+        vmint arraySize() const OVERRIDE;
         bool isAssignable() const OVERRIDE { return false; }
-        int evalIntElement(uint i) OVERRIDE;
-        void assignIntElement(uint i, int value) OVERRIDE {}
+        vmint evalIntElement(vmuint i) OVERRIDE;
+        void assignIntElement(vmuint i, vmint value) OVERRIDE {}
     protected:
         void updateNoteIDs();
     private:
         InstrumentScriptVM* m_vm;
         note_id_t* m_ids;
-        uint m_numIDs;
+        vmuint m_numIDs;
     };
 
 } // namespace LinuxSampler

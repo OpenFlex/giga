@@ -60,35 +60,33 @@ typedef Ref<Expression,Node> ExpressionRef;
 
 class IntExpr : virtual public VMIntExpr, virtual public Expression {
 public:
-    ExprType_t exprType() const { return INT_EXPR; }
-    virtual int evalInt() = 0;
-    String evalCastToStr();
+    ExprType_t exprType() const OVERRIDE { return INT_EXPR; }
+    String evalCastToStr() OVERRIDE;
 };
 typedef Ref<IntExpr,Node> IntExprRef;
 
 class IntArrayExpr : virtual public VMIntArrayExpr, virtual public Expression {
 public:
-    ExprType_t exprType() const { return INT_ARR_EXPR; }
-    String evalCastToStr();
+    ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
+    String evalCastToStr() OVERRIDE;
 };
 typedef Ref<IntArrayExpr,Node> IntArrayExprRef;
 
 class StringExpr : virtual public VMStringExpr, virtual public Expression {
 public:
-    ExprType_t exprType() const { return STRING_EXPR; }
-    virtual String evalStr() = 0;
-    String evalCastToStr() { return evalStr(); }
+    ExprType_t exprType() const OVERRIDE { return STRING_EXPR; }
+    String evalCastToStr() OVERRIDE { return evalStr(); }
 };
 typedef Ref<StringExpr,Node> StringExprRef;
 
 class IntLiteral : virtual public IntExpr {
 public:
-    int value;
-    IntLiteral(int value) : value(value) { }
-    int evalInt();
-    void dump(int level = 0);
-    bool isConstExpr() const { return true; }
-    bool isPolyphonic() const { return false; }
+    vmint value;
+    IntLiteral(vmint value) : value(value) { }
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return true; }
+    bool isPolyphonic() const OVERRIDE { return false; }
 };
 typedef Ref<IntLiteral,Node> IntLiteralRef;
 
@@ -96,10 +94,10 @@ class StringLiteral : virtual public StringExpr {
 public:
     String value;
     StringLiteral(const String& value) : value(value) { }
-    bool isConstExpr() const { return true; }
-    void dump(int level = 0);
-    String evalStr() { return value; }
-    bool isPolyphonic() const { return false; }
+    bool isConstExpr() const OVERRIDE { return true; }
+    void dump(int level = 0) OVERRIDE;
+    String evalStr() OVERRIDE { return value; }
+    bool isPolyphonic() const OVERRIDE { return false; }
 };
 typedef Ref<StringLiteral,Node> StringLiteralRef;
 
@@ -107,10 +105,10 @@ class Args : virtual public VMFnArgs, virtual public Node {
 public:
     std::vector<ExpressionRef> args;
     void add(ExpressionRef arg) { args.push_back(arg); }
-    void dump(int level = 0);
-    int argsCount() const { return (int) args.size(); }
-    VMExpr* arg(int i) { return (i >= 0 && i < argsCount()) ? &*args.at(i) : NULL; }
-    bool isPolyphonic() const;
+    void dump(int level = 0) OVERRIDE;
+    vmint argsCount() const OVERRIDE { return (vmint) args.size(); }
+    VMExpr* arg(vmint i) OVERRIDE { return (i >= 0 && i < argsCount()) ? &*args.at(i) : NULL; }
+    bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<Args,Node> ArgsRef;
 
@@ -121,11 +119,11 @@ public:
     virtual void assign(Expression* expr) = 0;
     void assignExpr(VMExpr* expr) OVERRIDE { Expression* e = dynamic_cast<Expression*>(expr); if (e) assign(e); }
 protected:
-    Variable(ParserContext* ctx, int _memPos, bool _bConst)
+    Variable(ParserContext* ctx, vmint _memPos, bool _bConst)
         : context(ctx), memPos(_memPos), bConst(_bConst) {}
 
     ParserContext* context;
-    int memPos;
+    vmint memPos;
     bool bConst;
 };
 typedef Ref<Variable,Node> VariableRef;
@@ -134,35 +132,35 @@ class IntVariable : public Variable, virtual public IntExpr {
     bool polyphonic;
 public:
     IntVariable(ParserContext* ctx);
-    void assign(Expression* expr);
-    int evalInt();
-    void dump(int level = 0);
-    bool isPolyphonic() const { return polyphonic; }
+    void assign(Expression* expr) OVERRIDE;
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return polyphonic; }
 protected:
-    IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, int size = 1);
+    IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, vmint size = 1);
 };
 typedef Ref<IntVariable,Node> IntVariableRef;
 
 class ConstIntVariable : public IntVariable {
 public:
-    int value;
+    vmint value;
 
-    ConstIntVariable(int value);
+    ConstIntVariable(vmint value);
     //ConstIntVariable(ParserContext* ctx, int value = 0);
-    void assign(Expression* expr);
-    int evalInt();
-    void dump(int level = 0);
+    void assign(Expression* expr) OVERRIDE;
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<ConstIntVariable,Node> ConstIntVariableRef;
 
 class BuiltInIntVariable : public IntVariable {
     String name;
-    VMIntRelPtr* ptr;
+    VMIntPtr* ptr;
 public:
-    BuiltInIntVariable(const String& name, VMIntRelPtr* ptr);
-    bool isAssignable() const OVERRIDE { return !ptr->readonly; }
+    BuiltInIntVariable(const String& name, VMIntPtr* ptr);
+    bool isAssignable() const OVERRIDE { return ptr->isAssignable(); }
     void assign(Expression* expr) OVERRIDE;
-    int evalInt() OVERRIDE;
+    vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<BuiltInIntVariable,Node> BuiltInIntVariableRef;
@@ -170,23 +168,23 @@ typedef Ref<BuiltInIntVariable,Node> BuiltInIntVariableRef;
 class PolyphonicIntVariable : public IntVariable {
 public:
     PolyphonicIntVariable(ParserContext* ctx);
-    void dump(int level = 0);
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<PolyphonicIntVariable,Node> PolyphonicIntVariableRef;
 
 class IntArrayVariable : public Variable, virtual public IntArrayExpr {
-    ArrayList<int> values;
+    ArrayList<vmint> values;
 public:
-    IntArrayVariable(ParserContext* ctx, int size);
-    IntArrayVariable(ParserContext* ctx, int size, ArgsRef values, bool _bConst = false);
-    void assign(Expression* expr) {} // ignore scalar assignment
-    String evalCastToStr() { return ""; } // ignore scalar cast to string
-    ExprType_t exprType() const { return INT_ARR_EXPR; }
-    virtual int arraySize() const { return values.size(); }
-    virtual int evalIntElement(uint i);
-    virtual void assignIntElement(uint i, int value);
-    void dump(int level = 0);
-    bool isPolyphonic() const { return false; }
+    IntArrayVariable(ParserContext* ctx, vmint size);
+    IntArrayVariable(ParserContext* ctx, vmint size, ArgsRef values, bool _bConst = false);
+    void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
+    String evalCastToStr() OVERRIDE { return ""; } // ignore scalar cast to string
+    ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
+    virtual vmint arraySize() const OVERRIDE { return values.size(); }
+    virtual vmint evalIntElement(vmuint i) OVERRIDE;
+    virtual void assignIntElement(vmuint i, vmint value) OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return false; }
 protected:
     IntArrayVariable(ParserContext* ctx, bool bConst);
 };
@@ -197,10 +195,10 @@ class BuiltInIntArrayVariable : public IntArrayVariable {
     VMInt8Array* array;
 public:
     BuiltInIntArrayVariable(const String& name, VMInt8Array* array);
-    int arraySize() const OVERRIDE { return array->size; }
-    int evalIntElement(uint i) OVERRIDE;
+    vmint arraySize() const OVERRIDE { return array->size; }
+    vmint evalIntElement(vmuint i) OVERRIDE;
     bool isAssignable() const OVERRIDE { return !array->readonly; }
-    void assignIntElement(uint i, int value) OVERRIDE;
+    void assignIntElement(vmuint i, vmint value) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<BuiltInIntArrayVariable,Node> BuiltInIntArrayVariableRef;
@@ -210,19 +208,19 @@ class IntArrayElement : public IntVariable {
     IntExprRef index;
 public:
     IntArrayElement(IntArrayExprRef array, IntExprRef arrayIndex);
-    void assign(Expression* expr);
-    int evalInt();
-    void dump(int level = 0);
+    void assign(Expression* expr) OVERRIDE;
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<IntArrayElement,Node> IntArrayElementRef;
 
 class StringVariable : public Variable, virtual public StringExpr {
 public:
     StringVariable(ParserContext* ctx);
-    void assign(Expression* expr);
-    String evalStr();
-    void dump(int level = 0);
-    bool isPolyphonic() const { return false; }
+    void assign(Expression* expr) OVERRIDE;
+    String evalStr() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return false; }
 protected:
     StringVariable(ParserContext* ctx, bool bConst);
 };
@@ -233,9 +231,9 @@ public:
     String value;
 
     ConstStringVariable(ParserContext* ctx, String value = "");
-    void assign(Expression* expr);
-    String evalStr();
-    void dump(int level = 0);
+    void assign(Expression* expr) OVERRIDE;
+    String evalStr() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<ConstStringVariable,Node> ConstStringVariableRef;
 
@@ -245,48 +243,48 @@ protected:
     ExpressionRef rhs;
 public:
     BinaryOp(ExpressionRef lhs, ExpressionRef rhs) : lhs(lhs), rhs(rhs) { }
-    bool isConstExpr() const { return lhs->isConstExpr() && rhs->isConstExpr(); }
-    bool isPolyphonic() const { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
+    bool isConstExpr() const OVERRIDE { return lhs->isConstExpr() && rhs->isConstExpr(); }
+    bool isPolyphonic() const OVERRIDE { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
 };
 typedef Ref<BinaryOp,Node> BinaryOpRef;
 
 class Add : virtual public BinaryOp, virtual public IntExpr {
 public:
     Add(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Add,Node> AddRef;
 
 class Sub : virtual public BinaryOp, virtual public IntExpr {
 public:
     Sub(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Sub,Node> SubRef;
 
 class Mul : virtual public BinaryOp, virtual public IntExpr {
 public:
     Mul(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Mul,Node> MulRef;
 
 class Div : virtual public BinaryOp, virtual public IntExpr {
 public:
     Div(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Div,Node> DivRef;
 
 class Mod : virtual public BinaryOp, virtual public IntExpr {
 public:
     Mod(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Mod,Node> ModRef;
 
@@ -301,9 +299,9 @@ typedef Ref<Statement,Node> StatementRef;
 class NoOperation : public Statement {
 public:
     NoOperation() : Statement() {}
-    StmtType_t statementType() const { return STMT_NOOP; }
-    void dump(int level = 0) {}
-    bool isPolyphonic() const { return false; }
+    StmtType_t statementType() const OVERRIDE { return STMT_NOOP; }
+    void dump(int level = 0) OVERRIDE {}
+    bool isPolyphonic() const OVERRIDE { return false; }
 };
 typedef Ref<NoOperation,Node> NoOperationRef;
 
@@ -312,7 +310,7 @@ bool isNoOperation(StatementRef statement);
 class LeafStatement : public Statement {
 public:
     virtual StmtFlags_t exec() = 0;
-    virtual StmtType_t statementType() const { return STMT_LEAF; }
+    StmtType_t statementType() const OVERRIDE { return STMT_LEAF; }
 };
 typedef Ref<LeafStatement,Node> LeafStatementRef;
 
@@ -320,18 +318,18 @@ class Statements : public Statement {
     std::vector<StatementRef> args;
 public:
     void add(StatementRef arg) { args.push_back(arg); }
-    void dump(int level = 0);
-    StmtType_t statementType() const { return STMT_LIST; }
+    void dump(int level = 0) OVERRIDE;
+    StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
     virtual Statement* statement(uint i);
-    bool isPolyphonic() const;
+    bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<Statements,Node> StatementsRef;
 
 class BranchStatement : public Statement {
 public:
-    StmtType_t statementType() const { return STMT_BRANCH; }
-    virtual int evalBranch() = 0;
-    virtual Statements* branch(uint i) const = 0;
+    StmtType_t statementType() const OVERRIDE { return STMT_BRANCH; }
+    virtual vmint evalBranch() = 0;
+    virtual Statements* branch(vmuint i) const = 0;
 };
 
 class DynamicVariableCall : public Variable, virtual public IntExpr, virtual public StringExpr, virtual public IntArrayExpr {
@@ -345,12 +343,12 @@ public:
     bool isPolyphonic() const OVERRIDE { return false; }
     void assign(Expression* expr) OVERRIDE { dynVar->assignExpr(expr); }
     VMIntArrayExpr* asIntArray() const OVERRIDE { return dynVar->asIntArray(); }
-    int evalInt() OVERRIDE;
+    vmint evalInt() OVERRIDE;
     String evalStr() OVERRIDE;
     String evalCastToStr() OVERRIDE;
-    int arraySize() const OVERRIDE { return dynVar->asIntArray()->arraySize(); }
-    int evalIntElement(uint i) OVERRIDE { return dynVar->asIntArray()->evalIntElement(i); }
-    void assignIntElement(uint i, int value) OVERRIDE { return dynVar->asIntArray()->assignIntElement(i, value); }
+    vmint arraySize() const OVERRIDE { return dynVar->asIntArray()->arraySize(); }
+    vmint evalIntElement(vmuint i) OVERRIDE { return dynVar->asIntArray()->evalIntElement(i); }
+    void assignIntElement(vmuint i, vmint value) OVERRIDE { return dynVar->asIntArray()->assignIntElement(i, value); }
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<DynamicVariableCall,Node> DynamicVariableCallRef;
@@ -364,7 +362,7 @@ public:
         functionName(function), args(args), fn(fn) { }
     void dump(int level = 0) OVERRIDE;
     StmtFlags_t exec() OVERRIDE;
-    int evalInt() OVERRIDE;
+    vmint evalInt() OVERRIDE;
     VMIntArrayExpr* asIntArray() const OVERRIDE;
     String evalStr() OVERRIDE;
     bool isConstExpr() const OVERRIDE { return false; }
@@ -379,7 +377,7 @@ typedef Ref<FunctionCall,Node> FunctionCallRef;
 class NoFunctionCall : public FunctionCall {
 public:
     NoFunctionCall() : FunctionCall("nothing", new Args, NULL) {}
-    StmtType_t statementType() const { return STMT_NOOP; }
+    StmtType_t statementType() const OVERRIDE { return STMT_NOOP; }
 };
 typedef Ref<NoFunctionCall,Node> NoFunctionCallRef;
 
@@ -387,43 +385,43 @@ class EventHandler : virtual public Statements, virtual public VMEventHandler {
     StatementsRef statements;
     bool usingPolyphonics;
 public:
-    void dump(int level = 0);
+    void dump(int level = 0) OVERRIDE;
     StmtFlags_t exec();
     EventHandler(StatementsRef statements);
-    Statement* statement(uint i) { return statements->statement(i); }
-    bool isPolyphonic() const { return usingPolyphonics; }
+    Statement* statement(uint i) OVERRIDE { return statements->statement(i); }
+    bool isPolyphonic() const OVERRIDE { return usingPolyphonics; }
 };
 typedef Ref<EventHandler,Node> EventHandlerRef;
 
 class OnNote : public EventHandler {
 public:
     OnNote(StatementsRef statements) : EventHandler(statements) {}
-    VMEventHandlerType_t eventHandlerType() const { return VM_EVENT_HANDLER_NOTE; }
-    String eventHandlerName() const { return "note"; }
+    VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_NOTE; }
+    String eventHandlerName() const OVERRIDE { return "note"; }
 };
 typedef Ref<OnNote,Node> OnNoteRef;
 
 class OnInit : public EventHandler {
 public:
     OnInit(StatementsRef statements) : EventHandler(statements) {}
-    VMEventHandlerType_t eventHandlerType() const { return VM_EVENT_HANDLER_INIT; }
-    String eventHandlerName() const { return "init"; }
+    VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_INIT; }
+    String eventHandlerName() const OVERRIDE { return "init"; }
 };
 typedef Ref<OnInit,Node> OnInitRef;
 
 class OnRelease : public EventHandler {
 public:
     OnRelease(StatementsRef statements) : EventHandler(statements) {}
-    VMEventHandlerType_t eventHandlerType() const { return VM_EVENT_HANDLER_RELEASE; }
-    String eventHandlerName() const { return "release"; }
+    VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_RELEASE; }
+    String eventHandlerName() const OVERRIDE { return "release"; }
 };
 typedef Ref<OnRelease,Node> OnReleaseRef;
 
 class OnController : public EventHandler {
 public:
     OnController(StatementsRef statements) : EventHandler(statements) {}
-    VMEventHandlerType_t eventHandlerType() const { return VM_EVENT_HANDLER_CONTROLLER; }
-    String eventHandlerName() const { return "controller"; }
+    VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_CONTROLLER; }
+    String eventHandlerName() const OVERRIDE { return "controller"; }
 };
 typedef Ref<OnController,Node> OnControllerRef;
 
@@ -433,12 +431,11 @@ public:
     EventHandlers();
     ~EventHandlers();
     void add(EventHandlerRef arg);
-    void dump(int level = 0);
-    int evalInt() { return 0; }
+    void dump(int level = 0) OVERRIDE;
     EventHandler* eventHandlerByName(const String& name) const;
     EventHandler* eventHandler(uint index) const;
     inline uint size() const { return (int) args.size(); }
-    bool isPolyphonic() const;
+    bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<EventHandlers,Node> EventHandlersRef;
 
@@ -448,9 +445,9 @@ protected:
     ExpressionRef value;
 public:
     Assignment(VariableRef variable, ExpressionRef value);
-    void dump(int level = 0);
-    StmtFlags_t exec();
-    bool isPolyphonic() const { return (variable && variable->isPolyphonic()) || (value && value->isPolyphonic()); }
+    void dump(int level = 0) OVERRIDE;
+    StmtFlags_t exec() OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return (variable && variable->isPolyphonic()) || (value && value->isPolyphonic()); }
 };
 typedef Ref<Assignment,Node> AssignmentRef;
 
@@ -463,10 +460,10 @@ public:
         condition(condition), ifStatements(ifStatements), elseStatements(elseStatements) { }
     If(IntExprRef condition, StatementsRef statements) :
         condition(condition), ifStatements(statements) { }
-    void dump(int level = 0);
-    int evalBranch();
-    Statements* branch(uint i) const;
-    bool isPolyphonic() const;
+    void dump(int level = 0) OVERRIDE;
+    vmint evalBranch() OVERRIDE;
+    Statements* branch(vmuint i) const OVERRIDE;
+    bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<If,Node> IfRef;
 
@@ -483,14 +480,14 @@ class SelectCase : public BranchStatement {
     CaseBranches branches;
 public:
     SelectCase(IntExprRef select, const CaseBranches& branches) : select(select), branches(branches) { }
-    void dump(int level = 0);
-    int evalBranch();
-    Statements* branch(uint i) const;
+    void dump(int level = 0) OVERRIDE;
+    vmint evalBranch() OVERRIDE;
+    Statements* branch(vmuint i) const OVERRIDE;
     //void addBranch(IntExprRef condition, StatementsRef statements);
     //void addBranch(IntExprRef from, IntExprRef to, StatementsRef statements);
     //void addBranch(CaseBranchRef branch);
     //void addBranches(CaseBranchesRef branches);
-    bool isPolyphonic() const;
+    bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<SelectCase,Node> SelectCaseRef;
 
@@ -500,21 +497,21 @@ class While : public Statement {
 public:
     While(IntExprRef condition, StatementsRef statements) :
         m_condition(condition), m_statements(statements) {}
-    StmtType_t statementType() const { return STMT_LOOP; }
-    void dump(int level = 0);
+    StmtType_t statementType() const OVERRIDE { return STMT_LOOP; }
+    void dump(int level = 0) OVERRIDE;
     bool evalLoopStartCondition();
     Statements* statements() const;
-    bool isPolyphonic() const { return m_condition->isPolyphonic() || m_statements->isPolyphonic(); }
+    bool isPolyphonic() const OVERRIDE { return m_condition->isPolyphonic() || m_statements->isPolyphonic(); }
 };
 
 class SyncBlock : public Statement {
     StatementsRef m_statements;
 public:
     SyncBlock(StatementsRef statements) : m_statements(statements) {}
-    StmtType_t statementType() const { return STMT_SYNC; }
-    void dump(int level = 0);
+    StmtType_t statementType() const OVERRIDE { return STMT_SYNC; }
+    void dump(int level = 0) OVERRIDE;
     Statements* statements() const;
-    bool isPolyphonic() const { return m_statements->isPolyphonic(); }
+    bool isPolyphonic() const OVERRIDE { return m_statements->isPolyphonic(); }
 };
 typedef Ref<SyncBlock,Node> SyncBlockRef;
 
@@ -522,10 +519,10 @@ class Neg : public IntExpr {
     IntExprRef expr;
 public:
     Neg(IntExprRef expr) : expr(expr) { }
-    int evalInt() { return (expr) ? -expr->evalInt() : 0; }
-    void dump(int level = 0);
-    bool isConstExpr() const { return expr->isConstExpr(); }
-    bool isPolyphonic() const { return expr->isPolyphonic(); }
+    vmint evalInt() OVERRIDE { return (expr) ? -expr->evalInt() : 0; }
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
+    bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
 };
 typedef Ref<Neg,Node> NegRef;
 
@@ -534,10 +531,10 @@ class ConcatString : public StringExpr {
     ExpressionRef rhs;
 public:
     ConcatString(ExpressionRef lhs, ExpressionRef rhs) : lhs(lhs), rhs(rhs) {}
-    String evalStr();
-    void dump(int level = 0);
-    bool isConstExpr() const;
-    bool isPolyphonic() const { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
+    String evalStr() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
 };
 typedef Ref<ConcatString,Node> ConcatStringRef;
 
@@ -553,10 +550,10 @@ public:
     };
     Relation(IntExprRef lhs, Type type, IntExprRef rhs) :
         lhs(lhs), rhs(rhs), type(type) {}
-    int evalInt();
-    void dump(int level = 0);
-    bool isConstExpr() const;
-    bool isPolyphonic() const { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
 private:
     IntExprRef lhs;
     IntExprRef rhs;
@@ -567,32 +564,32 @@ typedef Ref<Relation,Node> RelationRef;
 class Or : virtual public BinaryOp, virtual public IntExpr {
 public:
     Or(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Or,Node> OrRef;
 
 class BitwiseOr : virtual public BinaryOp, virtual public IntExpr {
 public:
     BitwiseOr(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<BitwiseOr,Node> BitwiseOrRef;
 
 class And : virtual public BinaryOp, virtual public IntExpr {
 public:
     And(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<And,Node> AndRef;
 
 class BitwiseAnd : virtual public BinaryOp, virtual public IntExpr {
 public:
     BitwiseAnd(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
-    int evalInt();
-    void dump(int level = 0);
+    vmint evalInt() OVERRIDE;
+    void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<BitwiseAnd,Node> BitwiseAndRef;
 
@@ -600,10 +597,10 @@ class Not : virtual public IntExpr {
     IntExprRef expr;
 public:
     Not(IntExprRef expr) : expr(expr) {}
-    int evalInt() { return !expr->evalInt(); }
-    void dump(int level = 0);
-    bool isConstExpr() const { return expr->isConstExpr(); }
-    bool isPolyphonic() const { return expr->isPolyphonic(); }
+    vmint evalInt() OVERRIDE { return !expr->evalInt(); }
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
+    bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
 };
 typedef Ref<Not,Node> NotRef;
 
@@ -611,10 +608,10 @@ class BitwiseNot : virtual public IntExpr {
     IntExprRef expr;
 public:
     BitwiseNot(IntExprRef expr) : expr(expr) {}
-    int evalInt() { return ~expr->evalInt(); }
-    void dump(int level = 0);
-    bool isConstExpr() const { return expr->isConstExpr(); }
-    bool isPolyphonic() const { return expr->isPolyphonic(); }
+    vmint evalInt() OVERRIDE { return ~expr->evalInt(); }
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
+    bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
 };
 typedef Ref<BitwiseNot,Node> BitwiseNotRef;
 
@@ -638,9 +635,9 @@ public:
 
     std::map<String,VariableRef> vartable;
     std::map<String,StatementsRef> userFnTable;
-    int globalIntVarCount;
-    int globalStrVarCount;
-    int polyphonicIntVarCount;
+    vmint globalIntVarCount;
+    vmint globalStrVarCount;
+    vmint polyphonicIntVarCount;
 
     EventHandlersRef handlers;
 
@@ -649,9 +646,9 @@ public:
     OnReleaseRef onRelease;
     OnControllerRef onController;
 
-    ArrayList<int>* globalIntMemory;
+    ArrayList<vmint>* globalIntMemory;
     ArrayList<String>* globalStrMemory;
-    int requiredMaxStackSize;
+    vmint requiredMaxStackSize;
 
     VMFunctionProvider* functionProvider;
 
@@ -684,8 +681,8 @@ public:
     std::vector<CodeBlock> preprocessorComments() const OVERRIDE;
     VMEventHandler* eventHandler(uint index) OVERRIDE;
     VMEventHandler* eventHandlerByName(const String& name) OVERRIDE;
-    void registerBuiltInConstIntVariables(const std::map<String,int>& vars);
-    void registerBuiltInIntVariables(const std::map<String,VMIntRelPtr*>& vars);
+    void registerBuiltInConstIntVariables(const std::map<String,vmint>& vars);
+    void registerBuiltInIntVariables(const std::map<String,VMIntPtr*>& vars);
     void registerBuiltInIntArrayVariables(const std::map<String,VMInt8Array*>& vars);
     void registerBuiltInDynVariables(const std::map<String,VMDynVar*>& vars);
 };
@@ -702,12 +699,12 @@ public:
         }
     };
 
-    ArrayList<int> polyphonicIntMemory;
+    ArrayList<vmint> polyphonicIntMemory;
     VMExecStatus_t status;
     StmtFlags_t flags;
     ArrayList<StackFrame> stack;
     int stackFrame;
-    int suspendMicroseconds;
+    vmint suspendMicroseconds;
     size_t instructionsCount;
     struct ExitRes {
         Expression* value;
@@ -746,13 +743,13 @@ public:
         exitRes.value = NULL;
     }
 
-    int suspensionTimeMicroseconds() const OVERRIDE {
+    vmint suspensionTimeMicroseconds() const OVERRIDE {
         return suspendMicroseconds;
     }
 
     void resetPolyphonicData() OVERRIDE {
         if (polyphonicIntMemory.empty()) return;
-        memset(&polyphonicIntMemory[0], 0, polyphonicIntMemory.size() * sizeof(int));
+        memset(&polyphonicIntMemory[0], 0, polyphonicIntMemory.size() * sizeof(vmint));
     }
 
     size_t instructionsPerformed() const OVERRIDE {

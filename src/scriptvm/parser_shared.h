@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 Christian Schoenebeck
+ * Copyright (c) 2014-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -25,7 +25,7 @@
     
 struct _YYSTYPE {
     union {
-        int iValue;
+        LinuxSampler::vmint iValue;
         char* sValue;
     };
     LinuxSampler::EventHandlersRef nEventHandlers;

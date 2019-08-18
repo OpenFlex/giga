@@ -36,8 +36,8 @@ String IntExpr::evalCastToStr() {
 
 String IntArrayExpr::evalCastToStr() {
     String s = "{";
-    for (int i = 0; i < arraySize(); ++i) {
-        int val = evalIntElement(i);
+    for (vmint i = 0; i < arraySize(); ++i) {
+        vmint val = evalIntElement(i);
         if (i) s += ",";
         s += ToString(val);
     }
@@ -45,13 +45,13 @@ String IntArrayExpr::evalCastToStr() {
     return s;
 }
 
-int IntLiteral::evalInt() {
+vmint IntLiteral::evalInt() {
     return value;
 }
 
 void IntLiteral::dump(int level) {
     printIndents(level);
-    printf("IntLiteral %d\n", value);
+    printf("IntLiteral %lld\n", value);
 }
 
 void StringLiteral::dump(int level) {
@@ -59,7 +59,7 @@ void StringLiteral::dump(int level) {
     printf("StringLiteral: '%s'\n", value.c_str());
 }
 
-int Add::evalInt() {
+vmint Add::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);;
     return (pLHS && pRHS) ? pLHS->evalInt() + pRHS->evalInt() : 0;
@@ -76,7 +76,7 @@ void Add::dump(int level) {
     printf(")\n");
 }
 
-int Sub::evalInt() {
+vmint Sub::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);;
     return (pLHS && pRHS) ? pLHS->evalInt() - pRHS->evalInt() : 0;
@@ -93,7 +93,7 @@ void Sub::dump(int level) {
     printf(")\n");
 }
 
-int Mul::evalInt() {
+vmint Mul::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);;
     return (pLHS && pRHS) ? pLHS->evalInt() * pRHS->evalInt() : 0;
@@ -110,12 +110,12 @@ void Mul::dump(int level) {
     printf(")\n");
 }
 
-int Div::evalInt() {
+vmint Div::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);
     if (!pLHS || !pRHS) return 0;
-    int l = pLHS->evalInt();
-    int r = pRHS->evalInt();
+    vmint l = pLHS->evalInt();
+    vmint r = pRHS->evalInt();
     if (r == 0) return 0;
     return l / r;
 }
@@ -131,7 +131,7 @@ void Div::dump(int level) {
     printf(")\n");
 }
 
-int Mod::evalInt() {
+vmint Mod::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);;
     return (pLHS && pRHS) ? pLHS->evalInt() % pRHS->evalInt() : 0;
@@ -159,7 +159,7 @@ void Args::dump(int level) {
 }
 
 bool Args::isPolyphonic() const {
-    for (int i = 0; i < args.size(); ++i)
+    for (vmint i = 0; i < args.size(); ++i)
         if (args[i]->isPolyphonic())
             return true;
     return false;
@@ -187,7 +187,7 @@ void EventHandlers::dump(int level) {
 }
 
 EventHandler* EventHandlers::eventHandlerByName(const String& name) const {
-    for (int i = 0; i < args.size(); ++i)
+    for (vmint i = 0; i < args.size(); ++i)
         if (args.at(i)->eventHandlerName() == name)
             return const_cast<EventHandler*>(&*args.at(i));
     return NULL;
@@ -199,7 +199,7 @@ EventHandler* EventHandlers::eventHandler(uint index) const {
 }
 
 bool EventHandlers::isPolyphonic() const {
-    for (int i = 0; i < args.size(); ++i)
+    for (vmint i = 0; i < args.size(); ++i)
         if (args[i]->isPolyphonic())
             return true;
     return false;
@@ -251,7 +251,7 @@ Statement* Statements::statement(uint i) {
 }
 
 bool Statements::isPolyphonic() const {
-    for (int i = 0; i < args.size(); ++i)
+    for (vmint i = 0; i < args.size(); ++i)
         if (args[i]->isPolyphonic())
             return true;
     return false;
@@ -262,7 +262,7 @@ DynamicVariableCall::DynamicVariableCall(const String& name, ParserContext* ctx,
 {
 }
 
-int DynamicVariableCall::evalInt() {
+vmint DynamicVariableCall::evalInt() {
     VMIntExpr* expr = dynamic_cast<VMIntExpr*>(dynVar);
     if (!expr) return 0;
     return expr->evalInt();
@@ -315,7 +315,7 @@ StmtFlags_t FunctionCall::exec() {
     return result->resultFlags();
 }
 
-int FunctionCall::evalInt() {
+vmint FunctionCall::evalInt() {
     VMFnResult* result = execVMFn();
     if (!result) return 0;
     VMIntExpr* intExpr = dynamic_cast<VMIntExpr*>(result->resultValue());
@@ -357,13 +357,13 @@ IntVariable::IntVariable(ParserContext* ctx)
     assert(ctx);
 }
 
-inline static int postfixInc(int& object, int incBy) {
-    const int i = object;
+inline static vmint postfixInc(vmint& object, vmint incBy) {
+    const vmint i = object;
     object += incBy;
     return i;
 }
 
-IntVariable::IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, int size)
+IntVariable::IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, vmint size)
     : Variable(ctx, !ctx ? 0 : polyphonic ? postfixInc(ctx->polyphonicIntVarCount, size) : postfixInc(ctx->globalIntVarCount, size), bConst),
       polyphonic(polyphonic)
 {
@@ -384,7 +384,7 @@ void IntVariable::assign(Expression* expr) {
     }
 }
 
-int IntVariable::evalInt() {
+vmint IntVariable::evalInt() {
     //printf("IntVariable::eval pos=%d\n", memPos);
     if (polyphonic) {
         //printf("evalInt() poly memPos=%d execCtx=0x%lx\n", memPos, (uint64_t)context->execContext);
@@ -400,7 +400,7 @@ void IntVariable::dump(int level) {
 }
 
 //ConstIntVariable::ConstIntVariable(ParserContext* ctx, int value)
-ConstIntVariable::ConstIntVariable(int value)
+ConstIntVariable::ConstIntVariable(vmint value)
     : IntVariable(NULL,false,true), value(value)
 {
 }
@@ -416,16 +416,16 @@ void ConstIntVariable::assign(Expression* expr) {
 */
 }
 
-int ConstIntVariable::evalInt() {
+vmint ConstIntVariable::evalInt() {
     return value;
 }
 
 void ConstIntVariable::dump(int level) {
     printIndents(level);
-    printf("ConstIntVariable val=%d\n", value);
+    printf("ConstIntVariable val=%lld\n", value);
 }
 
-BuiltInIntVariable::BuiltInIntVariable(const String& name, VMIntRelPtr* ptr)
+BuiltInIntVariable::BuiltInIntVariable(const String& name, VMIntPtr* ptr)
     : IntVariable(NULL,false,false), name(name), ptr(ptr)
 {
 }
@@ -436,7 +436,7 @@ void BuiltInIntVariable::assign(Expression* expr) {
     ptr->assign(valueExpr->evalInt());
 }
 
-int BuiltInIntVariable::evalInt() {
+vmint BuiltInIntVariable::evalInt() {
     return ptr->evalInt();
 }
 
@@ -455,18 +455,18 @@ void PolyphonicIntVariable::dump(int level) {
     printf("PolyphonicIntVariable\n");
 }
 
-IntArrayVariable::IntArrayVariable(ParserContext* ctx, int size)
+IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size)
     : Variable(ctx, 0, false)
 {
     values.resize(size);
-    memset(&values[0], 0, size * sizeof(int));
+    memset(&values[0], 0, size * sizeof(vmint));
 }
 
-IntArrayVariable::IntArrayVariable(ParserContext* ctx, int size, ArgsRef values, bool _bConst)
+IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size, ArgsRef values, bool _bConst)
     : Variable(ctx, 0, _bConst)
 {
     this->values.resize(size);
-    for (int i = 0; i < values->argsCount(); ++i) {
+    for (vmint i = 0; i < values->argsCount(); ++i) {
         VMIntExpr* expr = dynamic_cast<VMIntExpr*>(values->arg(i));
         if (expr) this->values[i] = expr->evalInt();
     }
@@ -477,12 +477,12 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, bool bConst)
 {
 }
 
-int IntArrayVariable::evalIntElement(uint i) {
+vmint IntArrayVariable::evalIntElement(vmuint i) {
     if (i >= values.size()) return 0;
     return values[i];
 }
 
-void IntArrayVariable::assignIntElement(uint i, int value) {
+void IntArrayVariable::assignIntElement(vmuint i, vmint value) {
     if (i >= values.size()) return;
     values[i] = value;
 }
@@ -490,12 +490,12 @@ void IntArrayVariable::assignIntElement(uint i, int value) {
 void IntArrayVariable::dump(int level) {
     printIndents(level);
     printf("IntArray(");
-    for (int i = 0; i < values.size(); ++i) {
+    for (vmint i = 0; i < values.size(); ++i) {
         if (i % 12 == 0) {
             printf("\n");
             printIndents(level+1);
         }
-        printf("%d, ", values[i]);
+        printf("%lld, ", values[i]);
     }
     printIndents(level);
     printf(")\n");
@@ -506,11 +506,11 @@ BuiltInIntArrayVariable::BuiltInIntArrayVariable(const String& name, VMInt8Array
 {
 }
 
-int BuiltInIntArrayVariable::evalIntElement(uint i) {
+vmint BuiltInIntArrayVariable::evalIntElement(vmuint i) {
     return i >= array->size ? 0 : array->data[i];
 }
 
-void BuiltInIntArrayVariable::assignIntElement(uint i, int value) {
+void BuiltInIntArrayVariable::assignIntElement(vmuint i, vmint value) {
     if (i >= array->size) return;
     array->data[i] = value;
 }
@@ -528,18 +528,18 @@ IntArrayElement::IntArrayElement(IntArrayExprRef array, IntExprRef arrayIndex)
 void IntArrayElement::assign(Expression* expr) {
     IntExpr* valueExpr = dynamic_cast<IntExpr*>(expr);
     if (!valueExpr) return;
-    int value = valueExpr->evalInt();
+    vmint value = valueExpr->evalInt();
 
     if (!index) return;
-    int idx = index->evalInt();
+    vmint idx = index->evalInt();
     if (idx < 0 || idx >= array->arraySize()) return;
 
     array->assignIntElement(idx, value);
 }
 
-int IntArrayElement::evalInt() {
+vmint IntArrayElement::evalInt() {
     if (!index) return 0;
-    int idx = index->evalInt();
+    vmint idx = index->evalInt();
     if (idx < 0 || idx >= array->arraySize()) return 0;
 
     return array->evalIntElement(idx);
@@ -572,7 +572,7 @@ String StringVariable::evalStr() {
 
 void StringVariable::dump(int level) {
     printIndents(level);
-    printf("StringVariable memPos=%d\n", memPos);
+    printf("StringVariable memPos=%lld\n", memPos);
 }
 
 ConstStringVariable::ConstStringVariable(ParserContext* ctx, String _value)
@@ -605,13 +605,13 @@ void If::dump(int level) {
         printf("if [INVALID]\n");
 }
 
-int If::evalBranch() {
+vmint If::evalBranch() {
     if (condition->evalInt()) return 0;
     if (elseStatements) return 1;
     return -1;
 }
 
-Statements* If::branch(uint i) const {
+Statements* If::branch(vmuint i) const {
     if (i == 0) return (Statements*) &*ifStatements;
     if (i == 1) return (elseStatements) ? (Statements*) &*elseStatements : NULL;
     return NULL;
@@ -627,26 +627,26 @@ void SelectCase::dump(int level) {
     printIndents(level);
     if (select)
         if (select->isConstExpr())
-            printf("Case select %d\n", select->evalInt());
+            printf("Case select %lld\n", select->evalInt());
         else
             printf("Case select [runtime expr]\n");
     else
         printf("Case select NULL\n");
-    for (int i = 0; i < branches.size(); ++i) {
+    for (vmint i = 0; i < branches.size(); ++i) {
         printIndents(level+1);
         CaseBranch& branch = branches[i];
         if (branch.from && branch.to)
             if (branch.from->isConstExpr() && branch.to->isConstExpr())
-                printf("case %d to %d\n", branch.from->evalInt(), branch.to->evalInt());
+                printf("case %lld to %lld\n", branch.from->evalInt(), branch.to->evalInt());
             else if (branch.from->isConstExpr() && !branch.to->isConstExpr())
-                printf("case %d to [runtime expr]\n", branch.from->evalInt());
+                printf("case %lld to [runtime expr]\n", branch.from->evalInt());
             else if (!branch.from->isConstExpr() && branch.to->isConstExpr())
-                printf("case [runtime expr] to %d\n", branch.to->evalInt());
+                printf("case [runtime expr] to %lld\n", branch.to->evalInt());
             else
                 printf("case [runtime expr] to [runtime expr]\n");
         else if (branch.from)
             if (branch.from->isConstExpr())
-                printf("case %d\n", branch.from->evalInt());
+                printf("case %lld\n", branch.from->evalInt());
             else
                 printf("case [runtime expr]\n");
         else
@@ -654,9 +654,9 @@ void SelectCase::dump(int level) {
     }
 }
 
-int SelectCase::evalBranch() {
-    int value = select->evalInt();
-    for (int i = 0; i < branches.size(); ++i) {
+vmint SelectCase::evalBranch() {
+    vmint value = select->evalInt();
+    for (vmint i = 0; i < branches.size(); ++i) {
         if (branches.at(i).from && branches.at(i).to) { // i.e. "case 4 to 7" ...
             if (branches.at(i).from->evalInt() <= value &&
                 branches.at(i).to->evalInt() >= value) return i;
@@ -667,7 +667,7 @@ int SelectCase::evalBranch() {
     return -1;
 }
 
-Statements* SelectCase::branch(uint i) const {
+Statements* SelectCase::branch(vmuint i) const {
     if (i < branches.size())
         return const_cast<Statements*>( &*branches[i].statements );
     return NULL;
@@ -675,7 +675,7 @@ Statements* SelectCase::branch(uint i) const {
 
 bool SelectCase::isPolyphonic() const {
     if (select->isPolyphonic()) return true;
-    for (int i = 0; i < branches.size(); ++i)
+    for (vmint i = 0; i < branches.size(); ++i)
         if (branches[i].statements->isPolyphonic())
             return true;
     return false;
@@ -704,7 +704,7 @@ void While::dump(int level) {
     printIndents(level);
     if (m_condition)
         if (m_condition->isConstExpr())
-            printf("while (%d) {\n", m_condition->evalInt());
+            printf("while (%lld) {\n", m_condition->evalInt());
         else
             printf("while ([runtime expr]) {\n");
     else
@@ -768,7 +768,7 @@ bool ConcatString::isConstExpr() const {
     return lhs->isConstExpr() && rhs->isConstExpr();
 }
 
-int Relation::evalInt() {
+vmint Relation::evalInt() {
     switch (type) {
         case LESS_THAN:
             return lhs->evalInt() < rhs->evalInt();
@@ -826,7 +826,7 @@ bool Relation::isConstExpr() const {
     return lhs->isConstExpr() && rhs->isConstExpr();
 }
 
-int Or::evalInt() {
+vmint Or::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     if (pLHS->evalInt()) return 1;
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);;
@@ -844,7 +844,7 @@ void Or::dump(int level) {
     printf(")\n");
 }
 
-int BitwiseOr::evalInt() {
+vmint BitwiseOr::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);
     return pLHS->evalInt() | pRHS->evalInt();
@@ -861,7 +861,7 @@ void BitwiseOr::dump(int level) {
     printf(")\n");
 }
 
-int And::evalInt() {
+vmint And::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     if (!pLHS->evalInt()) return 0;
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);
@@ -879,7 +879,7 @@ void And::dump(int level) {
     printf(")\n");
 }
 
-int BitwiseAnd::evalInt() {
+vmint BitwiseAnd::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);
     return pLHS->evalInt() & pRHS->evalInt();
@@ -1030,8 +1030,8 @@ VMEventHandler* ParserContext::eventHandlerByName(const String& name) {
     return handlers->eventHandlerByName(name);
 }
 
-void ParserContext::registerBuiltInConstIntVariables(const std::map<String,int>& vars) {
-    for (std::map<String,int>::const_iterator it = vars.begin();
+void ParserContext::registerBuiltInConstIntVariables(const std::map<String,vmint>& vars) {
+    for (std::map<String,vmint>::const_iterator it = vars.begin();
          it != vars.end(); ++it)
     {
         ConstIntVariableRef ref = new ConstIntVariable(it->second);
@@ -1039,8 +1039,8 @@ void ParserContext::registerBuiltInConstIntVariables(const std::map<String,int>&
     }
 }
 
-void ParserContext::registerBuiltInIntVariables(const std::map<String,VMIntRelPtr*>& vars) {
-    for (std::map<String,VMIntRelPtr*>::const_iterator it = vars.begin();
+void ParserContext::registerBuiltInIntVariables(const std::map<String,VMIntPtr*>& vars) {
+    for (std::map<String,VMIntPtr*>::const_iterator it = vars.begin();
          it != vars.end(); ++it)
     {
         BuiltInIntVariableRef ref = new BuiltInIntVariable(it->first, it->second);

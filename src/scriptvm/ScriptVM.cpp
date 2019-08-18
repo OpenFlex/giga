@@ -67,7 +67,7 @@ namespace LinuxSampler {
     }
     #endif
 
-    static int _requiredMaxStackSizeFor(Statement* statement, int depth = 0) {
+    static vmint _requiredMaxStackSizeFor(Statement* statement, vmint depth = 0) {
         if (!statement) return 1;
 
         switch (statement->statementType()) {
@@ -84,9 +84,9 @@ namespace LinuxSampler {
                 printf("-> STMT_LIST\n");
                 #endif
                 Statements* stmts = (Statements*) statement;
-                int max = 0;
+                vmint max = 0;
                 for (int i = 0; stmts->statement(i); ++i) {
-                    int size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
+                    vmint size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
                     if (max < size) max = size;
                 }
                 return max + 1;
@@ -98,9 +98,9 @@ namespace LinuxSampler {
                 printf("-> STMT_BRANCH\n");
                 #endif
                 BranchStatement* branchStmt = (BranchStatement*) statement;
-                int max = 0;
+                vmint max = 0;
                 for (int i = 0; branchStmt->branch(i); ++i) {
-                    int size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
+                    vmint size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
                     if (max < size) max = size;
                 }
                 return max + 1;
@@ -129,15 +129,18 @@ namespace LinuxSampler {
                 else
                     return 1;
             }
+
+            case STMT_NOOP:
+                break; // no operation like the name suggests
         }
 
         return 1; // actually just to avoid compiler warning
     }
 
-    static int _requiredMaxStackSizeFor(EventHandlers* handlers) {
-        int max = 1;
+    static vmint _requiredMaxStackSizeFor(EventHandlers* handlers) {
+        vmint max = 1;
         for (int i = 0; i < handlers->size(); ++i) {
-            int size = _requiredMaxStackSizeFor(handlers->eventHandler(i));
+            vmint size = _requiredMaxStackSizeFor(handlers->eventHandler(i));
             if (max < size) max = size;
         }
         return max;
@@ -205,14 +208,14 @@ namespace LinuxSampler {
         context->createScanner(is);
 
         InstrScript_parse(context);
-        dmsg(2,("Allocating %ld bytes of global int VM memory.\n", long(context->globalIntVarCount * sizeof(int))));
-        dmsg(2,("Allocating %d of global VM string variables.\n", context->globalStrVarCount));
+        dmsg(2,("Allocating %lld bytes of global int VM memory.\n", context->globalIntVarCount * sizeof(vmint)));
+        dmsg(2,("Allocating %lld of global VM string variables.\n", context->globalStrVarCount));
         if (!context->globalIntMemory)
-            context->globalIntMemory = new ArrayList<int>();
+            context->globalIntMemory = new ArrayList<vmint>();
         if (!context->globalStrMemory)
             context->globalStrMemory = new ArrayList<String>();
         context->globalIntMemory->resize(context->globalIntVarCount);
-        memset(&((*context->globalIntMemory)[0]), 0, context->globalIntVarCount * sizeof(int));
+        memset(&((*context->globalIntMemory)[0]), 0, context->globalIntVarCount * sizeof(vmint));
         
         context->globalStrMemory->resize(context->globalStrVarCount);
 
@@ -247,14 +250,14 @@ namespace LinuxSampler {
                 _requiredMaxStackSizeFor(&*parserCtx->handlers);
         }
         execCtx->stack.resize(parserCtx->requiredMaxStackSize);
-        dmsg(2,("Created VM exec context with %ld bytes VM stack size.\n",
-                long(parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame))));
+        dmsg(2,("Created VM exec context with %lld bytes VM stack size.\n",
+                parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame)));
         //printf("execCtx=0x%lx\n", (uint64_t)execCtx);
-        const int polySize = parserCtx->polyphonicIntVarCount;
+        const vmint polySize = parserCtx->polyphonicIntVarCount;
         execCtx->polyphonicIntMemory.resize(polySize);
-        memset(&execCtx->polyphonicIntMemory[0], 0, polySize * sizeof(int));
+        memset(&execCtx->polyphonicIntMemory[0], 0, polySize * sizeof(vmint));
 
-        dmsg(2,("Allocated %ld bytes polyphonic memory.\n", long(polySize * sizeof(int))));
+        dmsg(2,("Allocated %lld bytes polyphonic memory.\n", polySize * sizeof(vmint)));
         return execCtx;
     }
 
@@ -269,7 +272,7 @@ namespace LinuxSampler {
             std::vector<SourceToken> tokens = scanner.tokens();
             std::vector<VMSourceToken> result;
             result.resize(tokens.size());
-            for (int i = 0; i < tokens.size(); ++i) {
+            for (vmint i = 0; i < tokens.size(); ++i) {
                 SourceToken* st = new SourceToken;
                 *st = tokens[i];
                 result[i] = VMSourceToken(st);
@@ -310,8 +313,8 @@ namespace LinuxSampler {
         return false;
     }
 
-    std::map<String,VMIntRelPtr*> ScriptVM::builtInIntVariables() {
-        return std::map<String,VMIntRelPtr*>();
+    std::map<String,VMIntPtr*> ScriptVM::builtInIntVariables() {
+        return std::map<String,VMIntPtr*>();
     }
 
     std::map<String,VMInt8Array*> ScriptVM::builtInIntArrayVariables() {
@@ -328,8 +331,8 @@ namespace LinuxSampler {
         return m;
     }
 
-    std::map<String,int> ScriptVM::builtInConstIntVariables() {
-        std::map<String,int> m;
+    std::map<String,vmint> ScriptVM::builtInConstIntVariables() {
+        std::map<String,vmint> m;
 
         m["$NI_CB_TYPE_INIT"] = VM_EVENT_HANDLER_INIT;
         m["$NI_CB_TYPE_NOTE"] = VM_EVENT_HANDLER_NOTE;
@@ -371,7 +374,7 @@ namespace LinuxSampler {
     VMExecStatus_t ScriptVM::exec(VMParserContext* parserContext, VMExecContext* execContex, VMEventHandler* handler) {
         m_parserContext = dynamic_cast<ParserContext*>(parserContext);
         if (!m_parserContext) {
-            std::cerr << "No VM parser context provided. Did you load a script?.\n";
+            std::cerr << "No VM parser context provided. Did you load a script?\n";
             return VMExecStatus_t(VM_EXEC_NOT_RUNNING | VM_EXEC_ERROR);
         }
 
@@ -393,8 +396,8 @@ namespace LinuxSampler {
         ctx->instructionsCount = 0;
         ctx->clearExitRes();
         StmtFlags_t& flags = ctx->flags;
-        int instructionsCounter = 0;
-        int synced = m_autoSuspend ? 0 : 1;
+        vmint instructionsCounter = 0;
+        vmint synced = m_autoSuspend ? 0 : 1;
 
         int& frameIdx = ctx->stackFrame;
         if (frameIdx < 0) { // start condition ...
@@ -450,7 +453,9 @@ namespace LinuxSampler {
                     if (frame.subindex < 0) ctx->popStack();
                     else {
                         BranchStatement* branchStmt = (BranchStatement*) frame.statement;
-                        frame.subindex = branchStmt->evalBranch();
+                        frame.subindex =
+                            (decltype(frame.subindex))
+                                branchStmt->evalBranch();
                         if (frame.subindex >= 0) {
                             ctx->pushStack(
                                 branchStmt->branch(frame.subindex)
@@ -498,6 +503,9 @@ namespace LinuxSampler {
                     }
                     break;
                 }
+
+                case STMT_NOOP:
+                    break; // no operation like the name suggests
             }
 
             if (flags == STMT_SUCCESS && !synced &&

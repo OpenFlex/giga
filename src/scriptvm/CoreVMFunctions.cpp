@@ -35,13 +35,13 @@ VMFnResult* VMEmptyResultFunction::successResult() {
 ///////////////////////////////////////////////////////////////////////////
 // class VMIntResultFunction
 
-VMFnResult* VMIntResultFunction::errorResult(int i) {
+VMFnResult* VMIntResultFunction::errorResult(vmint i) {
     result.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
     result.value = i;
     return &result;
 }
 
-VMFnResult* VMIntResultFunction::successResult(int i) {
+VMFnResult* VMIntResultFunction::successResult(vmint i) {
     result.flags = STMT_SUCCESS;
     result.value = i;
     return &result;
@@ -65,7 +65,7 @@ VMFnResult* VMStringResultFunction::successResult(const String& s) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  message()
 
-bool CoreVMFunction_message::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_message::acceptsArgType(vmint iArg, ExprType_t type) const {
     return type == INT_EXPR || type == STRING_EXPR;
 }
 
@@ -82,7 +82,7 @@ VMFnResult* CoreVMFunction_message::exec(VMFnArgs* args) {
 
     VMIntExpr* intExpr = dynamic_cast<VMIntExpr*>(args->arg(0));
     if (intExpr) {
-        printf("[ScriptVM %.3f] %d\n", usecs/1000000.f, intExpr->evalInt());
+        printf("[ScriptVM %.3f] %lld\n", usecs/1000000.f, (int64_t)intExpr->evalInt());
         return successResult();
     }
 
@@ -92,11 +92,11 @@ VMFnResult* CoreVMFunction_message::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  exit()
 
-int CoreVMFunction_exit::maxAllowedArgs() const {
+vmint CoreVMFunction_exit::maxAllowedArgs() const {
     return (vm->isExitResultEnabled()) ? 1 : 0;
 }
 
-bool CoreVMFunction_exit::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_exit::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (!vm->isExitResultEnabled()) return false;
     return type == INT_EXPR || type == STRING_EXPR;
 }
@@ -127,7 +127,7 @@ VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
 VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
     ExecContext* ctx = dynamic_cast<ExecContext*>(vm->currentVMExecContext());
     VMIntExpr* expr = dynamic_cast<VMIntExpr*>(args->arg(0));
-    int us = expr->evalInt();
+    vmint us = expr->evalInt();
     if (us < 0) {
         wrnMsg("wait(): argument may not be negative! Aborting script!");
         this->result.flags = STMT_ABORT_SIGNALLED;
@@ -144,7 +144,7 @@ VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  abs()
 
-bool CoreVMFunction_abs::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_abs::acceptsArgType(vmint iArg, ExprType_t type) const {
     return type == INT_EXPR;
 }
 
@@ -155,13 +155,13 @@ VMFnResult* CoreVMFunction_abs::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  random()
 
-bool CoreVMFunction_random::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_random::acceptsArgType(vmint iArg, ExprType_t type) const {
     return type == INT_EXPR;
 }
 
 VMFnResult* CoreVMFunction_random::exec(VMFnArgs* args) {
-    int iMin = args->arg(0)->asInt()->evalInt();
-    int iMax = args->arg(1)->asInt()->evalInt();
+    vmint iMin = args->arg(0)->asInt()->evalInt();
+    vmint iMax = args->arg(1)->asInt()->evalInt();
     float f = float(::rand()) / float(RAND_MAX);
     return successResult(
         iMin + roundf( f * float(iMax - iMin) )
@@ -171,7 +171,7 @@ VMFnResult* CoreVMFunction_random::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  num_elements()
 
-bool CoreVMFunction_num_elements::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_num_elements::acceptsArgType(vmint iArg, ExprType_t type) const {
     return type == INT_ARR_EXPR;
 }
 
@@ -187,7 +187,7 @@ VMFnResult* CoreVMFunction_inc::exec(VMFnArgs* args) {
     VMIntExpr* in = dynamic_cast<VMIntExpr*>(arg);
     VMVariable* out = dynamic_cast<VMVariable*>(arg);
     if (!in || !out) successResult(0);
-    int i = in->evalInt() + 1;
+    vmint i = in->evalInt() + 1;
     IntLiteral tmp(i);
     out->assignExpr(&tmp);
     return successResult(i);
@@ -201,7 +201,7 @@ VMFnResult* CoreVMFunction_dec::exec(VMFnArgs* args) {
     VMIntExpr* in = dynamic_cast<VMIntExpr*>(arg);
     VMVariable* out = dynamic_cast<VMVariable*>(arg);
     if (!in || !out) successResult(0);
-    int i = in->evalInt() - 1;
+    vmint i = in->evalInt() - 1;
     IntLiteral tmp(i);
     out->assignExpr(&tmp);
     return successResult(i);
@@ -211,11 +211,11 @@ VMFnResult* CoreVMFunction_dec::exec(VMFnArgs* args) {
 // built-in script function:  in_range()
 
 VMFnResult* CoreVMFunction_in_range::exec(VMFnArgs* args) {
-    int i  = args->arg(0)->asInt()->evalInt();
-    int lo = args->arg(1)->asInt()->evalInt();
-    int hi = args->arg(2)->asInt()->evalInt();
+    vmint i  = args->arg(0)->asInt()->evalInt();
+    vmint lo = args->arg(1)->asInt()->evalInt();
+    vmint hi = args->arg(2)->asInt()->evalInt();
     if (lo > hi) { // swap lo and hi
-        int tmp = lo;
+        vmint tmp = lo;
         lo = hi;
         hi = tmp;
     }
@@ -226,8 +226,8 @@ VMFnResult* CoreVMFunction_in_range::exec(VMFnArgs* args) {
 // built-in script function:  sh_left()
 
 VMFnResult* CoreVMFunction_sh_left::exec(VMFnArgs* args) {
-    int i = args->arg(0)->asInt()->evalInt();
-    int n = args->arg(1)->asInt()->evalInt();
+    vmint i = args->arg(0)->asInt()->evalInt();
+    vmint n = args->arg(1)->asInt()->evalInt();
     return successResult(i << n);
 }
 
@@ -235,8 +235,8 @@ VMFnResult* CoreVMFunction_sh_left::exec(VMFnArgs* args) {
 // built-in script function:  sh_right()
 
 VMFnResult* CoreVMFunction_sh_right::exec(VMFnArgs* args) {
-    int i = args->arg(0)->asInt()->evalInt();
-    int n = args->arg(1)->asInt()->evalInt();
+    vmint i = args->arg(0)->asInt()->evalInt();
+    vmint n = args->arg(1)->asInt()->evalInt();
     return successResult(i >> n);
 }
 
@@ -244,8 +244,8 @@ VMFnResult* CoreVMFunction_sh_right::exec(VMFnArgs* args) {
 // built-in script function:  min()
 
 VMFnResult* CoreVMFunction_min::exec(VMFnArgs* args) {
-    int l = args->arg(0)->asInt()->evalInt();
-    int r = args->arg(1)->asInt()->evalInt();
+    vmint l = args->arg(0)->asInt()->evalInt();
+    vmint r = args->arg(1)->asInt()->evalInt();
     return successResult(l < r ? l : r);
 }
 
@@ -253,8 +253,8 @@ VMFnResult* CoreVMFunction_min::exec(VMFnArgs* args) {
 // built-in script function:  max()
 
 VMFnResult* CoreVMFunction_max::exec(VMFnArgs* args) {
-    int l = args->arg(0)->asInt()->evalInt();
-    int r = args->arg(1)->asInt()->evalInt();
+    vmint l = args->arg(0)->asInt()->evalInt();
+    vmint r = args->arg(1)->asInt()->evalInt();
     return successResult(l > r ? l : r);
 }
 
@@ -268,8 +268,8 @@ VMFnResult* CoreVMFunction_array_equal::exec(VMFnArgs* args) {
         wrnMsg("array_equal(): the two arrays differ in size");
         return successResult(0); // false
     }
-    const int n = l->arraySize();
-    for (int i = 0; i < n; ++i)
+    const vmint n = l->arraySize();
+    for (vmint i = 0; i < n; ++i)
         if (l->evalIntElement(i) != r->evalIntElement(i))
             return successResult(0); // false
     return successResult(1); // true
@@ -278,11 +278,11 @@ VMFnResult* CoreVMFunction_array_equal::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  search()
 
-ExprType_t CoreVMFunction_search::argType(int iArg) const {
+ExprType_t CoreVMFunction_search::argType(vmint iArg) const {
     return (iArg == 0) ? INT_ARR_EXPR : INT_EXPR;
 }
 
-bool CoreVMFunction_search::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_search::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (iArg == 0)
         return type == INT_ARR_EXPR;
     else
@@ -291,9 +291,9 @@ bool CoreVMFunction_search::acceptsArgType(int iArg, ExprType_t type) const {
 
 VMFnResult* CoreVMFunction_search::exec(VMFnArgs* args) {
     VMIntArrayExpr* a = args->arg(0)->asIntArray();
-    const int needle = args->arg(1)->asInt()->evalInt();
-    const int n = a->arraySize();
-    for (int i = 0; i < n; ++i)
+    const vmint needle = args->arg(1)->asInt()->evalInt();
+    const vmint n = a->arraySize();
+    for (vmint i = 0; i < n; ++i)
         if (a->evalIntElement(i) == needle)
             return successResult(i);
     return successResult(-1); // not found
@@ -302,11 +302,11 @@ VMFnResult* CoreVMFunction_search::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  sort()
 
-ExprType_t CoreVMFunction_sort::argType(int iArg) const {
+ExprType_t CoreVMFunction_sort::argType(vmint iArg) const {
     return (iArg == 0) ? INT_ARR_EXPR : INT_EXPR;
 }
 
-bool CoreVMFunction_sort::acceptsArgType(int iArg, ExprType_t type) const {
+bool CoreVMFunction_sort::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (iArg == 0)
         return type == INT_ARR_EXPR;
     else
@@ -315,7 +315,7 @@ bool CoreVMFunction_sort::acceptsArgType(int iArg, ExprType_t type) const {
 
 struct ArrElemPOD {
     VMIntArrayExpr* m_array;
-    int m_index;
+    vmint m_index;
 };
 
 static inline void swap(class ArrElemRef a, class ArrElemRef b);
@@ -326,7 +326,7 @@ public:
         m_array = NULL;
         m_index = 0;
     }
-    ArrElemRef(VMIntArrayExpr* a, int index) {
+    ArrElemRef(VMIntArrayExpr* a, vmint index) {
         m_array = a;
         m_index = index;
     }
@@ -334,7 +334,7 @@ public:
         setValue(e.getValue());
         return *this;
     }
-    inline ArrElemRef& operator=(int val) {
+    inline ArrElemRef& operator=(vmint val) {
         setValue(val);
         return *this;
     }
@@ -343,13 +343,13 @@ public:
             return true;
         return getValue() == e.getValue();
     }
-    inline bool operator==(int val) const {
+    inline bool operator==(vmint val) const {
         return getValue() == val;
     }
     inline bool operator!=(const ArrElemRef& e) const {
         return !(operator==(e));
     }
-    inline bool operator!=(int val) const {
+    inline bool operator!=(vmint val) const {
         return !(operator==(val));
     }
     inline bool operator<(const ArrElemRef& e) const {
@@ -357,7 +357,7 @@ public:
             return false;
         return getValue() < e.getValue();
     }
-    inline bool operator<(int val) const {
+    inline bool operator<(vmint val) const {
         return getValue() < val;
     }
     inline bool operator>(const ArrElemRef& e) const {
@@ -365,7 +365,7 @@ public:
             return false;
         return getValue() > e.getValue();
     }
-    inline bool operator>(int val) const {
+    inline bool operator>(vmint val) const {
         return getValue() > val;
     }
     inline bool operator<=(const ArrElemRef& e) const {
@@ -373,7 +373,7 @@ public:
             return true;
         return getValue() <= e.getValue();
     }
-    inline bool operator<=(int val) const {
+    inline bool operator<=(vmint val) const {
         return getValue() <= val;
     }
     inline bool operator>=(const ArrElemRef& e) const {
@@ -381,17 +381,17 @@ public:
             return true;
         return getValue() >= e.getValue();
     }
-    inline bool operator>=(int val) const {
+    inline bool operator>=(vmint val) const {
         return getValue() >= val;
     }
-    inline operator int() const {
+    inline operator vmint() const {
         return getValue();
     }
 protected:
-    inline int getValue() const {
+    inline vmint getValue() const {
         return m_array->evalIntElement(m_index);
     }
-    inline void setValue(int value) {
+    inline void setValue(vmint value) {
         m_array->assignIntElement(m_index, value);
     }
 
@@ -404,7 +404,7 @@ public:
         m_array = NULL;
         m_index = 0;
     }
-    ArrElemPtr(VMIntArrayExpr* a, int index) {
+    ArrElemPtr(VMIntArrayExpr* a, vmint index) {
         m_array = a;
         m_index = index;
     }
@@ -414,8 +414,8 @@ public:
 };
 
 static inline void swap(ArrElemRef a, ArrElemRef b) {
-    int valueA = a.getValue();
-    int valueB = b.getValue();
+    vmint valueA = a.getValue();
+    vmint valueB = b.getValue();
     a.setValue(valueB);
     b.setValue(valueA);
 }
@@ -423,12 +423,12 @@ static inline void swap(ArrElemRef a, ArrElemRef b) {
 class ArrExprIter : public ArrElemPOD {
 public:
     typedef std::random_access_iterator_tag iterator_category;
-    typedef int value_type;
+    typedef vmint value_type;
     typedef ssize_t difference_type;
     typedef ArrElemPtr pointer;
     typedef ArrElemRef reference;
 
-    ArrExprIter(VMIntArrayExpr* a, int index) {
+    ArrExprIter(VMIntArrayExpr* a, vmint index) {
         m_array = a;
         m_index = index;
     }
@@ -497,7 +497,7 @@ public:
 };
 
 struct DescArrExprSorter {
-    inline bool operator()(const int& a, const int& b) const {
+    inline bool operator()(const vmint& a, const vmint& b) const {
         return a > b;
     }
 };
@@ -506,7 +506,7 @@ VMFnResult* CoreVMFunction_sort::exec(VMFnArgs* args) {
     VMIntArrayExpr* a = args->arg(0)->asIntArray();
     bool bAscending =
         (args->argsCount() < 2) ? true : !args->arg(1)->asInt()->evalInt();
-    int n = a->arraySize();
+    vmint n = a->arraySize();
     ArrExprIter itBegin(a, 0);
     ArrExprIter itEnd(a, n);
     if (bAscending) {
