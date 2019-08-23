@@ -33,6 +33,8 @@ Version SVN trunk (?)
       synthesis parameter (like e.g. LFO, EG); by simply prefixing a value,
       variable or formula with this new "!" operator the expression is marked as
       being "final".
+    - NKSP script editor API: Added support for detecting standard unit tokens
+      and their potential metric prefix token.
 
   * test cases:
     - Fixed compiler errors in test cases.

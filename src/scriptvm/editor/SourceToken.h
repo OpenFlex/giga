@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2016 Christian Schoenebeck
+ * Copyright (c) 2015-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -28,6 +28,8 @@ public:
         STRING_LITERAL,
         COMMENT,
         PREPROCESSOR,
+        METRIC_PREFIX,
+        STANDARD_UNIT,
         OTHER, // anything else not classified here
     };
 
@@ -75,6 +77,8 @@ public:
     bool isStringLiteral() const { return baseType == STRING_LITERAL; }
     bool isComment() const { return baseType == COMMENT; }
     bool isPreprocessor() const { return baseType == PREPROCESSOR; }
+    bool isMetricPrefix() const { return baseType == METRIC_PREFIX; }
+    bool isStdUnit() const { return baseType == STANDARD_UNIT; }
     bool isOther() const { return baseType == OTHER; }
 
     // extended types

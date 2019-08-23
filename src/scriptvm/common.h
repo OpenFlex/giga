@@ -1468,6 +1468,8 @@ namespace LinuxSampler {
         bool isStringLiteral() const; ///< Returns true in case this source token represents a string literal (i.e. "Some text").
         bool isComment() const; ///< Returns true in case this source token represents a source code comment.
         bool isPreprocessor() const; ///< Returns true in case this source token represents a preprocessor statement.
+        bool isMetricPrefix() const;
+        bool isStdUnit() const;
         bool isOther() const; ///< Returns true in case this source token represents anything else not covered by the token types mentioned above.
 
         // extended types

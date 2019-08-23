@@ -181,6 +181,14 @@ namespace LinuxSampler {
         return (m_token) ? m_token->isPreprocessor() : false;
     }
 
+    bool VMSourceToken::isMetricPrefix() const {
+        return (m_token) ? m_token->isMetricPrefix() : false;
+    }
+
+    bool VMSourceToken::isStdUnit() const {
+        return (m_token) ? m_token->isStdUnit() : false;
+    }
+
     bool VMSourceToken::isOther() const {
         return (m_token) ? m_token->isOther() : true;
     }
