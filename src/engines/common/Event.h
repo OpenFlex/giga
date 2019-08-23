@@ -204,13 +204,13 @@ namespace LinuxSampler {
                  * applied relatively against other sources (i.e. LFOs, EGs)
                  * for the same synthesis parameter.
                  */
-                SELF_RELATIVE,
+                SELF_RELATIVE = 1,
                 /**
                  * The new synthesis paramater value of itself should be
                  * replaced, and then applied relatively to other sources
                  * (i.e. LFOs, EGs) for the same synthesis parameter.
                  */
-                RELATIVE,
+                RELATIVE = 0, //IMPORANT: must remain 0 because of the union structure below which would otherwise i.e. assign invalid pointers/IDs to Param.Note structure in Init()
                 /**
                  * The new synthesis parameter value should be applied
                  * relatively to itself (as normalized value range), and then
@@ -218,19 +218,19 @@ namespace LinuxSampler {
                  * of this synthesis chain, thus all other sources (i.e. LFOs,
                  * EGs) should entirely be ignored.
                  */
-                FINAL_SELF_RELATIVE,
+                FINAL_SELF_RELATIVE = 2,
                 /**
                  * The new synthesis parameter value of itself should be
                  * replaced, and then applied directly (as normalized value
                  * range) as final value of this synthesis chain, thus all other
                  * sources (i.e. LFOs, EGs) should entirely be ignored.
                  */
-                FINAL_NORM,
+                FINAL_NORM = 3,
                 /**
                  * Same as @c FINAL_NORM, but this one is already in the native
                  * unit (i.e. seconds, Hz) of this synthesis parameter.
                  */
-                FINAL_NATIVE,
+                FINAL_NATIVE = 4,
             };
             union {
                 /// Note-on and note-off event specifics
@@ -286,6 +286,7 @@ namespace LinuxSampler {
             MidiInputPort* pMidiInputPort; ///< Pointer to the MIDI input port on which this event occured (NOTE: currently only for global events, that is SysEx messages)
 
             inline void Init() {
+                //FIXME: probably we should memset() zero entire structure here, due to potential union initialization conflicts (see comment on ValueScope::RELATIVE)
                 Param.Note.ID = 0;
                 Param.Note.ParentNoteID = 0;
                 Param.NoteSynthParam.NoteID = 0;
