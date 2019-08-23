@@ -44,11 +44,14 @@ public:
     StmtFlags_t flags; ///< general completion status (i.e. success or failure) of the function call
     vmint value; ///< result value of the function call
 
-    VMIntResult() : flags(STMT_SUCCESS) {}
+    VMIntResult() : flags(STMT_SUCCESS), value(0) {}
     vmint evalInt() OVERRIDE { return value; }
     VMExpr* resultValue() OVERRIDE { return this; }
     StmtFlags_t resultFlags() OVERRIDE { return flags; }
     bool isConstExpr() const OVERRIDE { return false; }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return false; }
 };
 
 /**
@@ -152,6 +155,8 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+    bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
     ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 protected:

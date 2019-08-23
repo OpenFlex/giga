@@ -27,6 +27,11 @@ struct _YYSTYPE {
     union {
         LinuxSampler::vmint iValue;
         char* sValue;
+        struct {
+            LinuxSampler::vmint iValue;
+            LinuxSampler::MetricPrefix_t prefix[2];
+            LinuxSampler::StdUnit_t unit;
+        } iUnitValue;
     };
     LinuxSampler::EventHandlersRef nEventHandlers;
     LinuxSampler::EventHandlerRef nEventHandler;

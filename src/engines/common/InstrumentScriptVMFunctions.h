@@ -138,6 +138,9 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -150,6 +153,8 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -162,6 +167,7 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -174,6 +180,9 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -186,6 +195,7 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -198,6 +208,9 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -210,6 +223,9 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -222,6 +238,9 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -230,100 +249,109 @@ namespace LinuxSampler {
 
     class VMChangeSynthParamFunction : public VMEmptyResultFunction {
     public:
-        VMChangeSynthParamFunction(InstrumentScriptVM* parent) : m_vm(parent) {}
+        VMChangeSynthParamFunction(InstrumentScriptVM* parent, bool acceptFinal, StdUnit_t unit)
+            : m_vm(parent), m_acceptFinal(acceptFinal), m_unit(unit) {}
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+        bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
 
-        template<float NoteBase::_Override::*T_noteParam, vmint T_synthParam,
-                 bool T_isNormalizedParam, vmint T_maxValue, vmint T_minValue>
+        template<class T_NoteParamType, T_NoteParamType NoteBase::_Override::*T_noteParam,
+                vmint T_synthParam,
+                vmint T_minValueNorm, vmint T_maxValueNorm, bool T_normalizeNorm,
+                vmint T_minValueUnit, vmint T_maxValueUnit,
+                MetricPrefix_t T_unitPrefix0, MetricPrefix_t ... T_unitPrefixN>
         VMFnResult* execTemplate(VMFnArgs* args, const char* functionName);
     protected:
         InstrumentScriptVM* m_vm;
+        const bool m_acceptFinal;
+        const StdUnit_t m_unit;
     };
 
     class InstrumentScriptVMFunction_change_sustain : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_BEL) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_attack : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_attack(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_attack(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_decay : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_decay(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_decay(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_sustain : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_BEL) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_release : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_release(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_release(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_amp_lfo_depth : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_amp_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_amp_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_amp_lfo_freq : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_amp_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_amp_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_lfo_depth : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_lfo_freq : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_cutoff_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pitch_lfo_depth : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pitch_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_pitch_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pitch_lfo_freq : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pitch_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_pitch_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_vol_time : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_vol_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_vol_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_tune_time : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_tune_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_tune_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pan_time : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pan_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent) {}
+        InstrumentScriptVMFunction_change_pan_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
@@ -365,6 +393,8 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -377,6 +407,8 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -437,6 +469,8 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:

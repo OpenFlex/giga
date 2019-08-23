@@ -124,10 +124,21 @@ VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  wait()
 
+bool CoreVMFunction_wait::acceptsArgUnitType(vmint iArg, StdUnit_t type) const {
+    if (iArg == 0)
+        return type == VM_NO_UNIT || type == VM_SECOND;
+    else
+        return type == VM_NO_UNIT;
+}
+
+bool CoreVMFunction_wait::acceptsArgUnitPrefix(vmint iArg) const {
+    return iArg == 0;
+}
+
 VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
     ExecContext* ctx = dynamic_cast<ExecContext*>(vm->currentVMExecContext());
     VMIntExpr* expr = dynamic_cast<VMIntExpr*>(args->arg(0));
-    vmint us = expr->evalInt();
+    vmint us = expr->evalInt(VM_MICRO);
     if (us < 0) {
         wrnMsg("wait(): argument may not be negative! Aborting script!");
         this->result.flags = STMT_ABORT_SIGNALLED;

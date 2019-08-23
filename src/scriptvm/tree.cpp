@@ -45,6 +45,36 @@ String IntArrayExpr::evalCastToStr() {
     return s;
 }
 
+MetricPrefix_t Unit::unitPrefix(vmuint i) const {
+    if (i >= prefix.size()) return VM_NO_PREFIX;
+    return prefix[i];
+}
+
+void Unit::setUnit(const std::vector<MetricPrefix_t>& prefix, StdUnit_t type) {
+    this->prefix.resize( prefix.size() );
+    for (vmuint i = 0; i < prefix.size(); ++i)
+        this->prefix[i] = prefix[i];
+
+    unit = type;
+}
+
+void Unit::setUnit(const MetricPrefix_t* prefixes, StdUnit_t type) {
+    unit = type;
+    prefix.clear();
+    for (int i = 0; i < 2 && prefixes[i]; ++i)
+        prefix.add(prefixes[i]);
+}
+
+void Unit::copyUnitFrom(const IntExprRef& src) {
+    unit = src->unitType();
+    prefix.clear();
+    for (int i = 0; true; ++i) {
+        MetricPrefix_t p = src->unitPrefix(i);
+        if (!p) return;
+        prefix.add(p);
+    }
+}
+
 vmint IntLiteral::evalInt() {
     return value;
 }
@@ -110,6 +140,20 @@ void Mul::dump(int level) {
     printf(")\n");
 }
 
+MetricPrefix_t Mul::unitPrefix(vmuint i) const {
+    const IntExpr* pLHS = dynamic_cast<const IntExpr*>(&*lhs);
+    const IntExpr* pRHS = dynamic_cast<const IntExpr*>(&*rhs);
+    // currently the NKSP parser only allows a unit prefix on either side
+    return (pLHS->unitPrefix(0)) ? pLHS->unitPrefix(i) : pRHS->unitPrefix(i);
+}
+
+StdUnit_t Mul::unitType() const {
+    const IntExpr* pLHS = dynamic_cast<const IntExpr*>(&*lhs);
+    const IntExpr* pRHS = dynamic_cast<const IntExpr*>(&*rhs);
+    // currently the NKSP parser only allows a unit type on either side
+    return (pLHS->unitType()) ? pLHS->unitType() : pRHS->unitType();
+}
+
 vmint Div::evalInt() {
     IntExpr* pLHS = dynamic_cast<IntExpr*>(&*lhs);
     IntExpr* pRHS = dynamic_cast<IntExpr*>(&*rhs);
@@ -129,6 +173,22 @@ void Div::dump(int level) {
     rhs->dump(level+1);
     printIndents(level);
     printf(")\n");
+}
+
+MetricPrefix_t Div::unitPrefix(vmuint i) const {
+    const IntExpr* pLHS = dynamic_cast<const IntExpr*>(&*lhs);
+    const IntExpr* pRHS = dynamic_cast<const IntExpr*>(&*rhs);
+    // currently the NKSP parser only allows either A) a unit prefix on left
+    // side and none on right side or B) an identical unit prefix on both sides
+    return (pLHS->unitPrefix(0) && pRHS->unitPrefix(0)) ? VM_NO_PREFIX : pLHS->unitPrefix(i);
+}
+
+StdUnit_t Div::unitType() const {
+    const IntExpr* pLHS = dynamic_cast<const IntExpr*>(&*lhs);
+    const IntExpr* pRHS = dynamic_cast<const IntExpr*>(&*rhs);
+    // the NKSP parser only allows either A) a unit type on left side and none
+    // on right side or B) an identical unit type on both sides
+    return (pLHS->unitType() && pRHS->unitType()) ? VM_NO_UNIT : pLHS->unitType();
 }
 
 vmint Mod::evalInt() {
@@ -351,7 +411,9 @@ String FunctionCall::evalCastToStr() {
 }
 
 IntVariable::IntVariable(ParserContext* ctx)
-    : Variable(ctx, ctx ? ctx->globalIntVarCount++ : 0, false), polyphonic(false)
+    : Variable(ctx, ctx ? ctx->globalIntVarCount++ : 0, false),
+      Unit(),
+      polyphonic(false), finalVal(false)
 {
     //printf("globalIntVar parserctx=0x%lx memPOS=%d\n", ctx, memPos);
     assert(ctx);
@@ -365,7 +427,8 @@ inline static vmint postfixInc(vmint& object, vmint incBy) {
 
 IntVariable::IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, vmint size)
     : Variable(ctx, !ctx ? 0 : polyphonic ? postfixInc(ctx->polyphonicIntVarCount, size) : postfixInc(ctx->globalIntVarCount, size), bConst),
-      polyphonic(polyphonic)
+      Unit(),
+      polyphonic(polyphonic), finalVal(false)
 {
     //printf("InvVar size=%d parserCtx=0x%lx\n", size, (uint64_t)ctx);
     if (polyphonic) {
@@ -593,6 +656,24 @@ String ConstStringVariable::evalStr() {
 void ConstStringVariable::dump(int level) {
     printIndents(level);
     printf("ConstStringVariable val='%s'\n", value.c_str());
+}
+
+MetricPrefix_t IntBinaryOp::unitPrefix(vmuint i) const {
+    IntExprRef l = (IntExprRef) lhs;
+    IntExprRef r = (IntExprRef) rhs;
+    return (r->unitFactor() < l->unitFactor()) ? r->unitPrefix(i) : l->unitPrefix(i);
+}
+
+StdUnit_t IntBinaryOp::unitType() const {
+    IntExprRef l = (IntExprRef) lhs;
+    IntExprRef r = (IntExprRef) rhs;
+    return (l->unitType()) ? l->unitType() : r->unitType();
+}
+
+bool IntBinaryOp::isFinal() const {
+    IntExprRef l = (IntExprRef) lhs;
+    IntExprRef r = (IntExprRef) rhs;
+    return l->isFinal() || r->isFinal();
 }
 
 void If::dump(int level) {
@@ -907,6 +988,14 @@ void Not::dump(int level) {
 void BitwiseNot::dump(int level) {
     printIndents(level);
     printf("BitwiseNot(\n");
+    expr->dump(level+1);
+    printIndents(level);
+    printf(")\n");
+}
+
+void Final::dump(int level) {
+    printIndents(level);
+    printf("Final(\n");
     expr->dump(level+1);
     printIndents(level);
     printf(")\n");

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 Christian Schoenebeck
+ * Copyright (c) 2014-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -12,6 +12,41 @@
 #include "editor/SourceToken.h"
 
 namespace LinuxSampler {
+
+    ///////////////////////////////////////////////////////////////////////
+    // class 'VMUnit'
+
+    static vmfloat _unitFactor(MetricPrefix_t prefix) {
+        switch (prefix) {
+            case VM_NO_PREFIX:  return 1.f;
+            case VM_KILO:       return 1000.f;
+            case VM_HECTO:      return 100.f;
+            case VM_DECA:       return 10.f;
+            case VM_DECI:       return 0.1f;
+            case VM_CENTI:      return 0.01f;
+            case VM_MILLI:      return 0.001f;
+            case VM_MICRO:      return 0.000001f;
+        }
+        return 1.f;
+    }
+
+    vmfloat VMUnit::unitFactor(MetricPrefix_t prefix) {
+        return _unitFactor(prefix);
+    }
+
+    vmfloat VMUnit::unitFactor(MetricPrefix_t prefix1, MetricPrefix_t prefix2) {
+        return _unitFactor(prefix1) * _unitFactor(prefix2);
+    }
+
+    vmfloat VMUnit::unitFactor() const {
+        vmfloat f = 1.f;
+        for (vmuint i = 0; unitPrefix(i); ++i)
+            f *= _unitFactor(unitPrefix(i));
+        return f;
+    }
+
+    ///////////////////////////////////////////////////////////////////////
+    // class 'VMExpr'
 
     VMIntExpr* VMExpr::asInt() const {
         return const_cast<VMIntExpr*>( dynamic_cast<const VMIntExpr*>(this) );
@@ -30,12 +65,40 @@ namespace LinuxSampler {
         return (!var) ? false : var->isAssignable();
     }
 
+    bool VMFunction::acceptsArgUnitType(vmint iArg, StdUnit_t type) const {
+        return type == VM_NO_UNIT;
+    }
+
+    bool VMFunction::acceptsArgUnitPrefix(vmint iArg) const {
+        return false;
+    }
+
+    bool VMFunction::acceptsArgFinal(vmint iArg) const {
+        return false;
+    }
+
     void VMFunction::wrnMsg(const String& txt) {
         std::cout << "[ScriptVM] " << txt << std::endl;
     }
 
     void VMFunction::errMsg(const String& txt) {
         std::cerr << "[ScriptVM] " << txt << std::endl;
+    }
+
+    ///////////////////////////////////////////////////////////////////////
+    // class 'VMIntExpr'
+
+    vmint VMIntExpr::evalInt(MetricPrefix_t prefix) {
+        vmfloat f = (vmfloat) evalInt();
+        vmfloat factor = unitFactor() / _unitFactor(prefix);
+        return (vmint) f * factor;
+    }
+
+    vmint VMIntExpr::evalInt(MetricPrefix_t prefix1, MetricPrefix_t prefix2) {
+        vmfloat f = (vmfloat) evalInt();
+        vmfloat factor = unitFactor() /
+                            ( _unitFactor(prefix1) * _unitFactor(prefix2) );
+        return (vmint) f * factor;
     }
     
     ///////////////////////////////////////////////////////////////////////

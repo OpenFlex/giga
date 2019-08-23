@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2017 Christian Schoenebeck
+ * Copyright (c) 2015-2019 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -70,7 +70,9 @@ static int countNewLineChars(const char* txt) {
 %x PREPROC_SET_COND PREPROC_RESET_COND PREPROC_IF PREPROC_IF_NOT PREPROC_BODY_EAT PREPROC_PRE_BODY_USE PREPROC_PRE_BODY_EAT PREPROC_EVENT_NAME PREPROC_END_NAME
 
 DIGIT    [0-9]
-ID       [a-zA-Z0-9_]+
+ID       [a-zA-Z][a-zA-Z0-9_]*
+METRIC   (k|h|(da)|d|c|m|u)
+UNIT     (s|(Hz)|B)
 END_ID   on|while|if|select|function|synchronized
 
 %%
@@ -81,6 +83,11 @@ END_ID   on|while|if|select|function|synchronized
 }
 
 {DIGIT}+ {
+    yyextra->token = NumberLiteralToken(yytext);
+    return yyextra->token.baseType;
+}
+
+{DIGIT}+({METRIC}{1,2}|({METRIC}{0,2}{UNIT}?)) {
     yyextra->token = NumberLiteralToken(yytext);
     return yyextra->token.baseType;
 }

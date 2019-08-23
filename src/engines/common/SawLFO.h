@@ -94,6 +94,8 @@ namespace LinuxSampler {
                 this->InternalDepth        = (InternalDepth / 1200.0f) * this->Max;
                 this->ExtControlDepthCoeff = (((float) ExtControlDepth / 1200.0f) / 127.0f) * this->Max;
                 this->ScriptFrequencyFactor = this->ScriptDepthFactor = 1.f; // reset for new voice
+                this->pFinalDepth = NULL;
+                this->pFinalFrequency = NULL;
 
                 const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
                 const float freq = Frequency * this->ScriptFrequencyFactor;
@@ -123,13 +125,35 @@ namespace LinuxSampler {
                 c = (int) (intLimit * r);
             }
 
-            void setScriptDepthFactor(float factor) {
+            void setScriptDepthFactor(float factor, bool isFinal) {
                 this->ScriptDepthFactor = factor;
+                // set or reset this script depth parameter to be the sole
+                // source for the LFO depth
+                if (isFinal && !this->pFinalDepth)
+                    this->pFinalDepth = &this->ScriptDepthFactor;
+                else if (!isFinal && this->pFinalDepth == &this->ScriptDepthFactor)
+                    this->pFinalDepth = NULL;
+                // recalculate upon new depth
                 updateByMIDICtrlValue(this->ExtControlValue);
             }
 
             void setScriptFrequencyFactor(float factor, unsigned int SampleRate) {
                 this->ScriptFrequencyFactor = factor;
+                // in case script frequency was set as "final" value before,
+                // reset it so that all sources are processed from now on
+                if (this->pFinalFrequency == &this->ScriptFrequencyFactor)
+                    this->pFinalFrequency = NULL;
+                // recalculate upon new frequency
+                setFrequency(this->Frequency, SampleRate);
+            }
+
+            void setScriptFrequencyFinal(float hz, unsigned int SampleRate) {
+                this->ScriptFrequencyFactor = hz;
+                // assign script's given frequency as sole source for the LFO
+                // frequency, thus ignore all other sources
+                if (!this->pFinalFrequency)
+                    this->pFinalFrequency = &this->ScriptFrequencyFactor;
+                // recalculate upon new frequency
                 setFrequency(this->Frequency, SampleRate);
             }
 

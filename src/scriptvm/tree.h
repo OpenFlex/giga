@@ -79,14 +79,30 @@ public:
 };
 typedef Ref<StringExpr,Node> StringExprRef;
 
-class IntLiteral : virtual public IntExpr {
+class Unit : virtual public VMUnit {
+    ArrayList<MetricPrefix_t> prefix;
+    StdUnit_t unit;
+public:
+    Unit() : unit(VM_NO_UNIT) {}
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE;
+    StdUnit_t unitType() const OVERRIDE { return unit; }
+    void setUnit(const std::vector<MetricPrefix_t>& prefix, StdUnit_t type);
+    void setUnit(const MetricPrefix_t* prefixes, StdUnit_t type);
+    void copyUnitFrom(const IntExprRef& src);
+};
+
+class IntLiteral : public Unit, virtual public IntExpr {
+    bool finalVal;
 public:
     vmint value;
-    IntLiteral(vmint value) : value(value) { }
+    IntLiteral(vmint value) : Unit(),
+        value(value), finalVal(false) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE { return true; }
     bool isPolyphonic() const OVERRIDE { return false; }
+    bool isFinal() const OVERRIDE { return finalVal; }
+    void setFinal(bool b = true) { finalVal = b; }
 };
 typedef Ref<IntLiteral,Node> IntLiteralRef;
 
@@ -128,14 +144,17 @@ protected:
 };
 typedef Ref<Variable,Node> VariableRef;
 
-class IntVariable : public Variable, virtual public IntExpr {
+class IntVariable : public Variable, public Unit, virtual public IntExpr {
     bool polyphonic;
+    bool finalVal;
 public:
     IntVariable(ParserContext* ctx);
     void assign(Expression* expr) OVERRIDE;
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return polyphonic; }
+    bool isFinal() const OVERRIDE { return finalVal; }
+    void setFinal(bool b = true) { finalVal = b; }
 protected:
     IntVariable(ParserContext* ctx, bool polyphonic, bool bConst, vmint size = 1);
 };
@@ -248,41 +267,54 @@ public:
 };
 typedef Ref<BinaryOp,Node> BinaryOpRef;
 
-class Add : virtual public BinaryOp, virtual public IntExpr {
+class IntBinaryOp : public BinaryOp, virtual public IntExpr {
 public:
-    Add(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    IntBinaryOp(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE;
+    StdUnit_t unitType() const OVERRIDE;
+    bool isFinal() const OVERRIDE;
+};
+typedef Ref<IntBinaryOp,Node> IntBinaryOpRef;
+
+class Add : public IntBinaryOp {
+public:
+    Add(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs, rhs) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Add,Node> AddRef;
 
-class Sub : virtual public BinaryOp, virtual public IntExpr {
+class Sub : public IntBinaryOp {
 public:
-    Sub(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    Sub(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs, rhs) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Sub,Node> SubRef;
 
-class Mul : virtual public BinaryOp, virtual public IntExpr {
+class Mul : public IntBinaryOp {
 public:
-    Mul(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    Mul(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs, rhs) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE;
+    StdUnit_t unitType() const OVERRIDE;
 };
 typedef Ref<Mul,Node> MulRef;
 
-class Div : virtual public BinaryOp, virtual public IntExpr {
+class Div : public IntBinaryOp {
 public:
-    Div(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    Div(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs, rhs) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE;
+    StdUnit_t unitType() const OVERRIDE;
 };
 typedef Ref<Div,Node> DivRef;
 
-class Mod : virtual public BinaryOp, virtual public IntExpr {
+class Mod : public IntBinaryOp {
 public:
-    Mod(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs, rhs) { }
+    Mod(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs, rhs) { }
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
@@ -350,6 +382,9 @@ public:
     vmint evalIntElement(vmuint i) OVERRIDE { return dynVar->asIntArray()->evalIntElement(i); }
     void assignIntElement(vmuint i, vmint value) OVERRIDE { return dynVar->asIntArray()->assignIntElement(i, value); }
     void dump(int level = 0) OVERRIDE;
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return false; }
 };
 typedef Ref<DynamicVariableCall,Node> DynamicVariableCallRef;
 
@@ -369,6 +404,9 @@ public:
     ExprType_t exprType() const OVERRIDE;
     String evalCastToStr() OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return args->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return false; }
 protected:
     VMFnResult* execVMFn();
 };
@@ -523,6 +561,9 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
     bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return expr->unitPrefix(i); }
+    StdUnit_t unitType() const OVERRIDE { return expr->unitType(); }
+    bool isFinal() const OVERRIDE { return expr->isFinal(); }
 };
 typedef Ref<Neg,Node> NegRef;
 
@@ -554,6 +595,9 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return false; }
 private:
     IntExprRef lhs;
     IntExprRef rhs;
@@ -561,35 +605,39 @@ private:
 };
 typedef Ref<Relation,Node> RelationRef;
 
-class Or : virtual public BinaryOp, virtual public IntExpr {
+class Or : public IntBinaryOp {
 public:
-    Or(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
+    Or(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs,rhs) {}
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Or,Node> OrRef;
 
-class BitwiseOr : virtual public BinaryOp, virtual public IntExpr {
+class BitwiseOr : public IntBinaryOp {
 public:
-    BitwiseOr(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
+    BitwiseOr(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs,rhs) {}
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
 };
 typedef Ref<BitwiseOr,Node> BitwiseOrRef;
 
-class And : virtual public BinaryOp, virtual public IntExpr {
+class And : public IntBinaryOp {
 public:
-    And(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
+    And(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs,rhs) {}
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<And,Node> AndRef;
 
-class BitwiseAnd : virtual public BinaryOp, virtual public IntExpr {
+class BitwiseAnd : public IntBinaryOp {
 public:
-    BitwiseAnd(IntExprRef lhs, IntExprRef rhs) : BinaryOp(lhs,rhs) {}
+    BitwiseAnd(IntExprRef lhs, IntExprRef rhs) : IntBinaryOp(lhs,rhs) {}
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
 };
 typedef Ref<BitwiseAnd,Node> BitwiseAndRef;
 
@@ -601,6 +649,9 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
     bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return expr->isFinal(); }
 };
 typedef Ref<Not,Node> NotRef;
 
@@ -612,8 +663,25 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
     bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return expr->isFinal(); }
 };
 typedef Ref<BitwiseNot,Node> BitwiseNotRef;
+
+class Final : virtual public IntExpr {
+    IntExprRef expr;
+public:
+    Final(IntExprRef expr) : expr(expr) {}
+    vmint evalInt() OVERRIDE { return expr->evalInt(); }
+    void dump(int level = 0) OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }
+    bool isPolyphonic() const OVERRIDE { return expr->isPolyphonic(); }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return expr->unitPrefix(i); }
+    StdUnit_t unitType() const OVERRIDE { return expr->unitType(); }
+    bool isFinal() const OVERRIDE { return true; }
+};
+typedef Ref<Final,Node> FinalRef;
 
 class ParserContext : public VMParserContext {
 public:

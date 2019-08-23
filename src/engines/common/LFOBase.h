@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2017 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2019 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -88,6 +88,8 @@ namespace LinuxSampler {
                 this->ExtControlDepthCoeff = 0;
                 this->ScriptDepthFactor = 1.f;
                 this->ScriptFrequencyFactor = 1.f;
+                this->pFinalDepth = NULL;
+                this->pFinalFrequency = NULL;
             }
 
             virtual ~LFOBase() {
@@ -133,6 +135,8 @@ namespace LinuxSampler {
             float ExtControlDepthCoeff; ///< A usually constant factor used to convert a new MIDI controller value from range 0-127 to the required internal implementation dependent value range.
             float ScriptDepthFactor; ///< Usually neutral (1.0), only altered by external RT instrument script functions.
             float ScriptFrequencyFactor; ///< Usually neutral (1.0), only altered by external RT instrument script functions.
+            float* pFinalDepth; ///< Usually NULL; it may be set to one of above's member variables in order to process that and ignore all other sources for LFO depth.
+            float* pFinalFrequency; ///< Usually NULL; it may be set to one of above's member variables in order to process that and ignore all other sources for LFO frequency.
     };
 
 } // namespace LinuxSampler

@@ -37,6 +37,12 @@ namespace LinuxSampler {
     typedef uint64_t vmuint;
 
     /**
+     * Native data type used internally by the script engine for floating point
+     * data types. This type is currently not exposed to scripts.
+     */
+    typedef float vmfloat;
+
+    /**
      * Identifies the type of a noteworthy issue identified by the script
      * parser. That's either a parser error or parser warning.
      */
@@ -112,12 +118,110 @@ namespace LinuxSampler {
         VM_EVENT_HANDLER_CONTROLLER, ///< Controller event handler, that is script's "on controller ... end on" code block.
     };
 
+    /**
+     * All metric unit prefixes (actually just scale factors) supported by this
+     * script engine.
+     */
+    enum MetricPrefix_t {
+        VM_NO_PREFIX = 0, ///< = 1
+        VM_KILO,          ///< = 10^3, short 'k'
+        VM_HECTO,         ///< = 10^2, short 'h'
+        VM_DECA,          ///< = 10, short 'da'
+        VM_DECI,          ///< = 10^-1, short 'd'
+        VM_CENTI,         ///< = 10^-2, short 'c' (this is also used for tuning "cents")
+        VM_MILLI,         ///< = 10^-3, short 'm'
+        VM_MICRO,         ///< = 10^-6, short 'u'
+    };
+
+    /**
+     * All measurement unit types supported by this script engine.
+     *
+     * @e Note: there is no standard unit "cents" here (for pitch/tuning), use
+     * @c VM_CENTI for the latter instad. That's because the commonly cited
+     * "cents" unit is actually no measurement unit type but rather a metric
+     * unit prefix.
+     *
+     * @see MetricPrefix_t
+     */
+    enum StdUnit_t {
+        VM_NO_UNIT = 0, ///< No unit used, the number is just an abstract number.
+        VM_SECOND,      ///< Measuring time.
+        VM_HERTZ,       ///< Measuring frequency.
+        VM_BEL,         ///< Measuring relation between two energy levels (in logarithmic scale). Since we are using it for accoustics, we are always referring to A-weighted Bels (i.e. dBA).
+    };
+
     // just symbol prototyping
     class VMIntExpr;
     class VMStringExpr;
     class VMIntArrayExpr;
     class VMStringArrayExpr;
     class VMParserContext;
+
+    /** @brief Virtual machine measuring unit.
+     *
+     * Abstract base class representing standard measurement units throughout
+     * the script engine. These might be i.e. "dB" (deci Bel) for loudness,
+     * "Hz" (Hertz) for frequencies or "s" for "seconds".
+     *
+     * Originally the script engine only supported abstract integer values for
+     * controlling any synthesis parameter or built-in function argument or
+     * variable. Under certain situations it makes sense though for an
+     * instrument script author to provide values in real, standard measurement
+     * units, for example setting the frequency of some LFO directly to "20Hz".
+     * Hence support for standard units in scripts was added as an extension to
+     * the NKSP script engine.
+     */
+    class VMUnit {
+    public:
+        /**
+         * Returns the metric prefix of this unit. A metric prefix essentially
+         * is just a mathematical scale factor that should be applied to the
+         * number associated with the measurement unit. Usually a unit either
+         * has exactly none or one prefix, but note that there might also be
+         * units with more than one prefix, for example mdB (mili deci bel)
+         * is used sometimes which has two prefixes. This is an exception though
+         * and more than two prefixes is currently not supported by the script
+         * engine.
+         *
+         * Start iterating over the prefixes of this unit by passing @c 0 as
+         * argument to this method. The prefixes are terminated with return
+         * value VM_NO_PREFIX being always the last element.
+         *
+         * @param i - index of prefix
+         * @returns prefix of requested index or VM_NO_PREFIX otherwise
+         * @see unitFactor()
+         */
+        virtual MetricPrefix_t unitPrefix(vmuint i) const = 0;
+
+        /**
+         * Conveniently returns the final mathematical factor that should be
+         * multiplied against the number associated with this unit. This factor
+         * results from the sequence of metric prefixes of this unit.
+         *
+         * @see unitPrefix()
+         */
+        vmfloat unitFactor() const;
+
+        /**
+         * This is the actual fundamental measuring unit base type of this unit,
+         * which might be either Hertz, second or Bel.
+         *
+         * @returns standard unit type identifier or VM_NO_UNIT if no unit used
+         */
+        virtual StdUnit_t unitType() const = 0;
+
+        /**
+         * Returns the actual mathematical factor represented by the passed
+         * @a prefix argument.
+         */
+        static vmfloat unitFactor(MetricPrefix_t prefix);
+
+        /**
+         * Returns the actual mathematical factor represented by the passed
+         * two @a prefix1 and @a prefix2 arguments.
+         */
+        static vmfloat unitFactor(MetricPrefix_t prefix1, MetricPrefix_t prefix2);
+    };
 
     /** @brief Virtual machine expression
      *
@@ -232,7 +336,7 @@ namespace LinuxSampler {
      * abstract method evalInt() to return the actual integer result value of
      * the expression.
      */
-    class VMIntExpr : virtual public VMExpr {
+    class VMIntExpr : virtual public VMExpr, virtual public VMUnit {
     public:
         /**
          * Returns the result of this expression as integer (scalar) value.
@@ -241,9 +345,55 @@ namespace LinuxSampler {
         virtual vmint evalInt() = 0;
 
         /**
+         * Returns the result of this expression as integer (scalar) value and
+         * thus behaves similar to the previous method, however this overridden
+         * method automatically takes unit prefixes into account and returns a
+         * value corresponding to the expected given unit @a prefix.
+         *
+         * @param prefix - default measurement unit prefix expected by caller
+         */
+        vmint evalInt(MetricPrefix_t prefix);
+
+        /**
+         * This method behaves like the previous method, just that it takes
+         * a default measurement prefix with two elements (i.e. "milli cents"
+         * for tuning).
+         */
+        vmint evalInt(MetricPrefix_t prefix1, MetricPrefix_t prefix2);
+
+        /**
          * Returns always INT_EXPR for instances of this class.
          */
         ExprType_t exprType() const OVERRIDE { return INT_EXPR; }
+
+        /**
+         * Returns @c true if the value of this expression should be applied
+         * as final value to the respective destination synthesis chain
+         * parameter.
+         *
+         * This property is somewhat special and dedicated for the purpose of
+         * this expression's integer value to be applied as parameter to the
+         * synthesis chain of the sampler (i.e. for altering a filter cutoff
+         * frequency). Now historically and by default all values of scripts are
+         * applied relatively to the sampler's synthesis chain, that is the
+         * synthesis parameter value of a script is multiplied against other
+         * sources for the same synthesis parameter (i.e. an LFO or a dedicated
+         * MIDI controller either hard wired in the engine or defined by the
+         * instrument patch). So by default the resulting actual final synthesis
+         * parameter is a combination of all these sources. This has the
+         * advantage that it creates a very living and dynamic overall sound.
+         *
+         * However sometimes there are requirements by script authors where this
+         * is not what you want. Therefore the NKSP script engine added a
+         * language extension by prefixing a value in scripts with a @c !
+         * character the value will be defined as being the "final" value of the
+         * destination synthesis parameter, so that causes this value to be
+         * applied exclusively, and the values of all other sources are thus
+         * entirely ignored by the sampler's synthesis core as long as this
+         * value is assigned by the script engine as "final" value for the
+         * requested synthesis parameter.
+         */
+        virtual bool isFinal() const = 0;
     };
 
     /** @brief Virtual machine string expression
@@ -445,6 +595,68 @@ namespace LinuxSampler {
          *         respective function argument by the function
          */
         virtual bool acceptsArgType(vmint iArg, ExprType_t type) const = 0;
+
+        /**
+         * This method is called by the parser to check whether arguments
+         * passed in scripts to this function are accepted by this function. If
+         * a script calls this function with an argument's measuremnt unit type
+         * not accepted by this function, the parser will throw a parser error.
+         *
+         * This default implementation of this method does not accept any
+         * measurement unit. Deriving subclasses would override this method
+         * implementation in case they do accept any measurement unit for its
+         * function arguments.
+         *
+         * @param iArg - index of the function argument in question
+         *               (must be between 0 .. maxAllowedArgs() - 1)
+         * @param type - standard measurement unit data type used for this
+         *               function argument by currently parsed script
+         * @return true if the given standard measurement unit type would be
+         *         accepted for the respective function argument by the function
+         */
+        virtual bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const;
+
+        /**
+         * This method is called by the parser to check whether arguments
+         * passed in scripts to this function are accepted by this function. If
+         * a script calls this function with a metric unit prefix and metric
+         * prefixes are not accepted for that argument by this function, then
+         * the parser will throw a parser error.
+         *
+         * This default implementation of this method does not accept any
+         * metric prefix. Deriving subclasses would override this method
+         * implementation in case they do accept any metric prefix for its
+         * function arguments.
+         *
+         * @param iArg - index of the function argument in question
+         *               (must be between 0 .. maxAllowedArgs() - 1)
+         *
+         * @return true if a metric prefix would be accepted for the respective
+         *         function argument by this function
+         *
+         * @see MetricPrefix_t
+         */
+        virtual bool acceptsArgUnitPrefix(vmint iArg) const;
+
+        /**
+         * This method is called by the parser to check whether arguments
+         * passed in scripts to this function are accepted by this function. If
+         * a script calls this function with an argument that is declared to be
+         * a "final" value and this is not accepted by this function, the parser
+         * will throw a parser error.
+         *
+         * This default implementation of this method does not accept a "final"
+         * value. Deriving subclasses would override this method implementation
+         * in case they do accept a "final" value for its function arguments.
+         *
+         * @param iArg - index of the function argument in question
+         *               (must be between 0 .. maxAllowedArgs() - 1)
+         * @return true if a "final" value would be accepted for the respective
+         *         function argument by the function
+         *
+         * @see VMIntExpr::isFinal()
+         */
+        virtual bool acceptsArgFinal(vmint iArg) const;
 
         /**
          * This method is called by the parser to check whether some arguments
@@ -855,6 +1067,9 @@ namespace LinuxSampler {
      */
     class VMDynIntVar : virtual public VMDynVar, virtual public VMIntExpr {
     public:
+        MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+        StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+        bool isFinal() const OVERRIDE { return false; }
     };
 
     /** @brief Dynamically executed variable (of string data type).
@@ -1136,6 +1351,20 @@ namespace LinuxSampler {
             case INT_ARR_EXPR: return "integer array";
             case STRING_EXPR: return "string";
             case STRING_ARR_EXPR: return "string array";
+        }
+        return "invalid";
+    }
+
+    /**
+     * Convenience function used for converting an StdUnit_t constant to a
+     * string, i.e. for generating error message by the parser.
+     */
+    inline String unitTypeStr(const StdUnit_t& type) {
+        switch (type) {
+            case VM_NO_UNIT: return "none";
+            case VM_SECOND: return "seconds";
+            case VM_HERTZ: return "Hz";
+            case VM_BEL: return "Bel";
         }
         return "invalid";
     }

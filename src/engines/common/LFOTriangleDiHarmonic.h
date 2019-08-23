@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2017 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2019 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -100,6 +100,8 @@ namespace LinuxSampler {
                 const float harmonicCompensation = 1.0f + fabsf(AMP2); // to compensate the 2nd harmonic's amplitude overhead
                 this->InternalDepth        = (InternalDepth / 1200.0f) * this->Max / harmonicCompensation;
                 this->ExtControlDepthCoeff = (((float) ExtControlDepth / 1200.0f) / 127.0f) * this->Max / harmonicCompensation;
+                this->pFinalDepth = NULL;
+                this->pFinalFrequency = NULL;
 
                 const float freq = Frequency * this->ScriptFrequencyFactor;
                 c1 = 2.0f * M_PI * freq / (float) SampleRate;
@@ -145,13 +147,35 @@ namespace LinuxSampler {
                 c2 = 2.0f * M_PI * freq / (float) SampleRate * 3.0f;
             }
 
-            void setScriptDepthFactor(float factor) {
+            void setScriptDepthFactor(float factor, bool isFinal) {
                 this->ScriptDepthFactor = factor;
+                // set or reset this script depth parameter to be the sole
+                // source for the LFO depth
+                if (isFinal && !this->pFinalDepth)
+                    this->pFinalDepth = &this->ScriptDepthFactor;
+                else if (!isFinal && this->pFinalDepth == &this->ScriptDepthFactor)
+                    this->pFinalDepth = NULL;
+                // recalculate upon new depth
                 updateByMIDICtrlValue(this->ExtControlValue);
             }
 
             void setScriptFrequencyFactor(float factor, unsigned int SampleRate) {
                 this->ScriptFrequencyFactor = factor;
+                // in case script frequency was set as "final" value before,
+                // reset it so that all sources are processed from now on
+                if (this->pFinalFrequency == &this->ScriptFrequencyFactor)
+                    this->pFinalFrequency = NULL;
+                // recalculate upon new frequency
+                setFrequency(this->Frequency, SampleRate);
+            }
+
+            void setScriptFrequencyFinal(float hz, unsigned int SampleRate) {
+                this->ScriptFrequencyFactor = hz;
+                // assign script's given frequency as sole source for the LFO
+                // frequency, thus ignore all other sources
+                if (!this->pFinalFrequency)
+                    this->pFinalFrequency = &this->ScriptFrequencyFactor;
+                // recalculate upon new frequency
                 setFrequency(this->Frequency, SampleRate);
             }
 
