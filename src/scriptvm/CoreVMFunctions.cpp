@@ -131,14 +131,15 @@ bool CoreVMFunction_wait::acceptsArgUnitType(vmint iArg, StdUnit_t type) const {
         return type == VM_NO_UNIT;
 }
 
-bool CoreVMFunction_wait::acceptsArgUnitPrefix(vmint iArg) const {
-    return iArg == 0;
+bool CoreVMFunction_wait::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+    return iArg == 0 && type == VM_SECOND;
 }
 
 VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
     ExecContext* ctx = dynamic_cast<ExecContext*>(vm->currentVMExecContext());
     VMIntExpr* expr = dynamic_cast<VMIntExpr*>(args->arg(0));
-    vmint us = expr->evalInt(VM_MICRO);
+    StdUnit_t unit = expr->unitType();
+    vmint us = (unit) ? expr->evalInt(VM_MICRO) : expr->evalInt();
     if (us < 0) {
         wrnMsg("wait(): argument may not be negative! Aborting script!");
         this->result.flags = STMT_ABORT_SIGNALLED;

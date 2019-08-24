@@ -69,7 +69,7 @@ namespace LinuxSampler {
         return type == VM_NO_UNIT;
     }
 
-    bool VMFunction::acceptsArgUnitPrefix(vmint iArg) const {
+    bool VMFunction::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
         return false;
     }
 

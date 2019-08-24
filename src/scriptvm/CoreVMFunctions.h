@@ -156,7 +156,7 @@ public:
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
-    bool acceptsArgUnitPrefix(vmint iArg) const OVERRIDE;
+    bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
     ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 protected:

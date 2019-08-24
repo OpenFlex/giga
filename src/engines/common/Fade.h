@@ -96,7 +96,15 @@ public:
     }
 
     template<typename T>
-    inline void applyTo(T& dst) {
+    inline void renderApplyTo(T& dst) {
+        if (Final)
+            dst = render();
+        else
+            dst *= render();
+    }
+
+    template<typename T>
+    inline void applyCurrentValueTo(T& dst) {
         if (Final)
             dst = currentValue();
         else

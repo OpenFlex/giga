@@ -383,8 +383,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_vol::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_vol::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_BEL;
     }
 
     bool InstrumentScriptVMFunction_change_vol::acceptsArgFinal(vmint iArg) const {
@@ -392,9 +392,10 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_vol::exec(VMFnArgs* args) {
-        vmint volume   = args->arg(1)->asInt()->evalInt(VM_MILLI,VM_DECI); // volume change in milli dB
-        bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint volume   = (unit) ? args->arg(1)->asInt()->evalInt(VM_MILLI,VM_DECI)
+                                : args->arg(1)->asInt()->evalInt(); // volume change in milli dB
+        bool isFinal   = args->arg(1)->asInt()->isFinal();
         bool relative = (args->argsCount() >= 3) ? (args->arg(2)->asInt()->evalInt() & 1) : false;
         const float fVolumeLin = RTMath::DecibelToLinRatio(float(volume) / 1000.f);
 
@@ -490,7 +491,7 @@ namespace LinuxSampler {
             return type == INT_EXPR;
     }
 
-    bool InstrumentScriptVMFunction_change_tune::acceptsArgUnitPrefix(vmint iArg) const {
+    bool InstrumentScriptVMFunction_change_tune::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
         return iArg == 1;
     }
 
@@ -499,7 +500,9 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_tune::exec(VMFnArgs* args) {
-        vmint tune     = args->arg(1)->asInt()->evalInt(VM_MILLI,VM_CENTI); // tuning change in milli cents
+        MetricPrefix_t prefix = args->arg(1)->asInt()->unitPrefix(0);
+        vmint tune     = (prefix) ? args->arg(1)->asInt()->evalInt(VM_MILLI,VM_CENTI)
+                                  : args->arg(1)->asInt()->evalInt(); // tuning change in milli cents
         bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
         bool relative = (args->argsCount() >= 3) ? (args->arg(2)->asInt()->evalInt() & 1) : false;
@@ -716,8 +719,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_cutoff::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_cutoff::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_HERTZ;
     }
 
     bool InstrumentScriptVMFunction_change_cutoff::acceptsArgFinal(vmint iArg) const {
@@ -725,9 +728,10 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_cutoff::exec(VMFnArgs* args) {
-        vmint cutoff   = args->arg(1)->asInt()->evalInt(VM_NO_PREFIX);
-        bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint cutoff   = (unit) ? args->arg(1)->asInt()->evalInt(VM_NO_PREFIX)
+                                : args->arg(1)->asInt()->evalInt();
+        bool isFinal   = args->arg(1)->asInt()->isFinal();
         if (!unit && cutoff > VM_FILTER_PAR_MAX_VALUE) {
             wrnMsg("change_cutoff(): argument 2 may not be larger than " strfy(VM_FILTER_PAR_MAX_VALUE));
             cutoff = VM_FILTER_PAR_MAX_VALUE;
@@ -929,8 +933,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_attack::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_attack::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_SECOND;
     }
 
     bool InstrumentScriptVMFunction_change_attack::acceptsArgFinal(vmint iArg) const {
@@ -938,9 +942,10 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_attack::exec(VMFnArgs* args) {
-        vmint attack   = args->arg(1)->asInt()->evalInt(VM_MICRO);
-        bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint attack   = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                : args->arg(1)->asInt()->evalInt();
+        bool isFinal   = args->arg(1)->asInt()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the attack time)
         if (attack < 0) {
@@ -1041,8 +1046,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_decay::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_decay::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_SECOND;
     }
 
     bool InstrumentScriptVMFunction_change_decay::acceptsArgFinal(vmint iArg) const {
@@ -1050,9 +1055,10 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_decay::exec(VMFnArgs* args) {
-        vmint decay    = args->arg(1)->asInt()->evalInt(VM_MICRO);
-        bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint decay    = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                : args->arg(1)->asInt()->evalInt();
+        bool isFinal   = args->arg(1)->asInt()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the decay time)
         if (decay < 0) {
@@ -1153,8 +1159,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_release::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_release::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_SECOND;
     }
 
     bool InstrumentScriptVMFunction_change_release::acceptsArgFinal(vmint iArg) const {
@@ -1162,9 +1168,10 @@ namespace LinuxSampler {
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_release::exec(VMFnArgs* args) {
-        vmint release  = args->arg(1)->asInt()->evalInt(VM_MICRO);
-        bool isFinal   = args->arg(1)->asInt()->isFinal();
         StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint release  = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                : args->arg(1)->asInt()->evalInt();
+        bool isFinal   = args->arg(1)->asInt()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the release time)
         if (release < 0) {
@@ -1260,8 +1267,8 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool VMChangeSynthParamFunction::acceptsArgUnitPrefix(vmint iArg) const {
-        return m_unit && iArg == 1;
+    bool VMChangeSynthParamFunction::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return m_acceptUnitPrefix && iArg == 1 && type == m_unit;
     }
 
     bool VMChangeSynthParamFunction::acceptsArgFinal(vmint iArg) const {
@@ -1302,9 +1309,9 @@ namespace LinuxSampler {
         const StdUnit_t unit = args->arg(1)->asInt()->unitType();
         const bool isFinal   = args->arg(1)->asInt()->isFinal();
         vmint value =
-            (unit & m_unit) ?
-                args->arg(1)->asInt()->evalInt(T_unitPrefix0, T_unitPrefixN ...) :
-                args->arg(1)->asInt()->evalInt(VM_NO_PREFIX);
+            (m_acceptUnitPrefix && ((m_unit && unit) || (!m_unit && args->arg(1)->asInt()->unitPrefix(0))))
+                ? args->arg(1)->asInt()->evalInt(T_unitPrefix0, T_unitPrefixN ...)
+                : args->arg(1)->asInt()->evalInt();
 
         if (unit && !isFinal && m_unit != VM_BEL && m_unit) {
             wrnMsg(String(functionName) + "(): you must pass argument 2 as 'final' value when using a unit");
@@ -1732,12 +1739,14 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_fade_in::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_fade_in::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_SECOND;
     }
 
     VMFnResult* InstrumentScriptVMFunction_fade_in::exec(VMFnArgs* args) {
-        vmint duration = args->arg(1)->asInt()->evalInt(VM_MICRO);
+        StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint duration = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                : args->arg(1)->asInt()->evalInt();
         if (duration < 0) {
             wrnMsg("fade_in(): argument 2 may not be negative");
             duration = 0;
@@ -1863,12 +1872,14 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_fade_out::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_fade_out::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && type == VM_SECOND;
     }
 
     VMFnResult* InstrumentScriptVMFunction_fade_out::exec(VMFnArgs* args) {
-        vmint duration = args->arg(1)->asInt()->evalInt(VM_MICRO);
+        StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        vmint duration = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                : args->arg(1)->asInt()->evalInt();
         if (duration < 0) {
             wrnMsg("fade_out(): argument 2 may not be negative");
             duration = 0;
@@ -2220,12 +2231,12 @@ namespace LinuxSampler {
             return type == VM_NO_UNIT;
     }
 
-    bool InstrumentScriptVMFunction_change_play_pos::acceptsArgUnitPrefix(vmint iArg) const {
-        return iArg == 1;
+    bool InstrumentScriptVMFunction_change_play_pos::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+        return iArg == 1 && VM_SECOND;
     }
 
     VMFnResult* InstrumentScriptVMFunction_change_play_pos::exec(VMFnArgs* args) {
-        const ScriptID id = args->arg(0)->asInt()->evalInt(VM_MICRO);
+        const ScriptID id = args->arg(0)->asInt()->evalInt();
         if (!id) {
             wrnMsg("change_play_pos(): note ID for argument 1 may not be zero");
             return successResult();
@@ -2235,7 +2246,9 @@ namespace LinuxSampler {
             return successResult();
         }
 
-        const vmint pos = args->arg(1)->asInt()->evalInt();
+        StdUnit_t unit = args->arg(1)->asInt()->unitType();
+        const vmint pos = (unit) ? args->arg(1)->asInt()->evalInt(VM_MICRO)
+                                 : args->arg(1)->asInt()->evalInt();
         if (pos < 0) {
             wrnMsg("change_play_pos(): playback position of argument 2 may not be negative");
             return successResult();

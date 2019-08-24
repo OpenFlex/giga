@@ -259,13 +259,13 @@ namespace LinuxSampler {
             } else {
                 fModVolume = pSignalUnitRack->GetEndpointUnit()->GetVolume();
             }
-            NoteVolume.applyTo(fModVolume);
+            NoteVolume.applyCurrentValueTo(fModVolume);
             finalVolume *= fModVolume;
 
             float panL = PanLeftSmoother.render();
             float panR = PanRightSmoother.render();
-            NotePan[0].applyTo(panL);
-            NotePan[1].applyTo(panR);
+            NotePan[0].applyCurrentValueTo(panL);
+            NotePan[1].applyCurrentValueTo(panR);
 
             finalSynthesisParameters.fFinalVolumeLeft  = finalVolume * VolumeLeft  * panL;
             finalSynthesisParameters.fFinalVolumeRight = finalVolume * VolumeRight * panR;
@@ -576,8 +576,8 @@ namespace LinuxSampler {
                 fModPitch = pSignalUnitRack->GetEndpointUnit()->CalculatePitch(fModPitch);
             }
 
-            NoteVolume.applyTo(fModVolume);
-            NotePitch.applyTo(fModPitch);
+            NoteVolume.renderApplyTo(fModVolume);
+            NotePitch.renderApplyTo(fModPitch);
             NoteCutoff.applyTo(fFinalCutoff);
             NoteResonance.applyTo(fFinalResonance);
 
@@ -606,8 +606,8 @@ namespace LinuxSampler {
 
             float panL = PanLeftSmoother.render();
             float panR = PanRightSmoother.render();
-            NotePan[0].applyTo(panL);
-            NotePan[1].applyTo(panR);
+            NotePan[0].renderApplyTo(panL);
+            NotePan[1].renderApplyTo(panR);
 
 #ifdef CONFIG_INTERPOLATE_VOLUME
             finalSynthesisParameters.fFinalVolumeDeltaLeft  =
