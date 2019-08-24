@@ -31,6 +31,14 @@
 #include "../EngineChannel.h"
 #include "../../scriptvm/common.h"
 
+// On Windows RELATIVE might be defined as macro in wingdi.h, which would
+// cause a compiler error of the same token used in this header file below.
+// So we undefine that macro here for now (if present).
+#ifdef RELATIVE
+# warning Preprocessor conflict detected: Macro RELATIVE was declared by system headers; undefining it here.
+# undef RELATIVE
+#endif
+
 namespace LinuxSampler {
 
     // just symbol prototyping
