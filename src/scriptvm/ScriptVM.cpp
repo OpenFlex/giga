@@ -168,6 +168,8 @@ namespace LinuxSampler {
         m_fnArrayEqual = new CoreVMFunction_array_equal;
         m_fnSearch = new CoreVMFunction_search;
         m_fnSort = new CoreVMFunction_sort;
+        m_fnIntToReal = new CoreVMFunction_int_to_real;
+        m_fnRealToInt = new CoreVMFunction_real_to_int;
     }
 
     ScriptVM::~ScriptVM() {
@@ -187,6 +189,8 @@ namespace LinuxSampler {
         delete m_fnArrayEqual;
         delete m_fnSearch;
         delete m_fnSort;
+        delete m_fnIntToReal;
+        delete m_fnRealToInt;
         delete m_varRealTimer;
         delete m_varPerfTimer;
     }
@@ -212,10 +216,14 @@ namespace LinuxSampler {
         dmsg(2,("Allocating %lld of global VM string variables.\n", context->globalStrVarCount));
         if (!context->globalIntMemory)
             context->globalIntMemory = new ArrayList<vmint>();
+        if (!context->globalRealMemory)
+            context->globalRealMemory = new ArrayList<vmfloat>();
         if (!context->globalStrMemory)
             context->globalStrMemory = new ArrayList<String>();
         context->globalIntMemory->resize(context->globalIntVarCount);
+        context->globalRealMemory->resize(context->globalRealVarCount);
         memset(&((*context->globalIntMemory)[0]), 0, context->globalIntVarCount * sizeof(vmint));
+        memset(&((*context->globalRealMemory)[0]), 0, context->globalRealVarCount * sizeof(vmfloat));
         
         context->globalStrMemory->resize(context->globalStrVarCount);
 
@@ -235,7 +243,11 @@ namespace LinuxSampler {
             return;
         }
         if (!ctx->globalIntMemory) {
-            std::cerr << "Internal error: no global memory assigend to script VM.\n";
+            std::cerr << "Internal error: no global integer memory assigend to script VM.\n";
+            return;
+        }
+        if (!ctx->globalRealMemory) {
+            std::cerr << "Internal error: no global real number memory assigend to script VM.\n";
             return;
         }
         ctx->handlers->dump();
@@ -300,6 +312,10 @@ namespace LinuxSampler {
         else if (name == "array_equal") return m_fnArrayEqual;
         else if (name == "search") return m_fnSearch;
         else if (name == "sort") return m_fnSort;
+        else if (name == "int_to_real") return m_fnIntToReal;
+        else if (name == "real") return m_fnIntToReal;
+        else if (name == "real_to_int") return m_fnRealToInt;
+        else if (name == "int") return m_fnRealToInt;
         return NULL;
     }
 

@@ -56,6 +56,25 @@ public:
 
 /**
  * An instance of this class is returned by built-in function implementations
+ * which return a real number (floating point) value as function return value.
+ */
+class VMRealResult : public VMFnResult, public VMRealExpr {
+public:
+    StmtFlags_t flags; ///< general completion status (i.e. success or failure) of the function call
+    vmfloat value; ///< result value of the function call
+
+    VMRealResult() : flags(STMT_SUCCESS), value(0) {}
+    vmfloat evalReal() OVERRIDE { return value; }
+    VMExpr* resultValue() OVERRIDE { return this; }
+    StmtFlags_t resultFlags() OVERRIDE { return flags; }
+    bool isConstExpr() const OVERRIDE { return false; }
+    MetricPrefix_t unitPrefix(vmuint i) const OVERRIDE { return VM_NO_PREFIX; }
+    StdUnit_t unitType() const OVERRIDE { return VM_NO_UNIT; }
+    bool isFinal() const OVERRIDE { return false; }
+};
+
+/**
+ * An instance of this class is returned by built-in function implementations
  * which return a string value as function return value.
  */
 class VMStringResult : public VMFnResult, public VMStringExpr {
@@ -98,6 +117,21 @@ protected:
     bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
 protected:
     VMIntResult result;
+};
+
+/**
+ * Abstract base class for built-in script functions which return a real number
+ * (floating point scalar) as their function return value.
+ */
+class VMRealResultFunction : public VMFunction {
+protected:
+    virtual ~VMRealResultFunction() {}
+    ExprType_t returnType() OVERRIDE { return REAL_EXPR; }
+    VMFnResult* errorResult(vmfloat f = 0);
+    VMFnResult* successResult(vmfloat f = 0);
+    bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
+protected:
+    VMRealResult result;
 };
 
 /**
@@ -319,6 +353,34 @@ public:
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     ExprType_t argType(vmint iArg) const OVERRIDE;
     bool modifiesArg(vmint iArg) const OVERRIDE { return iArg == 0; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
+};
+
+/**
+ * Implements the built-in real_to_int() script function and its short hand
+ * variant int(). The behaviour of the two built-in script functions are
+ * identical ATM.
+ */
+class CoreVMFunction_real_to_int : public VMIntResultFunction {
+public:
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == REAL_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return REAL_EXPR; }
+    VMFnResult* exec(VMFnArgs* args) OVERRIDE;
+};
+
+/**
+ * Implements the built-in int_to_real() script function and its short hand
+ * variant real(). The behaviour of the two built-in script functions are
+ * identical ATM.
+ */
+class CoreVMFunction_int_to_real : public VMRealResultFunction {
+public:
+    vmint minRequiredArgs() const OVERRIDE { return 1; }
+    vmint maxAllowedArgs() const OVERRIDE { return 1; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 

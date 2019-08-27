@@ -82,18 +82,18 @@ END_ID   on|while|if|select|function|synchronized
     return yyextra->token.baseType;
 }
 
-{DIGIT}+ {
+{DIGIT}+("."{DIGIT}+)? {
     yyextra->token = NumberLiteralToken(yytext);
     return yyextra->token.baseType;
 }
 
-{DIGIT}+/{METRIC}{1,2} {
+{DIGIT}+("."{DIGIT}+)?/{METRIC}{1,2} {
     yy_push_state(METRIC, yyscanner);
     yyextra->token = NumberLiteralToken(yytext);
     return yyextra->token.baseType;
 }
 
-{DIGIT}+/{UNIT} {
+{DIGIT}+("."{DIGIT}+)?/{UNIT} {
     yy_push_state(UNIT, yyscanner);
     yyextra->token = NumberLiteralToken(yytext);
     return yyextra->token.baseType;
@@ -117,12 +117,6 @@ END_ID   on|while|if|select|function|synchronized
     yy_pop_state(yyscanner);
     return yyextra->token.baseType;
 }
-
- /* there is currently no support for floating point numbers in NKSP yet */
- /*{DIGIT}+"."{DIGIT}* {
-    yyextra->token = NumberLiteralToken(yytext);
-    return yyextra->token.baseType;
- }*/
 
 
  /* Preprocessor statement:  SET_CONDITION(name) */
@@ -283,13 +277,23 @@ declare|while|if|or|and|not|else|case|select|to|mod|const|polyphonic|function|ca
     return yyextra->token.baseType;
 }
 
+"~"{ID} {
+    yyextra->token = RealVariableToken(yytext);
+    return yyextra->token.baseType;
+}
+
 "@"{ID} {
     yyextra->token = StringVariableToken(yytext);
     return yyextra->token.baseType;
 }
 
 "%"{ID} {
-    yyextra->token = ArrayVariableToken(yytext);
+    yyextra->token = IntegerArrayVariableToken(yytext);
+    return yyextra->token.baseType;
+}
+
+"?"{ID} {
+    yyextra->token = RealArrayVariableToken(yytext);
     return yyextra->token.baseType;
 }
 

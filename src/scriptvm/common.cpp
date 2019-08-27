@@ -52,12 +52,28 @@ namespace LinuxSampler {
         return const_cast<VMIntExpr*>( dynamic_cast<const VMIntExpr*>(this) );
     }
 
+    VMRealExpr* VMExpr::asReal() const {
+        return const_cast<VMRealExpr*>( dynamic_cast<const VMRealExpr*>(this) );
+    }
+
+    VMScalarNumberExpr* VMExpr::asScalarNumberExpr() const {
+        return const_cast<VMScalarNumberExpr*>(
+            dynamic_cast<const VMScalarNumberExpr*>(this)
+        );
+    }
+
     VMStringExpr* VMExpr::asString() const {
         return const_cast<VMStringExpr*>( dynamic_cast<const VMStringExpr*>(this) );
     }
 
     VMIntArrayExpr* VMExpr::asIntArray() const {
         return const_cast<VMIntArrayExpr*>( dynamic_cast<const VMIntArrayExpr*>(this) );
+    }
+
+    VMRealArrayExpr* VMExpr::asRealArray() const {
+        return const_cast<VMRealArrayExpr*>(
+            dynamic_cast<const VMRealArrayExpr*>(this)
+        );
     }
 
     bool VMExpr::isModifyable() const {
@@ -100,7 +116,23 @@ namespace LinuxSampler {
                             ( _unitFactor(prefix1) * _unitFactor(prefix2) );
         return (vmint) f * factor;
     }
-    
+
+    ///////////////////////////////////////////////////////////////////////
+    // class 'VMRealExpr'
+
+    vmfloat VMRealExpr::evalReal(MetricPrefix_t prefix) {
+        vmfloat f = evalReal();
+        vmfloat factor = unitFactor() / _unitFactor(prefix);
+        return f * factor;
+    }
+
+    vmfloat VMRealExpr::evalReal(MetricPrefix_t prefix1, MetricPrefix_t prefix2) {
+        vmfloat f = evalReal();
+        vmfloat factor = unitFactor() /
+                            ( _unitFactor(prefix1) * _unitFactor(prefix2) );
+        return f * factor;
+    }
+
     ///////////////////////////////////////////////////////////////////////
     // class 'VMSourceToken'
 
@@ -197,12 +229,24 @@ namespace LinuxSampler {
         return (m_token) ? m_token->isIntegerVariable() : false;
     }
 
+    bool VMSourceToken::isRealVariable() const {
+        return (m_token) ? m_token->isRealVariable() : false;
+    }
+
     bool VMSourceToken::isStringVariable() const {
         return (m_token) ? m_token->isStringVariable() : false;
     }
 
-    bool VMSourceToken::isArrayVariable() const {
-        return (m_token) ? m_token->isArrayVariable() : false;
+    bool VMSourceToken::isIntArrayVariable() const {
+        return (m_token) ? m_token->isIntegerArrayVariable() : false;
+    }
+
+    bool VMSourceToken::isRealArrayVariable() const {
+        return (m_token) ? m_token->isRealArrayVariable() : false;
+    }
+
+    bool VMSourceToken::isArrayVariable() const { // deprecated API: will be removed !
+        return isIntArrayVariable();
     }
 
     bool VMSourceToken::isEventHandlerName() const {

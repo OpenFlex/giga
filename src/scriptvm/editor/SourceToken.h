@@ -36,8 +36,10 @@ public:
     enum ExtType_t {
         NO_EXT, ///< no extended type available for this token
         INTEGER_VARIABLE,
+        REAL_VARIABLE,
         STRING_VARIABLE,
-        ARRAY_VARIABLE,
+        INTEGER_ARRAY_VARIABLE,
+        REAL_ARRAY_VARIABLE,
         EVENT_HANDLER_NAME // only NKSP language
     };
 
@@ -51,8 +53,10 @@ public:
         switch (t) {
             case NO_EXT: baseType = OTHER; break;
             case INTEGER_VARIABLE: baseType = VARIABLE_NAME; break;
+            case REAL_VARIABLE: baseType = VARIABLE_NAME; break;
             case STRING_VARIABLE: baseType = VARIABLE_NAME; break;
-            case ARRAY_VARIABLE: baseType = VARIABLE_NAME; break;
+            case INTEGER_ARRAY_VARIABLE: baseType = VARIABLE_NAME; break;
+            case REAL_ARRAY_VARIABLE: baseType = VARIABLE_NAME; break;
             case EVENT_HANDLER_NAME: baseType = IDENTIFIER; break;
         }
     }
@@ -83,8 +87,10 @@ public:
 
     // extended types
     bool isIntegerVariable() const { return extType == INTEGER_VARIABLE; }
+    bool isRealVariable() const { return extType == REAL_VARIABLE; }
     bool isStringVariable() const { return extType == STRING_VARIABLE; }
-    bool isArrayVariable() const { return extType == ARRAY_VARIABLE; }
+    bool isIntegerArrayVariable() const { return extType == INTEGER_ARRAY_VARIABLE; }
+    bool isRealArrayVariable() const { return extType == REAL_ARRAY_VARIABLE; }
     bool isEventHandlerName() const { return extType == EVENT_HANDLER_NAME; }
 
     operator bool() const { return baseType != END_OF_FILE; }

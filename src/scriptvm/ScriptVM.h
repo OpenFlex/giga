@@ -315,6 +315,8 @@ namespace LinuxSampler {
         class CoreVMFunction_array_equal* m_fnArrayEqual;
         class CoreVMFunction_search* m_fnSearch;
         class CoreVMFunction_sort* m_fnSort;
+        class CoreVMFunction_int_to_real* m_fnIntToReal;
+        class CoreVMFunction_real_to_int* m_fnRealToInt;
         class CoreVMDynVar_NKSP_REAL_TIMER* m_varRealTimer;
         class CoreVMDynVar_NKSP_PERF_TIMER* m_varPerfTimer;
     };

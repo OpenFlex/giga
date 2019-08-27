@@ -37,8 +37,9 @@ namespace LinuxSampler {
     typedef uint64_t vmuint;
 
     /**
-     * Native data type used internally by the script engine for floating point
-     * data types. This type is currently not exposed to scripts.
+     * Native data type used by the script engine both internally for floating
+     * point data, as well as for all @c real data types used by scripts (i.e.
+     * for all ~foo variables in NKSP scripts).
      */
     typedef float vmfloat;
 
@@ -64,6 +65,8 @@ namespace LinuxSampler {
         INT_ARR_EXPR, ///< integer array expression
         STRING_EXPR, ///< string expression
         STRING_ARR_EXPR, ///< string array expression
+        REAL_EXPR, ///< floating point (scalar) expression
+        REAL_ARR_EXPR, ///< floating point array expression
     };
 
     /** @brief Result flags of a script statement or script function call.
@@ -152,8 +155,11 @@ namespace LinuxSampler {
 
     // just symbol prototyping
     class VMIntExpr;
+    class VMRealExpr;
     class VMStringExpr;
+    class VMScalarNumberExpr;
     class VMIntArrayExpr;
+    class VMRealArrayExpr;
     class VMStringArrayExpr;
     class VMParserContext;
 
@@ -254,11 +260,48 @@ namespace LinuxSampler {
          * if this expression is i.e. actually a string expression like "12",
          * calling asInt() will @b not cast that numerical string expression to
          * an integer expression 12 for you, instead this method will simply
-         * return NULL!
+         * return NULL! Same applies if this expression is actually a real
+         * number expression: asInt() would return NULL in that case as well.
          *
-         * @see exprType()
+         * @see exprType(), asReal(), asScalarNumberExpr()
          */
         VMIntExpr* asInt() const;
+
+        /**
+         * In case this expression is a real number (floating point) expression,
+         * then this method returns a casted pointer to that VMRealExpr object.
+         * It returns NULL if this expression is not a real number expression.
+         *
+         * @b Note: type casting performed by this method is strict! That means
+         * if this expression is i.e. actually a string expression like "12",
+         * calling asReal() will @b not cast that numerical string expression to
+         * a real number expression 12.0 for you, instead this method will
+         * simply return NULL! Same applies if this expression is actually an
+         * integer expression: asReal() would return NULL in that case as well.
+         *
+         * @see exprType(), asInt(), asScalarNumberExpr()
+         */
+        VMRealExpr* asReal() const;
+
+        /**
+         * In case this expression is a scalar number expression, that is either
+         * an integer (scalar) expression or a real number (floating point
+         * scalar) expression, then this method returns a casted pointer to that
+         * VMScalarNumberExpr base class object. It returns NULL if this
+         * expression is neither an integer (scalar), nor a real number (scalar)
+         * expression.
+         *
+         * Since the methods asInt() and asReal() are very strict, this method
+         * is provided as convenience access in case only very general
+         * information (e.g. which standard measurement unit is being used or
+         * whether final operator being effective to this expression) is
+         * intended to be retrieved of this scalar number expression independent
+         * from whether this expression is actually an integer or a real number
+         * expression.
+         *
+         * @see exprType(), asInt(), asReal()
+         */
+        VMScalarNumberExpr* asScalarNumberExpr() const;
 
         /**
          * In case this expression is a string expression, then this method
@@ -281,10 +324,10 @@ namespace LinuxSampler {
          * returns NULL if this expression is not an integer array expression.
          *
          * @b Note: type casting performed by this method is strict! That means
-         * if this expression is i.e. an integer expression or a string
-         * expression, calling asIntArray() will @b not cast those scalar
-         * expressions to an array expression for you, instead this method will
-         * simply return NULL!
+         * if this expression is i.e. an integer scalar expression, a real
+         * number expression or a string expression, calling asIntArray() will
+         * @b not cast those expressions to an integer array expression for you,
+         * instead this method will simply return NULL!
          *
          * @b Note: this method is currently, and in contrast to its other
          * counter parts, declared as virtual method. Some deriving classes are
@@ -297,6 +340,30 @@ namespace LinuxSampler {
          * @see exprType()
          */
         virtual VMIntArrayExpr* asIntArray() const;
+
+        /**
+         * In case this expression is a real number (floating point) array
+         * expression, then this method returns a casted pointer to that
+         * VMRealArrayExpr object. It returns NULL if this expression is not a
+         * real number array expression.
+         *
+         * @b Note: type casting performed by this method is strict! That means
+         * if this expression is i.e. a real number scalar expression, an
+         * integer expression or a string expression, calling asRealArray() will
+         * @b not cast those scalar expressions to a real number array
+         * expression for you, instead this method will simply return NULL!
+         *
+         * @b Note: this method is currently, and in contrast to its other
+         * counter parts, declared as virtual method. Some deriving classes are
+         * currently using this to override this default implementation in order
+         * to implement an "evaluate now as real number array" behavior. This
+         * has efficiency reasons, however this also currently makes this part
+         * of the API less clean and should thus be addressed in future with
+         * appropriate changes to the API.
+         *
+         * @see exprType()
+         */
+        virtual VMRealArrayExpr* asRealArray() const;
 
         /**
          * Returns true in case this expression can be considered to be a
@@ -329,6 +396,44 @@ namespace LinuxSampler {
         bool isModifyable() const;
     };
 
+    /** @brief Virtual machine scalar number expression
+     *
+     * This is the abstract base class for integer (scalar) expressions and
+     * real number (floating point scalar) expressions of scripts.
+     */
+    class VMScalarNumberExpr : virtual public VMExpr, virtual public VMUnit {
+    public:
+        /**
+         * Returns @c true if the value of this expression should be applied
+         * as final value to the respective destination synthesis chain
+         * parameter.
+         *
+         * This property is somewhat special and dedicated for the purpose of
+         * this expression's (integer or real number) value to be applied as
+         * parameter to the synthesis chain of the sampler (i.e. for altering a
+         * filter cutoff frequency). Now historically and by default all values
+         * of scripts are applied relatively to the sampler's synthesis chain,
+         * that is the synthesis parameter value of a script is multiplied
+         * against other sources for the same synthesis parameter (i.e. an LFO
+         * or a dedicated MIDI controller either hard wired in the engine or
+         * defined by the instrument patch). So by default the resulting actual
+         * final synthesis parameter is a combination of all these sources. This
+         * has the advantage that it creates a very living and dynamic overall
+         * sound.
+         *
+         * However sometimes there are requirements by script authors where this
+         * is not what you want. Therefore the NKSP script engine added a
+         * language extension by prefixing a value in scripts with a @c !
+         * character the value will be defined as being the "final" value of the
+         * destination synthesis parameter, so that causes this value to be
+         * applied exclusively, and the values of all other sources are thus
+         * entirely ignored by the sampler's synthesis core as long as this
+         * value is assigned by the script engine as "final" value for the
+         * requested synthesis parameter.
+         */
+        virtual bool isFinal() const = 0;
+    };
+
     /** @brief Virtual machine integer expression
      *
      * This is the abstract base class for all expressions inside scripts which
@@ -336,7 +441,7 @@ namespace LinuxSampler {
      * abstract method evalInt() to return the actual integer result value of
      * the expression.
      */
-    class VMIntExpr : virtual public VMExpr, virtual public VMUnit {
+    class VMIntExpr : virtual public VMScalarNumberExpr {
     public:
         /**
          * Returns the result of this expression as integer (scalar) value.
@@ -365,35 +470,46 @@ namespace LinuxSampler {
          * Returns always INT_EXPR for instances of this class.
          */
         ExprType_t exprType() const OVERRIDE { return INT_EXPR; }
+    };
+
+    /** @brief Virtual machine real number (floating point scalar) expression
+     *
+     * This is the abstract base class for all expressions inside scripts which
+     * evaluate to a real number (floating point scalar) value. Deriving classes
+     * implement the abstract method evalReal() to return the actual floating
+     * point result value of the expression.
+     */
+    class VMRealExpr : virtual public VMScalarNumberExpr {
+    public:
+        /**
+         * Returns the result of this expression as real number (floating point
+         * scalar) value. This abstract method must be implemented by deriving
+         * classes.
+         */
+        virtual vmfloat evalReal() = 0;
 
         /**
-         * Returns @c true if the value of this expression should be applied
-         * as final value to the respective destination synthesis chain
-         * parameter.
+         * Returns the result of this expression as real number (floating point
+         * scalar) value and thus behaves similar to the previous method,
+         * however this overridden method automatically takes unit prefixes into
+         * account and returns a value corresponding to the expected given unit
+         * @a prefix.
          *
-         * This property is somewhat special and dedicated for the purpose of
-         * this expression's integer value to be applied as parameter to the
-         * synthesis chain of the sampler (i.e. for altering a filter cutoff
-         * frequency). Now historically and by default all values of scripts are
-         * applied relatively to the sampler's synthesis chain, that is the
-         * synthesis parameter value of a script is multiplied against other
-         * sources for the same synthesis parameter (i.e. an LFO or a dedicated
-         * MIDI controller either hard wired in the engine or defined by the
-         * instrument patch). So by default the resulting actual final synthesis
-         * parameter is a combination of all these sources. This has the
-         * advantage that it creates a very living and dynamic overall sound.
-         *
-         * However sometimes there are requirements by script authors where this
-         * is not what you want. Therefore the NKSP script engine added a
-         * language extension by prefixing a value in scripts with a @c !
-         * character the value will be defined as being the "final" value of the
-         * destination synthesis parameter, so that causes this value to be
-         * applied exclusively, and the values of all other sources are thus
-         * entirely ignored by the sampler's synthesis core as long as this
-         * value is assigned by the script engine as "final" value for the
-         * requested synthesis parameter.
+         * @param prefix - default measurement unit prefix expected by caller
          */
-        virtual bool isFinal() const = 0;
+        vmfloat evalReal(MetricPrefix_t prefix);
+
+        /**
+         * This method behaves like the previous method, just that it takes
+         * a default measurement prefix with two elements (i.e. "milli cents"
+         * for tuning).
+         */
+        vmfloat evalReal(MetricPrefix_t prefix1, MetricPrefix_t prefix2);
+
+        /**
+         * Returns always REAL_EXPR for instances of this class.
+         */
+        ExprType_t exprType() const OVERRIDE { return REAL_EXPR; }
     };
 
     /** @brief Virtual machine string expression
@@ -463,6 +579,38 @@ namespace LinuxSampler {
          * Returns always INT_ARR_EXPR for instances of this class.
          */
         ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
+    };
+
+    /** @brief Virtual Machine Real Number Array Expression
+     *
+     * This is the abstract base class for all expressions inside scripts which
+     * evaluate to an array of real numbers (floating point values). Deriving
+     * classes implement the abstract methods arraySize(), evalRealElement() and
+     * assignRealElement() to access the array's individual real numbers.
+     */
+    class VMRealArrayExpr : virtual public VMArrayExpr {
+    public:
+        /**
+         * Returns the (scalar) real mumber (floating point value) of the array
+         * element given by element index @a i.
+         *
+         * @param i - array element index (must be between 0 .. arraySize() - 1)
+         */
+        virtual vmfloat evalRealElement(vmuint i) = 0;
+
+        /**
+         * Changes the current value of an element (given by array element
+         * index @a i) of this real number array.
+         *
+         * @param i - array element index (must be between 0 .. arraySize() - 1)
+         * @param value - new real number value to be assigned to that array element
+         */
+        virtual void assignRealElement(vmuint i, vmfloat value) = 0;
+
+        /**
+         * Returns always REAL_ARR_EXPR for instances of this class.
+         */
+        ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     };
 
     /** @brief Arguments (parameters) for being passed to a built-in script function.
@@ -961,8 +1109,9 @@ namespace LinuxSampler {
     /** @brief Built-in VM 8 bit integer array variable.
      *
      * Used for defining built-in integer array script variables (8 bit per
-     * array element). Currently there is no support for any other kind of array
-     * type. So all integer arrays of scripts use 8 bit data types.
+     * array element). Currently there is no support for any other kind of
+     * built-in array type. So all built-in integer arrays accessed by scripts
+     * use 8 bit data types.
      */
     struct VMInt8Array {
         int8_t* data;
@@ -974,7 +1123,8 @@ namespace LinuxSampler {
 
     /** @brief Virtual machine script variable.
      *
-     * Common interface for all variables accessed in scripts.
+     * Common interface for all variables accessed in scripts, independent of
+     * their precise data type.
      */
     class VMVariable : virtual public VMExpr {
     public:
@@ -995,7 +1145,7 @@ namespace LinuxSampler {
          */
         virtual void assignExpr(VMExpr* expr) = 0;
     };
-    
+
     /** @brief Dynamically executed variable (abstract base class).
      *
      * Interface for the implementation of a dynamically generated content of
@@ -1351,10 +1501,49 @@ namespace LinuxSampler {
             case EMPTY_EXPR: return "empty";
             case INT_EXPR: return "integer";
             case INT_ARR_EXPR: return "integer array";
+            case REAL_EXPR: return "real number";
+            case REAL_ARR_EXPR: return "real number array";
             case STRING_EXPR: return "string";
             case STRING_ARR_EXPR: return "string array";
         }
         return "invalid";
+    }
+
+    /**
+     * Convenience function used for retrieving the data type of a script
+     * variable name being passed to this function.
+     *
+     * @param name - some script variable name (e.g. "$foo")
+     * @return variable's data type (e.g. INT_EXPR for example above)
+     */
+    inline ExprType_t exprTypeOfVarName(const String& name) {
+        if (name.empty()) return (ExprType_t) -1;
+        const char prefix = name[0];
+        switch (prefix) {
+            case '$': return INT_EXPR;
+            case '%': return INT_ARR_EXPR;
+            case '~': return REAL_EXPR;
+            case '?': return REAL_ARR_EXPR;
+            case '@': return STRING_EXPR;
+            case '!': return STRING_ARR_EXPR;
+        }
+        return (ExprType_t) -1;
+    }
+
+    /**
+     * Returns @c true in case the passed data type is some array data type.
+     */
+    inline bool isArray(const ExprType_t& type) {
+        return type == INT_ARR_EXPR || type == REAL_ARR_EXPR ||
+               type == STRING_ARR_EXPR;
+    }
+
+    /**
+     * Returns @c true in case the passed data type is some scalar number type
+     * (i.e. not an array and not a string).
+     */
+    inline bool isScalarNumber(const ExprType_t& type) {
+        return type == INT_EXPR || type == REAL_EXPR;
     }
 
     /**
@@ -1476,8 +1665,11 @@ namespace LinuxSampler {
 
         // extended types
         bool isIntegerVariable() const; ///< Returns true in case this source token represents an integer variable name (i.e. "$someIntVariable").
+        bool isRealVariable() const; ///< Returns true in case this source token represents a floating point variable name (i.e. "~someRealVariable").
         bool isStringVariable() const; ///< Returns true in case this source token represents an string variable name (i.e. "\@someStringVariable").
-        bool isArrayVariable() const; ///< Returns true in case this source token represents an array variable name (i.e. "%someArryVariable").
+        bool isIntArrayVariable() const; ///< Returns true in case this source token represents an integer array variable name (i.e. "%someArrayVariable").
+        bool isRealArrayVariable() const; ///< Returns true in case this source token represents a real number array variable name (i.e. "?someArrayVariable").
+        bool isArrayVariable() const DEPRECATED_API; ///< Returns true in case this source token represents an @b integer array variable name (i.e. "%someArrayVariable"). @deprecated This method will be removed, use isIntArrayVariable() instead.
         bool isEventHandlerName() const; ///< Returns true in case this source token represents an event handler name (i.e. "note", "release", "controller").
 
         VMSourceToken& operator=(const VMSourceToken& other);

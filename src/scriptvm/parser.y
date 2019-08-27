@@ -39,7 +39,9 @@
 %error-verbose
 
 %token <iValue> INTEGER "integer literal"
+%token <fValue> REAL "real number literal"
 %token <iUnitValue> INTEGER_UNIT "integer literal with unit"
+%token <fUnitValue> REAL_UNIT "real number literal with unit"
 %token <sValue> STRING "string literal"
 %token <sValue> IDENTIFIER "function name"
 %token <sValue> VARIABLE "variable name"
@@ -183,37 +185,47 @@ statement:
     | DECLARE VARIABLE  {
         const char* name = $2;
         //printf("declared var '%s'\n", name);
-        if (context->variableByName(name))
+        if (context->variableByName(name)) {
             PARSE_ERR(@2, (String("Redeclaration of variable '") + name + "'.").c_str());
-        if (name[0] == '@') {
+        } else if (name[0] == '@') {
             context->vartable[name] = new StringVariable(context);
-            $$ = new NoOperation;
-        } else {
+        } else if (name[0] == '~') {
+            context->vartable[name] = new RealVariable(context);
+        } else if (name[0] == '$') {
             context->vartable[name] = new IntVariable(context);
-            $$ = new NoOperation;
+        } else if (name[0] == '?') {
+            PARSE_ERR(@2, (String("Real number array variable '") + name + "' declaration requires array size.").c_str());
+        } else if (name[0] == '%') {
+            PARSE_ERR(@2, (String("Integer array variable '") + name + "' declaration requires array size.").c_str());
+        } else {
+            PARSE_ERR(@2, (String("Variable '") + name + "' declared with unknown type.").c_str());
         }
+        $$ = new NoOperation;
     }
     | DECLARE POLYPHONIC VARIABLE  {
         const char* name = $3;
         //printf("declared polyphonic var '%s'\n", name);
-        if (context->variableByName(name))
+        if (context->variableByName(name)) {
             PARSE_ERR(@3, (String("Redeclaration of variable '") + name + "'.").c_str());
-        if (name[0] != '$') {
-            PARSE_ERR(@3, "Polyphonic variables may only be declared as integers.");
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
+        } else if (name[0] != '$' && name[0] != '~') {
+            PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
+        } else if (name[0] == '~') {
+            context->vartable[name] = new PolyphonicRealVariable(context);
         } else {
             context->vartable[name] = new PolyphonicIntVariable(context);
-            $$ = new NoOperation;
         }
+        $$ = new NoOperation;
     }
     | DECLARE VARIABLE ASSIGNMENT expr  {
         const char* name = $2;
         //printf("declared assign var '%s'\n", name);
-        if (context->variableByName(name))
+        const ExprType_t declType = exprTypeOfVarName(name);
+        if (context->variableByName(name)) {
             PARSE_ERR(@2, (String("Redeclaration of variable '") + name + "'.").c_str());
-        if ($4->exprType() == STRING_EXPR) {
-            if (name[0] == '$')
-                PARSE_WRN(@2, (String("Variable '") + name + "' declared as integer, string expression assigned though.").c_str());
+            $$ = new NoOperation;
+        } else if ($4->exprType() == STRING_EXPR) {
+            if (name[0] != '@')
+                PARSE_WRN(@2, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", string expression assigned though.").c_str());
             StringExprRef expr = $4;
             if (expr->isConstExpr()) {
                 const String s = expr->evalStr();
@@ -225,9 +237,23 @@ statement:
                 context->vartable[name] = var;
                 $$ = new Assignment(var, expr);
             }
-        } else {
-            if (name[0] == '@')
-                PARSE_WRN(@2, (String("Variable '") + name + "' declared as string, integer expression assigned though.").c_str());
+        } else if ($4->exprType() == REAL_EXPR) {
+            if (name[0] != '~')
+                PARSE_WRN(@2, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", real number expression assigned though.").c_str());
+            RealExprRef expr = $4;
+            RealVariableRef var = new RealVariable(context);
+            if (expr->isConstExpr()) {
+                const vmfloat f = expr->evalReal();
+                $$ = new Assignment(var, new RealLiteral(f));
+            } else {
+                $$ = new Assignment(var, expr);
+            }
+            var->copyUnitFrom(expr);
+            var->setFinal(expr->isFinal());
+            context->vartable[name] = var;
+        } else if ($4->exprType() == INT_EXPR) {
+            if (name[0] != '$')
+                PARSE_WRN(@2, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", integer expression assigned though.").c_str());
             IntExprRef expr = $4;
             IntVariableRef var = new IntVariable(context);
             if (expr->isConstExpr()) {
@@ -239,6 +265,12 @@ statement:
             var->copyUnitFrom(expr);
             var->setFinal(expr->isFinal());
             context->vartable[name] = var;
+        } else if ($4->exprType() == EMPTY_EXPR) {
+            PARSE_ERR(@4, "Expression does not result in a value.");
+            $$ = new NoOperation;
+        } else if (isArray($4->exprType())) {
+            PARSE_ERR(@2, (String("Variable '") + name + "' declared as scalar type, array expression assigned though.").c_str());
+            $$ = new NoOperation;
         }
     }
     | DECLARE VARIABLE '[' expr ']'  {
@@ -246,171 +278,197 @@ statement:
         const char* name = $2;
         if (!$4->isConstExpr()) {
             PARSE_ERR(@4, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if ($4->exprType() != INT_EXPR) {
             PARSE_ERR(@4, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if (context->variableByName(name)) {
             PARSE_ERR(@2, (String("Redeclaration of variable '") + name + "'.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else {
             IntExprRef expr = $4;
             if (expr->unitType() || expr->unitPrefix(0)) {
                 PARSE_ERR(@4, "Units are not allowed as array size.");
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else {
                 if (expr->isFinal())
                     PARSE_WRN(@4, "Final operator '!' is meaningless here.");
                 vmint size = expr->evalInt();
                 if (size <= 0) {
                     PARSE_ERR(@4, (String("Array variable '") + name + "' declared with array size " + ToString(size) + ".").c_str());
-                    $$ = new FunctionCall("nothing", new Args, NULL); // whatever
                 } else {
-                    context->vartable[name] = new IntArrayVariable(context, size);
-                    $$ = new NoOperation;
+                    if (name[0] == '?') {
+                        context->vartable[name] = new RealArrayVariable(context, size);
+                    } else if (name[0] == '%') {
+                        context->vartable[name] = new IntArrayVariable(context, size);
+                    } else {
+                        PARSE_ERR(@2, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
+                    }
                 }
             }
         }
+        $$ = new NoOperation;
     }
     | DECLARE VARIABLE '[' expr ']' ASSIGNMENT '(' args ')'  {
         const char* name = $2;
         if (!$4->isConstExpr()) {
             PARSE_ERR(@4, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if ($4->exprType() != INT_EXPR) {
             PARSE_ERR(@4, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if (context->variableByName(name)) {
             PARSE_ERR(@2, (String("Redeclaration of variable '") + name + "'.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else {
             IntExprRef sizeExpr = $4;
             ArgsRef args = $8;
             vmint size = sizeExpr->evalInt();
             if (size <= 0) {
                 PARSE_ERR(@4, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else if (args->argsCount() > size) {
                 PARSE_ERR(@8, (String("Array variable '") + name +
                           "' was declared with size " + ToString(size) +
                           " but " + ToString(args->argsCount()) +
                           " values were assigned." ).c_str());
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else if (sizeExpr->unitType() || sizeExpr->unitPrefix(0)) {
                 PARSE_ERR(@4, "Units are not allowed as array size.");
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else {
                 if (sizeExpr->isFinal())
                     PARSE_WRN(@4, "Final operator '!' is meaningless here.");
+                ExprType_t declType = EMPTY_EXPR;
+                if (name[0] == '%') {
+                    declType = INT_EXPR;
+                } else if (name[0] == '?') {
+                    declType = REAL_EXPR;
+                } else if (name[0] == '$') {
+                    PARSE_ERR(@2, (String("Variable '") + name + "' declaration ambiguous: Use '%' as name prefix for integer arrays instead of '$'.").c_str());
+                } else if (name[0] == '~') {
+                    PARSE_ERR(@2, (String("Variable '") + name + "' declaration ambiguous: Use '?' as name prefix for real number arrays instead of '~'.").c_str());
+                } else {
+                    PARSE_ERR(@2, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
+                }
                 bool argsOK = true;
-                for (vmint i = 0; i < args->argsCount(); ++i) {
-                    if (args->arg(i)->exprType() != INT_EXPR) {
-                        PARSE_ERR(
-                            @8, 
-                            (String("Array variable '") + name +
-                            "' declared with invalid assignment values. Assigned element " +
-                            ToString(i+1) + " is not an integer expression.").c_str()
-                        );
-                        argsOK = false;
-                        break;
-                    } else if (args->arg(i)->asInt()->unitType() ||
-                               args->arg(i)->asInt()->unitPrefix(0))
-                    {
-                        PARSE_ERR(
-                            @8,
-                            (String("Array variable '") + name +
-                            "' declared with invalid assignment values. Assigned element " +
-                            ToString(i+1) + " contains a unit.").c_str()
-                        );
-                        argsOK = false;
-                        break;
+                if (declType == EMPTY_EXPR) {
+                    argsOK = false;
+                } else {
+                    for (vmint i = 0; i < args->argsCount(); ++i) {
+                        if (args->arg(i)->exprType() != declType) {
+                            PARSE_ERR(
+                                @8,
+                                (String("Array variable '") + name +
+                                "' declared with invalid assignment values. Assigned element " +
+                                ToString(i+1) + " is not an " + typeStr(declType) + " expression.").c_str()
+                            );
+                            argsOK = false;
+                            break;
+                        } else if (args->arg(i)->asInt()->unitType() ||
+                                   args->arg(i)->asInt()->unitPrefix(0))
+                        {
+                            PARSE_ERR(
+                                @8,
+                                (String("Array variable '") + name +
+                                "' declared with invalid assignment values. Assigned element " +
+                                ToString(i+1) + " contains a unit.").c_str()
+                            );
+                            argsOK = false;
+                            break;
+                        }
                     }
                 }
                 if (argsOK) {
-                    context->vartable[name] = new IntArrayVariable(context, size, args);
-                    $$ = new NoOperation;
-                } else
-                    $$ = new FunctionCall("nothing", new Args, NULL); // whatever
+                    if (declType == REAL_EXPR)
+                        context->vartable[name] = new RealArrayVariable(context, size, args);
+                    else
+                        context->vartable[name] = new IntArrayVariable(context, size, args);
+                }
             }
         }
+        $$ = new NoOperation;
     }
     | DECLARE CONST_ VARIABLE '[' expr ']' ASSIGNMENT '(' args ')'  {
         const char* name = $3;
         if (!$5->isConstExpr()) {
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if ($5->exprType() != INT_EXPR) {
             PARSE_ERR(@5, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else if (context->variableByName(name)) {
             PARSE_ERR(@3, (String("Redeclaration of variable '") + name + "'.").c_str());
-            $$ = new FunctionCall("nothing", new Args, NULL); // whatever
         } else {
             IntExprRef sizeExpr = $5;
             ArgsRef args = $9;
             vmint size = sizeExpr->evalInt();
             if (size <= 0) {
                 PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else if (args->argsCount() > size) {
                 PARSE_ERR(@9, (String("Array variable '") + name +
                           "' was declared with size " + ToString(size) +
                           " but " + ToString(args->argsCount()) +
                           " values were assigned." ).c_str());
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else if (sizeExpr->unitType() || sizeExpr->unitPrefix(0)) {
                 PARSE_ERR(@5, "Units are not allowed as array size.");
-                $$ = new FunctionCall("nothing", new Args, NULL); // whatever
             } else {
                 if (sizeExpr->isFinal())
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
+                ExprType_t declType = EMPTY_EXPR;
+                if (name[0] == '%') {
+                    declType = INT_EXPR;
+                } else if (name[0] == '?') {
+                    declType = REAL_EXPR;
+                } else if (name[0] == '$') {
+                    PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '%' as name prefix for integer arrays instead of '$'.").c_str());
+                } else if (name[0] == '~') {
+                    PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '?' as name prefix for real number arrays instead of '~'.").c_str());
+                } else {
+                    PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
+                }
                 bool argsOK = true;
-                for (vmint i = 0; i < args->argsCount(); ++i) {
-                    if (args->arg(i)->exprType() != INT_EXPR) {
-                        PARSE_ERR(
-                            @9,
-                            (String("Array variable '") + name +
-                            "' declared with invalid assignment values. Assigned element " +
-                            ToString(i+1) + " is not an integer expression.").c_str()
-                        );
-                        argsOK = false;
-                        break;
-                    }
-                    if (!args->arg(i)->isConstExpr()) {
-                        PARSE_ERR(
-                            @9,
-                            (String("const array variable '") + name +
-                            "' must be defined with const values. Assigned element " +
-                            ToString(i+1) + " is not a const expression though.").c_str()
-                        );
-                        argsOK = false;
-                        break;
-                    } else if (args->arg(i)->asInt()->unitType() ||
-                               args->arg(i)->asInt()->unitPrefix(0))
-                    {
-                        PARSE_ERR(
-                            @9,
-                            (String("const array variable '") + name +
-                            "' declared with invalid assignment values. Assigned element " +
-                            ToString(i+1) + " contains a unit.").c_str()
-                        );
-                        argsOK = false;
-                        break;
+                if (declType == EMPTY_EXPR) {
+                    argsOK = false;
+                } else {
+                    for (vmint i = 0; i < args->argsCount(); ++i) {
+                        if (args->arg(i)->exprType() != declType) {
+                            PARSE_ERR(
+                                @9,
+                                (String("Array variable '") + name +
+                                "' declared with invalid assignment values. Assigned element " +
+                                ToString(i+1) + " is not an " + typeStr(declType) + " expression.").c_str()
+                            );
+                            argsOK = false;
+                            break;
+                        }
+                        if (!args->arg(i)->isConstExpr()) {
+                            PARSE_ERR(
+                                @9,
+                                (String("const array variable '") + name +
+                                "' must be defined with const values. Assigned element " +
+                                ToString(i+1) + " is not a const expression though.").c_str()
+                            );
+                            argsOK = false;
+                            break;
+                        } else if (args->arg(i)->asInt()->unitType() ||
+                                   args->arg(i)->asInt()->unitPrefix(0))
+                        {
+                            PARSE_ERR(
+                                @9,
+                                (String("const array variable '") + name +
+                                "' declared with invalid assignment values. Assigned element " +
+                                ToString(i+1) + " contains a unit.").c_str()
+                            );
+                            argsOK = false;
+                            break;
+                        }
                     }
                 }
                 if (argsOK) {
-                    context->vartable[name] = new IntArrayVariable(context, size, args, true);
-                    $$ = new NoOperation;
-                } else
-                    $$ = new FunctionCall("nothing", new Args, NULL); // whatever
+                    if (declType == REAL_EXPR)
+                        context->vartable[name] = new RealArrayVariable(context, size, args, true);
+                    else
+                        context->vartable[name] = new IntArrayVariable(context, size, args, true);
+                }
             }
         }
+        $$ = new NoOperation;
     }
     | DECLARE CONST_ VARIABLE ASSIGNMENT expr  {
         const char* name = $3;
+        const ExprType_t declType = exprTypeOfVarName(name);
         if ($5->exprType() == STRING_EXPR) {
-            if (name[0] == '$')
-                PARSE_WRN(@5, "Variable declared as integer, string expression assigned though.");
+            if (name[0] != '@')
+                PARSE_WRN(@5, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", string expression assigned though.").c_str());
             String s;
             StringExprRef expr = $5;
             if (expr->isConstExpr())
@@ -420,10 +478,23 @@ statement:
             ConstStringVariableRef var = new ConstStringVariable(context, s);
             context->vartable[name] = var;
             //$$ = new Assignment(var, new StringLiteral(s));
-            $$ = new NoOperation();
-        } else {
-            if (name[0] == '@')
-                PARSE_WRN(@5, "Variable declared as string, integer expression assigned though.");
+        } else if ($5->exprType() == REAL_EXPR) {
+            if (name[0] != '~')
+                PARSE_WRN(@5, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", real number expression assigned though.").c_str());
+            vmfloat f = 0;
+            RealExprRef expr = $5;
+            if (expr->isConstExpr())
+                f = expr->evalReal();
+            else
+                PARSE_ERR(@5, (String("Assignment to const real number variable '") + name + "' requires const expression.").c_str());
+            ConstRealVariableRef var = new ConstRealVariable(f);
+            var->copyUnitFrom(expr);
+            var->setFinal(expr->isFinal());
+            context->vartable[name] = var;
+            //$$ = new Assignment(var, new IntLiteral(i));
+        } else if ($5->exprType() == INT_EXPR) {
+            if (name[0] != '$')
+                PARSE_WRN(@5, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", integer expression assigned though.").c_str());
             vmint i = 0;
             IntExprRef expr = $5;
             if (expr->isConstExpr())
@@ -435,8 +506,12 @@ statement:
             var->setFinal(expr->isFinal());
             context->vartable[name] = var;
             //$$ = new Assignment(var, new IntLiteral(i));
-            $$ = new NoOperation();
+        } else if ($5->exprType() == EMPTY_EXPR) {
+            PARSE_ERR(@5, "Expression does not result in a value.");
+        } else if (isArray($5->exprType())) {
+            PARSE_ERR(@5, (String("Variable '") + name + "' declared as scalar type, array expression assigned though.").c_str());
         }
+        $$ = new NoOperation();
     }
     | assignment  {
         $$ = $1;
@@ -563,21 +638,21 @@ functioncall:
                     PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects an assignable variable.").c_str());
                     argsOK = false;
                     break;
-                } else if (args->arg(i)->exprType() == INT_EXPR && !fn->acceptsArgUnitType(i, args->arg(i)->asInt()->unitType())) {
-                    if (args->arg(i)->asInt()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asInt()->unitType()) +  ".").c_str());
+                } else if (isScalarNumber(args->arg(i)->exprType()) && !fn->acceptsArgUnitType(i, args->arg(i)->asScalarNumberExpr()->unitType())) {
+                    if (args->arg(i)->asScalarNumberExpr()->unitType())
+                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asScalarNumberExpr()->unitType()) +  ".").c_str());
                     else
                         PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects a unit.").c_str());
                     argsOK = false;
                     break;
-                } else if (args->arg(i)->exprType() == INT_EXPR && args->arg(i)->asInt()->unitPrefix(0) && !fn->acceptsArgUnitPrefix(i, args->arg(i)->asInt()->unitType())) {
-                    if (args->arg(i)->asInt()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asInt()->unitType()) + ".").c_str());
+                } else if (isScalarNumber(args->arg(i)->exprType()) && args->arg(i)->asScalarNumberExpr()->unitPrefix(0) && !fn->acceptsArgUnitPrefix(i, args->arg(i)->asScalarNumberExpr()->unitType())) {
+                    if (args->arg(i)->asScalarNumberExpr()->unitType())
+                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asScalarNumberExpr()->unitType()) + ".").c_str());
                     else
                         PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix.").c_str());
                     argsOK = false;
                     break;
-                } else if (!fn->acceptsArgFinal(i) && args->arg(i)->exprType() == INT_EXPR && args->arg(i)->asInt()->isFinal()) {
+                } else if (!fn->acceptsArgFinal(i) && isScalarNumber(args->arg(i)->exprType()) && args->arg(i)->asScalarNumberExpr()->isFinal()) {
                     PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a \"final\" value.").c_str());
                     argsOK = false;
                     break;
@@ -655,15 +730,15 @@ assignment:
             PARSE_ERR(@2, (String("Variable assignment: Variable '") + name + "' is not assignable.").c_str());
         else if (var->exprType() != $3->exprType())
             PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' is of type " + typeStr(var->exprType()) + ", assignment is of type " + typeStr($3->exprType()) + " though.").c_str());
-        else if (var->exprType() == INT_EXPR) {
-            IntVariableRef intVar = var;
-            IntExprRef expr = $3;
-            if (intVar->unitType() != expr->unitType())
-                PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' has unit type " + unitTypeStr(intVar->unitType()) + ", assignment has unit type " + unitTypeStr(expr->unitType()) + " though.").c_str());
-            else if (intVar->unitFactor() != expr->unitFactor())
+        else if (isScalarNumber(var->exprType())) {
+            ScalarNumberVariableRef numberVar = var;
+            ScalarNumberExprRef expr = $3;
+            if (numberVar->unitType() != expr->unitType())
+                PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' has unit type " + unitTypeStr(numberVar->unitType()) + ", assignment has unit type " + unitTypeStr(expr->unitType()) + " though.").c_str());
+            else if (numberVar->unitFactor() != expr->unitFactor())
                 PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' has a different unit prefix.").c_str());
-            else if (intVar->isFinal() != expr->isFinal())
-                PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' was declared as " + String(intVar->isFinal() ? "final" : "not final") + ", assignment is " + String(expr->isFinal() ? "final" : "not final") + " though.").c_str());
+            else if (numberVar->isFinal() != expr->isFinal())
+                PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' was declared as " + String(numberVar->isFinal() ? "final" : "not final") + ", assignment is " + String(expr->isFinal() ? "final" : "not final") + " though.").c_str());
         }
         $$ = new Assignment(var, $3);
     }
@@ -672,7 +747,7 @@ assignment:
         VariableRef var = context->variableByName(name);
         if (!var)
             PARSE_ERR(@1, (String("No variable declared with name '") + name + "'.").c_str());
-        else if (var->exprType() != INT_ARR_EXPR)
+        else if (!isArray(var->exprType()))
             PARSE_ERR(@2, (String("Variable '") + name + "' is not an array variable.").c_str());
         else if (var->isConstExpr())
             PARSE_ERR(@5, (String("Variable assignment: Cannot modify const array variable '") + name + "'.").c_str());
@@ -682,29 +757,44 @@ assignment:
             PARSE_ERR(@3, (String("Array variable '") + name + "' accessed with non integer expression.").c_str());
         else if ($3->asInt()->unitType())
             PARSE_ERR(@3, "Unit types are not allowed as array index.");
-        else if ($6->exprType() != INT_EXPR)
-            PARSE_ERR(@5, (String("Value assigned to array variable '") + name + "' must be an integer expression.").c_str());
-        else if ($6->asInt()->unitType())
+        else if ($6->exprType() != var->exprType())
+            PARSE_ERR(@5, (String("Variable '") + name + "' was declared as " + typeStr(var->exprType()) + ", assigned expression is " + typeStr($6->exprType()) + " though.").c_str());
+        else if ($6->asScalarNumberExpr()->unitType())
             PARSE_ERR(@6, "Unit types are not allowed for array variables.");
-        else if ($6->asInt()->isFinal())
+        else if ($6->asScalarNumberExpr()->isFinal())
             PARSE_ERR(@6, "Final operator '!' not allowed for array variables.");
-        else if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((IntArrayVariableRef)var)->arraySize())
+        else if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((ArrayExprRef)var)->arraySize())
             PARSE_WRN(@3, (String("Index ") + ToString($3->asInt()->evalInt()) +
                           " exceeds size of array variable '" + name +
                           "' which was declared with size " +
-                          ToString(((IntArrayVariableRef)var)->arraySize()) + ".").c_str());
+                          ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
         else if ($3->asInt()->isFinal())
             PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-        IntArrayElementRef element = new IntArrayElement(var, $3);
-        $$ = new Assignment(element, $6);
+        if (var->exprType() == INT_ARR_EXPR) {
+            IntArrayElementRef element = new IntArrayElement(var, $3);
+            $$ = new Assignment(element, $6);
+        } else if (var->exprType() == REAL_ARR_EXPR) {
+            RealArrayElementRef element = new RealArrayElement(var, $3);
+            $$ = new Assignment(element, $6);
+        } else {
+            $$ = new NoOperation;
+        }
     }
 
 unary_expr:
     INTEGER  {
         $$ = new IntLiteral($1);
     }
+    | REAL  {
+        $$ = new RealLiteral($1);
+    }
     | INTEGER_UNIT  {
         IntLiteralRef literal = new IntLiteral($1.iValue);
+        literal->setUnit($1.prefix, $1.unit);
+        $$ = literal;
+    }
+    | REAL_UNIT  {
+        RealLiteralRef literal = new RealLiteral($1.fValue);
         literal->setUnit($1.prefix, $1.unit);
         $$ = literal;
     }
@@ -727,7 +817,7 @@ unary_expr:
         if (!var) {
             PARSE_ERR(@1, (String("No variable declared with name '") + name + "'.").c_str());
             $$ = new IntLiteral(0);
-        } else if (var->exprType() != INT_ARR_EXPR) {
+        } else if (!isArray(var->exprType())) {
             PARSE_ERR(@2, (String("Variable '") + name + "' is not an array variable.").c_str());
             $$ = new IntLiteral(0);
         } else if ($3->exprType() != INT_EXPR) {
@@ -737,14 +827,18 @@ unary_expr:
             PARSE_ERR(@3, "Units are not allowed as array index.");
             $$ = new IntLiteral(0);
         } else {
-            if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((IntArrayVariableRef)var)->arraySize())
+            if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((ArrayExprRef)var)->arraySize())
                 PARSE_WRN(@3, (String("Index ") + ToString($3->asInt()->evalInt()) +
                                " exceeds size of array variable '" + name +
                                "' which was declared with size " +
-                               ToString(((IntArrayVariableRef)var)->arraySize()) + ".").c_str());
+                               ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
             else if ($3->asInt()->isFinal())
                 PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-            $$ = new IntArrayElement(var, $3);
+            if (var->exprType() == REAL_ARR_EXPR) {
+                $$ = new RealArrayElement(var, $3);
+            } else {
+                $$ = new IntArrayElement(var, $3);
+            }
         }
     }
     | '(' expr ')'  {
@@ -779,8 +873,8 @@ unary_expr:
         }
     }
     | '!' unary_expr  {
-        if ($2->exprType() != INT_EXPR) {
-            PARSE_ERR(@2, (String("Right operand of \"final\" operator '!' must be an integer expression, is ") + typeStr($2->exprType()) + " though.").c_str());
+        if (!isScalarNumber($2->exprType())) {
+            PARSE_ERR(@2, (String("Right operand of \"final\" operator '!' must be a scalar number expression, is ") + typeStr($2->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
         } else {
             $$ = new Final($2);
@@ -901,14 +995,14 @@ rel_expr:
     | rel_expr '<' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '<' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '<' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '<' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '<' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -919,14 +1013,14 @@ rel_expr:
     | rel_expr '>' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '>' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '>' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '>' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '>' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -937,14 +1031,14 @@ rel_expr:
     | rel_expr LE add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '<=' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '<=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '<=' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '<=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -955,14 +1049,14 @@ rel_expr:
     | rel_expr GE add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '>=' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '>=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '>=' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '>=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -973,14 +1067,14 @@ rel_expr:
     | rel_expr '=' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '=' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '=' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -991,14 +1085,14 @@ rel_expr:
     | rel_expr '#' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '#' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '#' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '#' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@3, (String("Right operand of operator '#' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of relative operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -1012,14 +1106,18 @@ add_expr:
     | add_expr '+' mul_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '+' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '+' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '+' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@1, (String("Right operand of operator '+' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->exprType() != rhs->exprType()) {
+            PARSE_ERR(@2, (String("Operands of operator '+' must have same type; left operand is ") +
+                      typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
+            $$ = new IntLiteral(0);
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of '+' operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -1030,14 +1128,18 @@ add_expr:
     | add_expr '-' mul_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '-' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '-' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '-' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@1, (String("Right operand of operator '-' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType()   != rhs->asInt()->unitType() ||
-                   lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor())
+        } else if (lhs->exprType() != rhs->exprType()) {
+            PARSE_ERR(@2, (String("Operands of operator '-' must have same type; left operand is ") +
+                      typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
+            $$ = new IntLiteral(0);
+        } else if (lhs->asScalarNumberExpr()->unitType()   != rhs->asScalarNumberExpr()->unitType() ||
+                   lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor())
         {
             PARSE_ERR(@2, "Operands of '-' operations must have same unit.");
             $$ = new IntLiteral(0);
@@ -1051,16 +1153,20 @@ mul_expr:
     | mul_expr '*' unary_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '*' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '*' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '*' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@1, (String("Right operand of operator '*' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType() && rhs->asInt()->unitType()) {
+        } else if (lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType()) {
             PARSE_ERR(@2, "Only one operand of operator '*' may have a unit type");
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitPrefix(0) && rhs->asInt()->unitPrefix(0)) {
+        } else if (lhs->exprType() != rhs->exprType()) {
+            PARSE_ERR(@2, (String("Operands of operator '*' must have same type; left operand is ") +
+                      typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
+            $$ = new IntLiteral(0);
+        } else if (lhs->asScalarNumberExpr()->unitPrefix(0) && rhs->asScalarNumberExpr()->unitPrefix(0)) {
             PARSE_ERR(@2, "Only one operand of operator '*' may have a unit prefix");
             $$ = new IntLiteral(0);
         } else {
@@ -1070,29 +1176,33 @@ mul_expr:
     | mul_expr '/' unary_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (lhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@1, (String("Left operand of operator '/' must be an integer expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
+        if (!isScalarNumber(lhs->exprType())) {
+            PARSE_ERR(@1, (String("Left operand of operator '/' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (rhs->exprType() != INT_EXPR) {
-            PARSE_ERR(@3, (String("Right operand of operator '/' must be an integer expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
+        } else if (!isScalarNumber(rhs->exprType())) {
+            PARSE_ERR(@1, (String("Right operand of operator '/' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitType() && rhs->asInt()->unitType() &&
-                   lhs->asInt()->unitType() != rhs->asInt()->unitType())
+        } else if (lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType() &&
+                   lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType())
         {
             PARSE_ERR(@2, "Operands of operator '/' with two different unit types.");
             $$ = new IntLiteral(0);
-        } else if (!lhs->asInt()->unitType() && rhs->asInt()->unitType()) {
+        } else if (!lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType()) {
             PARSE_ERR(@3, ("Dividing left operand without any unit type by right operand with unit type " + typeStr(rhs->exprType()) + " is not possible.").c_str());
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitFactor()  != rhs->asInt()->unitFactor() &&
-                   lhs->asInt()->unitPrefix(0) && rhs->asInt()->unitPrefix(0))
+        } else if (lhs->asScalarNumberExpr()->unitFactor()  != rhs->asScalarNumberExpr()->unitFactor() &&
+                   lhs->asScalarNumberExpr()->unitPrefix(0) && rhs->asScalarNumberExpr()->unitPrefix(0))
         {
             PARSE_ERR(@2, "Dividing two operands with two different unit prefixes is not possible.");
             $$ = new IntLiteral(0);
-        } else if (lhs->asInt()->unitFactor() != rhs->asInt()->unitFactor() &&
-                   rhs->asInt()->unitPrefix(0))
+        } else if (lhs->asScalarNumberExpr()->unitFactor() != rhs->asScalarNumberExpr()->unitFactor() &&
+                   rhs->asScalarNumberExpr()->unitPrefix(0))
         {
             PARSE_ERR(@3, "Dividing left operand without any unit prefix by right operand with unit prefix is not possible.");
+            $$ = new IntLiteral(0);
+        } else if (lhs->exprType() != rhs->exprType()) {
+            PARSE_ERR(@2, (String("Operands of operator '/' must have same type; left operand is ") +
+                      typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral(0);
         } else {
             $$ = new Div(lhs,rhs);

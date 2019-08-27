@@ -55,8 +55,10 @@ protected:
 
 // extended types
 #define IntegerVariableToken(s) SourceToken(SourceToken::INTEGER_VARIABLE, s)
+#define RealVariableToken(s) SourceToken(SourceToken::REAL_VARIABLE, s)
 #define StringVariableToken(s) SourceToken(SourceToken::STRING_VARIABLE, s)
-#define ArrayVariableToken(s) SourceToken(SourceToken::ARRAY_VARIABLE, s)
+#define IntegerArrayVariableToken(s) SourceToken(SourceToken::INTEGER_ARRAY_VARIABLE, s)
+#define RealArrayVariableToken(s) SourceToken(SourceToken::REAL_ARRAY_VARIABLE, s)
 #define EventHandlerNameToken(s) SourceToken(SourceToken::EVENT_HANDLER_NAME, s)
 
 } // namespace LinuxSampler

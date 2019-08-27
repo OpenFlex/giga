@@ -48,6 +48,21 @@ VMFnResult* VMIntResultFunction::successResult(vmint i) {
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// class VMRealResultFunction
+
+VMFnResult* VMRealResultFunction::errorResult(vmfloat f) {
+    result.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
+    result.value = f;
+    return &result;
+}
+
+VMFnResult* VMRealResultFunction::successResult(vmfloat f) {
+    result.flags = STMT_SUCCESS;
+    result.value = f;
+    return &result;
+}
+
+///////////////////////////////////////////////////////////////////////////
 // class VMStringResultFunction
 
 VMFnResult* VMStringResultFunction::errorResult(const String& s) {
@@ -66,7 +81,7 @@ VMFnResult* VMStringResultFunction::successResult(const String& s) {
 // built-in script function:  message()
 
 bool CoreVMFunction_message::acceptsArgType(vmint iArg, ExprType_t type) const {
-    return type == INT_EXPR || type == STRING_EXPR;
+    return type == INT_EXPR || type == REAL_EXPR || type == STRING_EXPR;
 }
 
 VMFnResult* CoreVMFunction_message::exec(VMFnArgs* args) {
@@ -77,6 +92,12 @@ VMFnResult* CoreVMFunction_message::exec(VMFnArgs* args) {
     VMStringExpr* strExpr = dynamic_cast<VMStringExpr*>(args->arg(0));
     if (strExpr) {
         printf("[ScriptVM %.3f] %s\n", usecs/1000000.f, strExpr->evalStr().c_str());
+        return successResult();
+    }
+
+    VMRealExpr* realExpr = dynamic_cast<VMRealExpr*>(args->arg(0));
+    if (realExpr) {
+        printf("[ScriptVM %.3f] %f\n", usecs/1000000.f, realExpr->evalReal());
         return successResult();
     }
 
@@ -528,6 +549,22 @@ VMFnResult* CoreVMFunction_sort::exec(VMFnArgs* args) {
         std::sort(itBegin, itEnd, sorter);
     }
     return successResult();
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  real_to_int()  and  int()
+
+VMFnResult* CoreVMFunction_real_to_int::exec(VMFnArgs* args) {
+    vmfloat f = args->arg(0)->asReal()->evalReal();
+    return successResult(vmint(f));
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  int_to_real()  and  real()
+
+VMFnResult* CoreVMFunction_int_to_real::exec(VMFnArgs* args) {
+    vmint i = args->arg(0)->asInt()->evalInt();
+    return successResult(i);
 }
 
 } // namespace LinuxSampler
