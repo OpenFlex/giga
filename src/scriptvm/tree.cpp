@@ -1056,6 +1056,10 @@ Statements* SyncBlock::statements() const {
     return (m_statements) ? const_cast<Statements*>( &*m_statements ) : NULL;
 }
 
+String Neg::evalCastToStr() {
+    return expr->evalCastToStr();
+}
+
 void Neg::dump(int level) {
     printIndents(level);
     printf("Negative Expr\n");
