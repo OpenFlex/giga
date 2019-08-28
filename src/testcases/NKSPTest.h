@@ -13,6 +13,7 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(printTestSuiteName);
     CPPUNIT_TEST(testNKSPBuiltInExitFunction);
     CPPUNIT_TEST(testNKSPStringConcatOperator);
+    CPPUNIT_TEST(testNKSPNegOperator);
     CPPUNIT_TEST(testNKSPPlusOperator);
     CPPUNIT_TEST(testNKSPMinusOperator);
     CPPUNIT_TEST(testNKSPModuloOperator);
@@ -40,6 +41,10 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPBuiltInRandomFunction);
     CPPUNIT_TEST(testNKSPBuiltInShiftLeftFunction);
     CPPUNIT_TEST(testNKSPBuiltInShiftRightFunction);
+    CPPUNIT_TEST(testNKSPBuiltInIntToRealFunction);
+    CPPUNIT_TEST(testNKSPBuiltInRealFunction);
+    CPPUNIT_TEST(testNKSPBuiltInRealToIntFunction);
+    CPPUNIT_TEST(testNKSPBuiltInIntFunction);
     CPPUNIT_TEST(testNKSPBuiltInArrayEqualFunction);
     CPPUNIT_TEST(testNKSPBuiltInSortFunction);
     CPPUNIT_TEST(testNKSPBuiltInNumElementsFunction);
@@ -52,6 +57,7 @@ class NKSPTest : public CppUnit::TestFixture {
         void printTestSuiteName();
         void testNKSPBuiltInExitFunction();
         void testNKSPStringConcatOperator();
+        void testNKSPNegOperator();
         void testNKSPPlusOperator();
         void testNKSPMinusOperator();
         void testNKSPModuloOperator();
@@ -79,6 +85,10 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPBuiltInRandomFunction();
         void testNKSPBuiltInShiftLeftFunction();
         void testNKSPBuiltInShiftRightFunction();
+        void testNKSPBuiltInIntToRealFunction();
+        void testNKSPBuiltInRealFunction();
+        void testNKSPBuiltInRealToIntFunction();
+        void testNKSPBuiltInIntFunction();
         void testNKSPBuiltInArrayEqualFunction();
         void testNKSPBuiltInSortFunction();
         void testNKSPBuiltInNumElementsFunction();

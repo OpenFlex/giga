@@ -22,6 +22,10 @@ void NKSPTest::testNKSPStringConcatOperator() {
     testStringConcatOperator();
 }
 
+void NKSPTest::testNKSPNegOperator() {
+    testNegOperator();
+}
+
 void NKSPTest::testNKSPPlusOperator() {
     testPlusOperator();
 }
@@ -128,6 +132,22 @@ void NKSPTest::testNKSPBuiltInShiftLeftFunction() {
 
 void NKSPTest::testNKSPBuiltInShiftRightFunction() {
     testBuiltInShiftRightFunction();
+}
+
+void NKSPTest::testNKSPBuiltInIntToRealFunction() {
+    testBuiltInIntToRealFunction();
+}
+
+void NKSPTest::testNKSPBuiltInRealFunction() {
+    testBuiltInRealFunction();
+}
+
+void NKSPTest::testNKSPBuiltInRealToIntFunction() {
+    testBuiltInRealToIntFunction();
+}
+
+void NKSPTest::testNKSPBuiltInIntFunction() {
+    testBuiltInIntFunction();
 }
 
 void NKSPTest::testNKSPBuiltInArrayEqualFunction() {

@@ -12,6 +12,7 @@
 
 #include "../../common/global.h"
 #include "../../common/optional.h"
+#include "../../common/RTMath.h"
 #include "../ScriptVM.h"
 #include "../common.h"
 #include <sstream>
@@ -33,8 +34,9 @@ struct RunScriptOpt {
     bool expectRuntimeError;
     bool expectNoExitResult;
     bool prohibitExitFunctionArguments;
-    optional<int> expectIntExitResult;
+    optional<vmint> expectIntExitResult;
     optional<bool> expectBoolExitResult;
+    optional<vmfloat> expectRealExitResult;
     optional<String> expectStringExitResult;
 };
 
@@ -77,6 +79,16 @@ static void runScript(const RunScriptOpt& opt) {
             TEST_ASSERT(resExpr);
             TEST_ASSERT(resExpr->exprType() == INT_EXPR);
             TEST_ASSERT(resExpr->asInt()->evalInt() == *opt.expectIntExitResult);
+        }
+        if (opt.expectRealExitResult) {
+            VMExpr* resExpr = execCtx->exitResult();
+            TEST_ASSERT(resExpr);
+            TEST_ASSERT(resExpr->exprType() == REAL_EXPR);
+            if (sizeof(vmfloat) == sizeof(float)) {
+                TEST_ASSERT(RTMath::fEqual32(resExpr->asReal()->evalReal(), *opt.expectRealExitResult));
+            } else {
+                TEST_ASSERT(RTMath::fEqual64(resExpr->asReal()->evalReal(), *opt.expectRealExitResult));
+            }
         }
         if (opt.expectBoolExitResult) {
             VMExpr* resExpr = execCtx->exitResult();
@@ -124,6 +136,8 @@ end on
         .expectNoExitResult = true
     });
 
+    // integer tests ...
+
     runScript({
         .code = R"NKSP_CODE(
 on init
@@ -158,6 +172,8 @@ end on
         .expectIntExitResult = 99
     });
 
+    // string tests ...
+
     runScript({
         .code = R"NKSP_CODE(
 on init
@@ -177,6 +193,42 @@ end on
 )NKSP_CODE",
         .expectParseError = true, // see comment above why
         .prohibitExitFunctionArguments = true // simulate production environment
+    });
+
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.14)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.14
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := 1
+  if ($foo)
+    exit(3.14)
+  end if
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.14
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := 0
+  if ($foo)
+    exit(3.14)
+  end if
+  exit(6.9)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 6.9
     });
 
     #if !SILENT_TEST
@@ -225,10 +277,64 @@ end on
     #endif
 }
 
+static void testNegOperator() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: negate (-) operator\n";
+    #endif
+
+    // integer tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-87)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = -87
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := -87
+  exit(-$foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 87
+    });
+
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-99.3)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -99.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ~foo := -99.3
+  exit(-~foo)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 99.3
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testPlusOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: plus (+) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -257,6 +363,35 @@ end on
         .expectIntExitResult = -2
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 + 3.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 7.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(42.3 + 145.2)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 187.5
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-4.0 + 2.2)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -1.8
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -266,6 +401,8 @@ static void testMinusOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: minus (-) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -303,6 +440,35 @@ end on
         .expectIntExitResult = -21
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 - 0.2)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.8
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.1 - 9.65)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -6.55
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-3.0 - 18.1)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -21.1
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -313,6 +479,8 @@ static void testModuloOperator() {
     std::cout << "UNIT TEST: modulo (mod) operator\n";
     #endif
 
+    // integer tests ...
+
     runScript({
         .code = R"NKSP_CODE(
 on init
@@ -320,6 +488,58 @@ on init
 end on
 )NKSP_CODE",
         .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 10
+  declare $b := 8
+  exit($a mod $b)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    // real number tests ...
+    // (mod operator prohibits real numbers ATM)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(10.0 mod 8.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mod operator prohibits real numbers ATM
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(10 mod 8.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mod operator prohibits real numbers ATM
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(10.0 mod 8)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mod operator prohibits real numbers ATM
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ~a := 10.0
+  declare ~b := 8.0
+  exit(~a mod ~b)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mod operator prohibits real numbers ATM
     });
 
     #if !SILENT_TEST
@@ -331,6 +551,8 @@ static void testMultiplyOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: multiply (*) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -368,6 +590,65 @@ end on
         .expectIntExitResult = -7257
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(10.2 * 8.4)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 85.68
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(10.0 * -3.33)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -33.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-3.33 * 10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -33.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-3.33 * -10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 33.3
+    });
+
+    // mixed type tests ...
+    // (mixed int * real forbidden ATM)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(2 * 3.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mixed int * real forbidden ATM
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(2.0 * 3)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mixed int * real forbidden ATM
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -377,6 +658,8 @@ static void testDivideOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: divide (/) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -414,6 +697,65 @@ end on
         .expectIntExitResult = -7
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.0 / 10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-9.0 / 10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -0.9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.0 / -10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -0.9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-9.0 / -10.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.9
+    });
+
+    // mixed type tests ...
+    // (mixed int / real forbidden ATM)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 / 10.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mixed int / real forbidden ATM
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.0 / 10)
+end on
+)NKSP_CODE",
+        .expectParseError = true // mixed int / real forbidden ATM
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -423,6 +765,8 @@ static void testSmallerThanOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: smaller than (<) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -478,6 +822,100 @@ end on
         .expectBoolExitResult = true
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 < 4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 < 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.2 < 1.23)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.23 < 1.2)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-4.0 < 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 < -4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(123.0 < -45.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-45.0 < 123.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 < 9.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.1 < 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -487,6 +925,8 @@ static void testGreaterThanOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: greater than (>) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -542,6 +982,100 @@ end on
         .expectBoolExitResult = false
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 > 4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 > 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.2 > 1.23)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.23 > 1.2)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-4.0 > 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 > -4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(123.0 > -45.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-45.0 > 123.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 > 9.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.1 > 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -551,6 +1085,8 @@ static void testSmallerOrEqualOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: smaller-or-equal (<=) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -642,6 +1178,136 @@ end on
         .expectBoolExitResult = true
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 <= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.33 <= 4.33)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-23.1 <= -23.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.3 <= -23.3)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 <= 4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 <= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-4.0 <= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 <= -4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(123.0 <= -45.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-45.0 <= 123.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 <= 9.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.1 <= 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 <= 9.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.0 <= 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -651,6 +1317,8 @@ static void testGreaterOrEqualOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: greater-or-equal (>=) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -742,6 +1410,154 @@ end on
         .expectBoolExitResult = false
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 >= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.1 >= 3.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.1 >= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 >= 3.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-23.33 >= -23.33)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.0 >= -23.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 >= 4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 >= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-4.0 >= 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 >= -4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(123.0 >= -45.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-45.0 >= 123.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 >= 9.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.1 >= 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9 >= 9.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(9.0 >= 9)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -751,6 +1567,8 @@ static void testEqualOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: equal (=) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -788,6 +1606,91 @@ end on
         .expectBoolExitResult = false
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 = 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.33 = 4.33)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.31 = 4.35)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 = 4.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.0 = -23.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23 = 23.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.0 = 23)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23 = 23.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.1 = 23)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -797,6 +1700,8 @@ static void testUnequalOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: unequal (#) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -834,6 +1739,82 @@ end on
         .expectBoolExitResult = true
     });
 
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 # 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.14 # 3.14)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.19 # 3.12)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(23.0 # -23.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    // mixed type tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3 # 3.0)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.0 # 3)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.1 # 3)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3 # 3.1)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -843,6 +1824,8 @@ static void testLogicalAndOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: logical and (and) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -898,6 +1881,39 @@ end on
         .expectBoolExitResult = false
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 and 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    // mixed type tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 and 1)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1 and 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -907,6 +1923,8 @@ static void testLogicalOrOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: logical or (or) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -962,6 +1980,39 @@ end on
         .expectBoolExitResult = false
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 or 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    // mixed type tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 or 1)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1 or 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -971,6 +2022,8 @@ static void testLogicalNotOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: logical not (not) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -999,6 +2052,18 @@ end on
         .expectBoolExitResult = true
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(not 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -1008,6 +2073,8 @@ static void testBitwiseAndOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: bitwise and (.and.) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -1027,6 +2094,39 @@ end on
         .expectIntExitResult = 10
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 .and. 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    // mixed type tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 .and. 1)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1 .and. 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -1036,6 +2136,8 @@ static void testBitwiseOrOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: bitwise or (.or.) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -1064,6 +2166,39 @@ end on
         .expectIntExitResult = 175
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 .or. 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    // mixed type tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1.0 .or. 1)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(1 .or. 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -1073,6 +2208,8 @@ static void testBitwiseNotOperator() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: bitwise not (.not.) operator\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -1101,6 +2238,27 @@ end on
         .expectIntExitResult = ssize_t(size_t(-1) << 2)
     });
 
+    // real number tests ...
+    // (not allowed for this operator)
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(.not. 1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(.not. -1.0)
+end on
+)NKSP_CODE",
+        .expectParseError = true // real numbers not allowed for this operator
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -1110,6 +2268,8 @@ static void testPrecedenceOfOperators() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: precedence of operators\n";
     #endif
+
+    // integer tests ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -1145,6 +2305,44 @@ on init
 end on
 )NKSP_CODE",
         .expectIntExitResult = 20
+    });
+
+    // real number tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(3.2 + 4.0 * 2.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 11.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 * 2.0 + 3.2)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 11.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit((3.2 + 4.0) * 2.0)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 14.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(4.0 * (2.0 + 3.2))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 20.8
     });
 
     #if !SILENT_TEST
@@ -1618,6 +2816,122 @@ end on
     #endif
 }
 
+static void testBuiltInIntToRealFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in int_to_real() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( int_to_real(8) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 8.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := 23
+  exit( int_to_real($foo) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 23.0
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testBuiltInRealFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in real() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( real(8) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 8.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := 23
+  exit( real($foo) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 23.0
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testBuiltInRealToIntFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in real_to_int() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( real_to_int(8.9) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ~foo := 8.9
+  exit( real_to_int(~foo) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testBuiltInIntFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in int() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( int(8.9) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ~foo := 8.9
+  exit( int(~foo) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInArrayEqualFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in array_equal() function\n";
@@ -1900,6 +3214,7 @@ end on
 int main() {
     testBuiltInExitFunction();
     testStringConcatOperator();
+    testNegOperator();
     testPlusOperator();
     testMinusOperator();
     testModuloOperator();
@@ -1927,6 +3242,10 @@ int main() {
     testBuiltInRandomFunction();
     testBuiltInShiftLeftFunction();
     testBuiltInShiftRightFunction();
+    testBuiltInIntToRealFunction();
+    testBuiltInRealFunction();
+    testBuiltInRealToIntFunction();
+    testBuiltInIntFunction();
     testBuiltInArrayEqualFunction();
     testBuiltInSortFunction();
     testBuiltInNumElementsFunction();

@@ -119,7 +119,7 @@ vmint CoreVMFunction_exit::maxAllowedArgs() const {
 
 bool CoreVMFunction_exit::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (!vm->isExitResultEnabled()) return false;
-    return type == INT_EXPR || type == STRING_EXPR;
+    return type == INT_EXPR || type == REAL_EXPR || type == STRING_EXPR;
 }
 
 VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
@@ -130,6 +130,10 @@ VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
             case INT_EXPR:
                 ctx->exitRes.intLiteral.value = args->arg(0)->asInt()->evalInt();
                 ctx->exitRes.value = &ctx->exitRes.intLiteral;
+                break;
+            case REAL_EXPR:
+                ctx->exitRes.realLiteral.value = args->arg(0)->asReal()->evalReal();
+                ctx->exitRes.value = &ctx->exitRes.realLiteral;
                 break;
             case STRING_EXPR:
                 ctx->exitRes.stringLiteral.value = args->arg(0)->asString()->evalStr();

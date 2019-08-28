@@ -132,9 +132,9 @@ public:
 typedef Ref<IntLiteral,Node> IntLiteralRef;
 
 class RealLiteral FINAL : public RealExpr {
-    vmfloat value;
     bool finalVal;
 public:
+    vmfloat value;
     RealLiteral(vmfloat value) : RealExpr(),
         value(value), finalVal(false) { }
     vmfloat evalReal() OVERRIDE;
@@ -912,9 +912,10 @@ public:
     struct ExitRes {
         Expression* value;
         IntLiteral intLiteral;
+        RealLiteral realLiteral;
         StringLiteral stringLiteral;
 
-        ExitRes() : intLiteral(0), stringLiteral("") { }
+        ExitRes() : intLiteral(0), realLiteral(0.0), stringLiteral("") { }
     } exitRes;
 
     ExecContext();
