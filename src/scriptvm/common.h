@@ -693,8 +693,18 @@ namespace LinuxSampler {
         /**
          * Script data type of the function's return value. If the function does
          * not return any value (void), then it returns EMPTY_EXPR here.
+         *
+         * Some functions may have a different return type depending on the
+         * arguments to be passed to this function. That's what the @a args
+         * parameter is for, so that the method implementation can look ahead
+         * of what kind of parameters are going to be passed to the built-in
+         * function later on in order to decide which return value type would
+         * be used and returned by the function accordingly in that case.
+         *
+         * @param args - function arguments going to be passed for executing
+         *               this built-in function later on
          */
-        virtual ExprType_t returnType() = 0;
+        virtual ExprType_t returnType(VMFnArgs* args) = 0;
 
         /**
          * Minimum amount of function arguments this function accepts. If a

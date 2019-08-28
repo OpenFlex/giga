@@ -111,7 +111,7 @@ namespace LinuxSampler {
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
         bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
         ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
-        ExprType_t returnType() OVERRIDE { return INT_ARR_EXPR; }
+        ExprType_t returnType(VMFnArgs* args) OVERRIDE { return INT_ARR_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;

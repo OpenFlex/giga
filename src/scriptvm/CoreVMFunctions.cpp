@@ -78,6 +78,33 @@ VMFnResult* VMStringResultFunction::successResult(const String& s) {
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// class VMScalarNumberResultFunction
+
+VMFnResult* VMScalarNumberResultFunction::errorResult(vmint i) {
+    intResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
+    intResult.value = i;
+    return &intResult;
+}
+
+VMFnResult* VMScalarNumberResultFunction::errorResult(vmfloat f) {
+    realResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
+    realResult.value = f;
+    return &realResult;
+}
+
+VMFnResult* VMScalarNumberResultFunction::successResult(vmint i) {
+    intResult.flags = STMT_SUCCESS;
+    intResult.value = i;
+    return &intResult;
+}
+
+VMFnResult* VMScalarNumberResultFunction::successResult(vmfloat f) {
+    realResult.flags = STMT_SUCCESS;
+    realResult.value = f;
+    return &realResult;
+}
+
+///////////////////////////////////////////////////////////////////////////
 // built-in script function:  message()
 
 bool CoreVMFunction_message::acceptsArgType(vmint iArg, ExprType_t type) const {
@@ -181,12 +208,20 @@ VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  abs()
 
+ExprType_t CoreVMFunction_abs::returnType(VMFnArgs* args) {
+    return args->arg(0)->exprType();
+}
+
 bool CoreVMFunction_abs::acceptsArgType(vmint iArg, ExprType_t type) const {
-    return type == INT_EXPR;
+    return type == INT_EXPR || type == REAL_EXPR;
 }
 
 VMFnResult* CoreVMFunction_abs::exec(VMFnArgs* args) {
-    return successResult( ::abs(args->arg(0)->asInt()->evalInt()) );
+    VMExpr* arg = args->arg(0);
+    if (arg->exprType() == REAL_EXPR)
+        return successResult( ::fabs(arg->asReal()->evalReal()) );
+    else
+        return successResult( ::abs(arg->asInt()->evalInt()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -280,19 +315,69 @@ VMFnResult* CoreVMFunction_sh_right::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  min()
 
+ExprType_t CoreVMFunction_min::returnType(VMFnArgs* args) {
+    return (args->arg(0)->exprType() == REAL_EXPR ||
+            args->arg(1)->exprType() == REAL_EXPR) ? REAL_EXPR : INT_EXPR;
+}
+
+bool CoreVMFunction_min::acceptsArgType(vmint iArg, ExprType_t type) const {
+    return type == INT_EXPR || type == REAL_EXPR;
+}
+
 VMFnResult* CoreVMFunction_min::exec(VMFnArgs* args) {
-    vmint l = args->arg(0)->asInt()->evalInt();
-    vmint r = args->arg(1)->asInt()->evalInt();
-    return successResult(l < r ? l : r);
+    VMExpr* a = args->arg(0);
+    VMExpr* b = args->arg(1);
+    if (a->exprType() == REAL_EXPR && b->exprType() == REAL_EXPR) {
+        vmfloat l = a->asReal()->evalReal();
+        vmfloat r = b->asReal()->evalReal();
+        return successResult(l < r ? l : r);
+    } else if (a->exprType() == REAL_EXPR && b->exprType() == INT_EXPR) {
+        vmfloat l = a->asReal()->evalReal();
+        vmint   r = b->asInt()->evalInt();
+        return successResult(l < r ? l : r);
+    } else if (a->exprType() == INT_EXPR && b->exprType() == REAL_EXPR) {
+        vmint   l = a->asInt()->evalInt();
+        vmfloat r = b->asReal()->evalReal();
+        return successResult(l < r ? l : r);
+    } else {
+        vmint l = a->asInt()->evalInt();
+        vmint r = b->asInt()->evalInt();
+        return successResult(l < r ? l : r);
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  max()
 
+ExprType_t CoreVMFunction_max::returnType(VMFnArgs* args) {
+    return (args->arg(0)->exprType() == REAL_EXPR ||
+            args->arg(1)->exprType() == REAL_EXPR) ? REAL_EXPR : INT_EXPR;
+}
+
+bool CoreVMFunction_max::acceptsArgType(vmint iArg, ExprType_t type) const {
+    return type == INT_EXPR || type == REAL_EXPR;
+}
+
 VMFnResult* CoreVMFunction_max::exec(VMFnArgs* args) {
-    vmint l = args->arg(0)->asInt()->evalInt();
-    vmint r = args->arg(1)->asInt()->evalInt();
-    return successResult(l > r ? l : r);
+    VMExpr* a = args->arg(0);
+    VMExpr* b = args->arg(1);
+    if (a->exprType() == REAL_EXPR && b->exprType() == REAL_EXPR) {
+        vmfloat l = a->asReal()->evalReal();
+        vmfloat r = b->asReal()->evalReal();
+        return successResult(l > r ? l : r);
+    } else if (a->exprType() == REAL_EXPR && b->exprType() == INT_EXPR) {
+        vmfloat l = a->asReal()->evalReal();
+        vmint   r = b->asInt()->evalInt();
+        return successResult(l > r ? l : r);
+    } else if (a->exprType() == INT_EXPR && b->exprType() == REAL_EXPR) {
+        vmint   l = a->asInt()->evalInt();
+        vmfloat r = b->asReal()->evalReal();
+        return successResult(l > r ? l : r);
+    } else {
+        vmint l = a->asInt()->evalInt();
+        vmint r = b->asInt()->evalInt();
+        return successResult(l > r ? l : r);
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////

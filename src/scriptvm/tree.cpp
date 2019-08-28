@@ -410,7 +410,8 @@ void FunctionCall::dump(int level) {
 
 ExprType_t FunctionCall::exprType() const {
     if (!fn) return EMPTY_EXPR;
-    return fn->returnType();
+    FunctionCall* self = const_cast<FunctionCall*>(this);
+    return fn->returnType(dynamic_cast<VMFnArgs*>(&*self->args));
 }
 
 VMFnResult* FunctionCall::execVMFn() {

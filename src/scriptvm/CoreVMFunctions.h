@@ -96,7 +96,7 @@ public:
 class VMEmptyResultFunction : public VMFunction {
 protected:
     virtual ~VMEmptyResultFunction() {}
-    ExprType_t returnType() OVERRIDE { return EMPTY_EXPR; }
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE { return EMPTY_EXPR; }
     VMFnResult* errorResult();
     VMFnResult* successResult();
     bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
@@ -111,7 +111,7 @@ protected:
 class VMIntResultFunction : public VMFunction {
 protected:
     virtual ~VMIntResultFunction() {}
-    ExprType_t returnType() OVERRIDE { return INT_EXPR; }
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE { return INT_EXPR; }
     VMFnResult* errorResult(vmint i = 0);
     VMFnResult* successResult(vmint i = 0);
     bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
@@ -126,7 +126,7 @@ protected:
 class VMRealResultFunction : public VMFunction {
 protected:
     virtual ~VMRealResultFunction() {}
-    ExprType_t returnType() OVERRIDE { return REAL_EXPR; }
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE { return REAL_EXPR; }
     VMFnResult* errorResult(vmfloat f = 0);
     VMFnResult* successResult(vmfloat f = 0);
     bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
@@ -141,12 +141,31 @@ protected:
 class VMStringResultFunction : public VMFunction {
 protected:
     virtual ~VMStringResultFunction() {}
-    ExprType_t returnType() OVERRIDE { return STRING_EXPR; }
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE { return STRING_EXPR; }
     VMFnResult* errorResult(const String& s = "");
     VMFnResult* successResult(const String& s = "");
     bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
 protected:
     VMStringResult result;
+};
+
+/**
+ * Abstract base class for built-in script functions which either return an
+ * integer or a real number (floating point scalar) as their function return
+ * value. The actual return type is determined at parse time once after
+ * potential arguments were associated with the respective function call.
+ */
+class VMScalarNumberResultFunction : public VMFunction {
+protected:
+    virtual ~VMScalarNumberResultFunction() {}
+    VMFnResult* errorResult(vmint i);
+    VMFnResult* errorResult(vmfloat f);
+    VMFnResult* successResult(vmint i);
+    VMFnResult* successResult(vmfloat f);
+    bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
+protected:
+    VMIntResult intResult;
+    VMRealResult realResult;
 };
 
 
@@ -200,8 +219,9 @@ protected:
 /**
  * Implements the built-in abs() script function.
  */
-class CoreVMFunction_abs : public VMIntResultFunction {
+class CoreVMFunction_abs : public VMScalarNumberResultFunction {
 public:
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
@@ -298,11 +318,12 @@ public:
 /**
  * Implements the built-in min() script function.
  */
-class CoreVMFunction_min : public VMIntResultFunction {
+class CoreVMFunction_min : public VMScalarNumberResultFunction {
 public:
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
-    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
@@ -310,11 +331,12 @@ public:
 /**
  * Implements the built-in max() script function.
  */
-class CoreVMFunction_max : public VMIntResultFunction {
+class CoreVMFunction_max : public VMScalarNumberResultFunction {
 public:
+    ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
-    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+    bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
