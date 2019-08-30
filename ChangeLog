@@ -156,6 +156,8 @@ Version SVN trunk (?)
       'final' operator usage cases.
     - Added NKSP test cases for (floating point tolerance aware) real number
       equalness / unequalness comparison.
+    - Added NKSP int array and real array tests for value assignment and
+      initialization of arrays.
 
 Version 2.1.1 (27 Jul 2019)
 

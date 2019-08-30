@@ -21,6 +21,7 @@
 #include <map>
 #include <set>
 #include <string.h> // for memset()
+#include <assert.h>
 #include "../common/global.h"
 #include "../common/Ref.h"
 #include "../common/ArrayList.h"
@@ -59,6 +60,14 @@ inline ExprType_t exprTypeOfVarName(const String& name) {
         case '!': return STRING_ARR_EXPR;
     }
     return (ExprType_t) -1;
+}
+
+inline ExprType_t scalarTypeOfArray(ExprType_t arrayType) {
+    if (arrayType == INT_ARR_EXPR) return INT_EXPR;
+    if (arrayType == REAL_ARR_EXPR) return REAL_EXPR;
+    if (arrayType == STRING_ARR_EXPR) return STRING_EXPR;
+    assert(false);
+    return EMPTY_EXPR; // just to shut up the compiler
 }
 
 /**

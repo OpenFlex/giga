@@ -810,7 +810,7 @@ assignment:
             PARSE_ERR(@3, (String("Array variable '") + name + "' accessed with non integer expression.").c_str());
         else if ($3->asInt()->unitType())
             PARSE_ERR(@3, "Unit types are not allowed as array index.");
-        else if ($6->exprType() != var->exprType())
+        else if ($6->exprType() != scalarTypeOfArray(var->exprType()))
             PARSE_ERR(@5, (String("Variable '") + name + "' was declared as " + typeStr(var->exprType()) + ", assigned expression is " + typeStr($6->exprType()) + " though.").c_str());
         else if ($6->asNumber()->unitType())
             PARSE_ERR(@6, "Unit types are not allowed for array variables.");

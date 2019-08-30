@@ -285,6 +285,125 @@ end on
         .expectRealExitResult = 6.9
     });
 
+    // int array tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %foo[3]
+  %foo[0] := 21
+  exit(%foo[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %foo[3] := ( 12, 23, 34 )
+  exit(%foo[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %foo[3] := ( 12, 23, 34 )
+  exit(%foo[1])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 23
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %foo[3] := ( 12, 23, 34 )
+  exit(%foo[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 34
+    });
+
+    runScript({ // make sure array is entirely initialized with zeroes
+        .code = R"NKSP_CODE(
+on init
+  declare $i
+  declare $result
+  declare %foo[100]
+  while ($i < 100)
+      $result := $result .or. %foo[$i]
+      inc($i)
+  end while
+  exit($result)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    // real array tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?foo[3]
+  ?foo[0] := 34.9
+  exit(?foo[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 34.9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?foo[3] := ( 0.3, 23.5, 900.1 )
+  exit(?foo[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?foo[3] := ( 0.3, 23.5, 900.1 )
+  exit(?foo[1])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 23.5
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?foo[3] := ( 0.3, 23.5, 900.1 )
+  exit(?foo[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 900.1
+    });
+
+    runScript({ // make sure array is entirely initialized with zeroes
+        .code = R"NKSP_CODE(
+on init
+  declare $i
+  declare ?foo[100]
+  while ($i < 100)
+      if (?foo[$i] # 0.0)
+        exit(-1) { test failed }
+      end if
+      inc($i)
+  end while
+  exit(0) { test succeeded }
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
     // std unit tests ...
 
     runScript({
