@@ -23,7 +23,7 @@ namespace LinuxSampler { namespace gig {
      * Note that this class is currently re-entrant safe, but @b not thread
      * safe! See also comments of base class ScriptVM regarding this issue.
      */
-    class InstrumentScriptVM : public LinuxSampler::InstrumentScriptVM {
+    class InstrumentScriptVM FINAL : public LinuxSampler::InstrumentScriptVM {
     public:
         InstrumentScriptVM();
         VMFunction* functionByName(const String& name) OVERRIDE;

@@ -21,7 +21,7 @@ namespace LinuxSampler { namespace gig {
      * 
      *     gig_set_dim_zone(event_id, dimension, zone)
      */
-    class InstrumentScriptVMFunction_gig_set_dim_zone : public VMEmptyResultFunction {
+    class InstrumentScriptVMFunction_gig_set_dim_zone FINAL : public VMEmptyResultFunction {
     public:
         InstrumentScriptVMFunction_gig_set_dim_zone(InstrumentScriptVM* parent);
         vmint minRequiredArgs() const OVERRIDE { return 3; }
@@ -38,9 +38,11 @@ namespace LinuxSampler { namespace gig {
      * 
      *     same_region(key1, key2)
      */
-    class InstrumentScriptVMFunction_same_region : public VMIntResultFunction {
+    class InstrumentScriptVMFunction_same_region FINAL : public VMIntResultFunction {
     public:
         InstrumentScriptVMFunction_same_region(InstrumentScriptVM* parent);
+        StdUnit_t returnUnitType(VMFnArgs* args) OVERRIDE { return VM_NO_UNIT; }
+        bool returnsFinal(VMFnArgs* args) OVERRIDE { return false; }
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return INT_EXPR; }

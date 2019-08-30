@@ -213,18 +213,24 @@ namespace LinuxSampler {
 
         InstrScript_parse(context);
         dmsg(2,("Allocating %lld bytes of global int VM memory.\n", context->globalIntVarCount * sizeof(vmint)));
+        dmsg(2,("Allocating %lld bytes of global real VM memory.\n", context->globalRealVarCount * sizeof(vmfloat)));
+        dmsg(2,("Allocating %lld bytes of global unit factor VM memory.\n", context->globalUnitFactorCount * sizeof(vmfloat)));
         dmsg(2,("Allocating %lld of global VM string variables.\n", context->globalStrVarCount));
         if (!context->globalIntMemory)
             context->globalIntMemory = new ArrayList<vmint>();
         if (!context->globalRealMemory)
             context->globalRealMemory = new ArrayList<vmfloat>();
+        if (!context->globalUnitFactorMemory)
+            context->globalUnitFactorMemory = new ArrayList<vmfloat>();
         if (!context->globalStrMemory)
             context->globalStrMemory = new ArrayList<String>();
         context->globalIntMemory->resize(context->globalIntVarCount);
         context->globalRealMemory->resize(context->globalRealVarCount);
+        context->globalUnitFactorMemory->resize(context->globalUnitFactorCount);
         memset(&((*context->globalIntMemory)[0]), 0, context->globalIntVarCount * sizeof(vmint));
         memset(&((*context->globalRealMemory)[0]), 0, context->globalRealVarCount * sizeof(vmfloat));
-        
+        for (vmint i = 0; i < context->globalUnitFactorCount; ++i)
+            (*context->globalUnitFactorMemory)[i] = VM_NO_FACTOR;
         context->globalStrMemory->resize(context->globalStrVarCount);
 
         context->destroyScanner();
@@ -265,11 +271,22 @@ namespace LinuxSampler {
         dmsg(2,("Created VM exec context with %lld bytes VM stack size.\n",
                 parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame)));
         //printf("execCtx=0x%lx\n", (uint64_t)execCtx);
-        const vmint polySize = parserCtx->polyphonicIntVarCount;
-        execCtx->polyphonicIntMemory.resize(polySize);
-        memset(&execCtx->polyphonicIntMemory[0], 0, polySize * sizeof(vmint));
+        const vmint polyIntSize = parserCtx->polyphonicIntVarCount;
+        execCtx->polyphonicIntMemory.resize(polyIntSize);
+        memset(&execCtx->polyphonicIntMemory[0], 0, polyIntSize * sizeof(vmint));
 
-        dmsg(2,("Allocated %lld bytes polyphonic memory.\n", polySize * sizeof(vmint)));
+        const vmint polyRealSize = parserCtx->polyphonicRealVarCount;
+        execCtx->polyphonicRealMemory.resize(polyRealSize);
+        memset(&execCtx->polyphonicRealMemory[0], 0, polyRealSize * sizeof(vmfloat));
+
+        const vmint polyFactorSize = parserCtx->polyphonicUnitFactorCount;
+        execCtx->polyphonicUnitFactorMemory.resize(polyFactorSize);
+        for (vmint i = 0; i < polyFactorSize; ++i)
+            execCtx->polyphonicUnitFactorMemory[i] = VM_NO_FACTOR;
+
+        dmsg(2,("Allocated %lld bytes polyphonic int memory.\n", polyIntSize * sizeof(vmint)));
+        dmsg(2,("Allocated %lld bytes polyphonic real memory.\n", polyRealSize * sizeof(vmfloat)));
+        dmsg(2,("Allocated %lld bytes unit factor memory.\n", polyFactorSize * sizeof(vmfloat)));
         return execCtx;
     }
 

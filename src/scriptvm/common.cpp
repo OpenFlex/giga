@@ -38,11 +38,15 @@ namespace LinuxSampler {
         return _unitFactor(prefix1) * _unitFactor(prefix2);
     }
 
-    vmfloat VMUnit::unitFactor() const {
-        vmfloat f = 1.f;
-        for (vmuint i = 0; unitPrefix(i); ++i)
-            f *= _unitFactor(unitPrefix(i));
+    vmfloat VMUnit::unitFactor(const MetricPrefix_t* prefixes, vmuint size) {
+        vmfloat f = VM_NO_FACTOR;
+        for (vmuint i = 0; i < size && prefixes[i]; ++i)
+            f *= _unitFactor(prefixes[i]);
         return f;
+    }
+
+    bool VMUnit::hasUnitFactorNow() const {
+        return unitFactor() != VM_NO_FACTOR;
     }
 
     ///////////////////////////////////////////////////////////////////////
@@ -76,6 +80,12 @@ namespace LinuxSampler {
         );
     }
 
+    VMArrayExpr* VMExpr::asArray() const {
+        return const_cast<VMArrayExpr*>(
+            dynamic_cast<const VMArrayExpr*>(this)
+        );
+    }
+
     bool VMExpr::isModifyable() const {
         const VMVariable* var = dynamic_cast<const VMVariable*>(this);
         return (!var) ? false : var->isAssignable();
@@ -93,12 +103,35 @@ namespace LinuxSampler {
         return false;
     }
 
+    void VMFunction::checkArgs(VMFnArgs* args,
+                               std::function<void(String)> err,
+                               std::function<void(String)> wrn)
+    {
+    }
+
     void VMFunction::wrnMsg(const String& txt) {
         std::cout << "[ScriptVM] " << txt << std::endl;
     }
 
     void VMFunction::errMsg(const String& txt) {
         std::cerr << "[ScriptVM] " << txt << std::endl;
+    }
+
+    ///////////////////////////////////////////////////////////////////////
+    // class 'VMScalarNumberExpr'
+
+    vmint VMScalarNumberExpr::evalCastInt() {
+        if (exprType() == INT_EXPR)
+            return asInt()->evalInt();
+        else
+            return vmint( asReal()->evalReal() );
+    }
+
+    vmfloat VMScalarNumberExpr::evalCastReal() {
+        if (exprType() == REAL_EXPR)
+            return asReal()->evalReal();
+        else
+            return vmfloat( asInt()->evalInt() );
     }
 
     ///////////////////////////////////////////////////////////////////////

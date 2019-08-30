@@ -108,6 +108,8 @@ RTMathBase::usecs_t RTMathBase::unsafeMicroSeconds(clock_source_t source) {
 }
 
 bool RTMathBase::fEqual32(float a, float b) {
+    if (a == b) return true;
+
     if (isinf(a) || isinf(b))
         return isinf(a) == isinf(b);
     if (isnan(a) || isnan(b))
@@ -125,6 +127,8 @@ bool RTMathBase::fEqual32(float a, float b) {
 }
 
 bool RTMathBase::fEqual64(double a, double b) {
+    if (a == b) return true;
+
     if (isinf(a) || isinf(b))
         return isinf(a) == isinf(b);
     if (isnan(a) || isnan(b))
