@@ -277,22 +277,23 @@ VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  wait()
 
+bool CoreVMFunction_wait::acceptsArgType(vmint iArg, ExprType_t type) const {
+    return type == INT_EXPR || type == REAL_EXPR;
+}
+
 bool CoreVMFunction_wait::acceptsArgUnitType(vmint iArg, StdUnit_t type) const {
-    if (iArg == 0)
-        return type == VM_NO_UNIT || type == VM_SECOND;
-    else
-        return type == VM_NO_UNIT;
+    return type == VM_NO_UNIT || type == VM_SECOND;
 }
 
 bool CoreVMFunction_wait::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
-    return iArg == 0 && type == VM_SECOND;
+    return type == VM_SECOND; // only allow metric prefix(es) if 'seconds' is used as unit type
 }
 
 VMFnResult* CoreVMFunction_wait::exec(VMFnArgs* args) {
     ExecContext* ctx = dynamic_cast<ExecContext*>(vm->currentVMExecContext());
-    VMIntExpr* expr = dynamic_cast<VMIntExpr*>(args->arg(0));
+    VMNumberExpr* expr = args->arg(0)->asNumber();
     StdUnit_t unit = expr->unitType();
-    vmint us = (unit) ? expr->evalInt(VM_MICRO) : expr->evalInt();
+    vmint us = (unit) ? expr->evalCastInt(VM_MICRO) : expr->evalCastInt();
     if (us < 0) {
         wrnMsg("wait(): argument may not be negative! Aborting script!");
         this->result.flags = STMT_ABORT_SIGNALLED;

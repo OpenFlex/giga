@@ -125,6 +125,13 @@ Version SVN trunk (?)
       NumberBinaryOp, VMScalarNumberResultFunction -> VMNumberResultFunction,
       method VMExpr::asScalarNumberExpr() -> VMExpr::asNumber(), function
       isScalarNumber() -> isNumber()).
+    - NKSP VM API: Added 4 overridden methods to class VMNumberExpr:
+      evalCastInt(MetricPrefix_t), evalCastInt(MetricPrefix_t,MetricPrefix_t),
+      evalCastReal(MetricPrefix_t), evalCastReal(MetricPrefix_t,MetricPrefix_t)
+      as convenient methods for automatically converting values to expected
+      metric value basis.
+    - Built-in function "wait()" accepts now both integers and real numbers as
+      argument.
 
   * test cases:
     - Fixed compiler errors in test cases.
