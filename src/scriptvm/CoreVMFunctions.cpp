@@ -912,10 +912,6 @@ VMFnResult* CoreVMFunction_array_equal::exec(VMFnArgs* args) {
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  search()
 
-ExprType_t CoreVMFunction_search::argType(vmint iArg) const {
-    return (iArg == 0) ? INT_ARR_EXPR : INT_EXPR;
-}
-
 bool CoreVMFunction_search::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (iArg == 0)
         return isArray(type);
@@ -974,10 +970,6 @@ VMFnResult* CoreVMFunction_search::exec(VMFnArgs* args) {
 
 ///////////////////////////////////////////////////////////////////////////
 // built-in script function:  sort()
-
-ExprType_t CoreVMFunction_sort::argType(vmint iArg) const {
-    return (iArg == 0) ? INT_ARR_EXPR : INT_EXPR;
-}
 
 bool CoreVMFunction_sort::acceptsArgType(vmint iArg, ExprType_t type) const {
     if (iArg == 0)

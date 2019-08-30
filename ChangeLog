@@ -132,6 +132,12 @@ Version SVN trunk (?)
       metric value basis.
     - Built-in function "wait()" accepts now both integers and real numbers as
       argument.
+    - NKSP VM API cleanup: Get rid of legacy method
+      VMFunction::argType(vmint iArg) which was already superseded by its new
+      replacement VMFunction::acceptsArgType(vmint iArg, ExprType_t type).
+    - NKSP parser: if wrong argument type was passed to a built-in function and
+      that built-in function accepts more than one data type for the argument,
+      then show all supported data types as parser error message.
 
   * test cases:
     - Fixed compiler errors in test cases.

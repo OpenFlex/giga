@@ -202,7 +202,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return STRING_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -215,7 +214,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 0; }
     vmint maxAllowedArgs() const OVERRIDE;
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
     bool acceptsArgFinal(vmint iArg) const OVERRIDE;
@@ -235,7 +233,6 @@ public:
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 protected:
     ScriptVM* vm;
@@ -255,7 +252,6 @@ public:
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -274,7 +270,6 @@ public:
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
                                    std::function<void(String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
@@ -290,7 +285,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_ARR_EXPR; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -308,7 +302,6 @@ public:
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
                                    std::function<void(String)> wrn) OVERRIDE;
@@ -329,7 +322,6 @@ public:
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
                                    std::function<void(String)> wrn) OVERRIDE;
@@ -347,7 +339,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 3; }
     vmint maxAllowedArgs() const OVERRIDE { return 3; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
@@ -366,7 +357,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
@@ -381,7 +371,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
@@ -398,7 +387,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
@@ -419,7 +407,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
@@ -439,7 +426,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_ARR_EXPR; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
                                    std::function<void(String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
@@ -456,7 +442,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 2; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE;
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
                                    std::function<void(String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
@@ -470,7 +455,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-    ExprType_t argType(vmint iArg) const OVERRIDE;
     bool modifiesArg(vmint iArg) const OVERRIDE { return iArg == 0; }
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
@@ -487,7 +471,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == REAL_EXPR; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return REAL_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
@@ -506,7 +489,6 @@ public:
     vmint minRequiredArgs() const OVERRIDE { return 1; }
     vmint maxAllowedArgs() const OVERRIDE { return 1; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
-    ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
     bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }

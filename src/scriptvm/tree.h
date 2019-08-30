@@ -61,6 +61,13 @@ inline ExprType_t exprTypeOfVarName(const String& name) {
     return (ExprType_t) -1;
 }
 
+/**
+ * Used by parser for parser error messages to provide a text with all data
+ * types accepted by the given built-in function @a fn for the respective
+ * function argument @a iArg.
+ */
+String acceptedArgTypesStr(VMFunction* fn, vmint iArg);
+
 class Node {
 public:
     Node();

@@ -27,7 +27,6 @@ namespace LinuxSampler { namespace gig {
         vmint minRequiredArgs() const OVERRIDE { return 3; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -46,7 +45,6 @@ namespace LinuxSampler { namespace gig {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return INT_EXPR; }
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;

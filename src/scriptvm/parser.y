@@ -676,8 +676,8 @@ functioncall:
         } else {
             bool argsOK = true;
             for (vmint i = 0; i < args->argsCount(); ++i) {
-                if (args->arg(i)->exprType() != fn->argType(i) && !fn->acceptsArgType(i, args->arg(i)->exprType())) {
-                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects " + typeStr(fn->argType(i)) + " type, but type " + typeStr(args->arg(i)->exprType()) + " was given instead.").c_str());
+                if (!fn->acceptsArgType(i, args->arg(i)->exprType())) {
+                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects " + acceptedArgTypesStr(fn, i) + " type, but type " + typeStr(args->arg(i)->exprType()) + " was given instead.").c_str());
                     argsOK = false;
                     break;
                 } else if (fn->modifiesArg(i) && !args->arg(i)->isModifyable()) {

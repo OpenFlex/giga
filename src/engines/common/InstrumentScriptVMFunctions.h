@@ -27,7 +27,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 4; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -41,7 +40,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -53,7 +51,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 0; }
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -65,7 +62,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 0; }
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -77,7 +73,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -89,7 +84,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -101,7 +95,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -116,7 +109,6 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
         bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         ExprType_t returnType(VMFnArgs* args) OVERRIDE { return INT_ARR_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
@@ -149,7 +141,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -163,7 +154,6 @@ namespace LinuxSampler {
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -176,7 +166,6 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -191,7 +180,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -204,7 +192,6 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -219,7 +206,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -234,7 +220,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -249,7 +234,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -265,7 +249,6 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
 
         template<class T_NoteParamType, T_NoteParamType NoteBase::_Override::*T_noteParam,
                 vmint T_synthParam,
@@ -370,7 +353,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
 
         template<fade_curve_t NoteBase::_Override::*T_noteParam, vmint T_synthParam>
         VMFnResult* execTemplate(VMFnArgs* args, const char* functionName);
@@ -404,7 +386,6 @@ namespace LinuxSampler {
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -418,7 +399,6 @@ namespace LinuxSampler {
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -432,7 +412,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -444,7 +423,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 3; }
         vmint maxAllowedArgs() const OVERRIDE { return 3; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -456,7 +434,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -468,7 +445,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -482,7 +458,6 @@ namespace LinuxSampler {
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -496,7 +471,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -510,7 +484,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -529,7 +502,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -541,7 +513,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 1; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -555,7 +526,6 @@ namespace LinuxSampler {
         vmint minRequiredArgs() const OVERRIDE { return 0; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
-        ExprType_t argType(vmint iArg) const OVERRIDE { return INT_EXPR; }
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;

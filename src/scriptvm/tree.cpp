@@ -19,6 +19,43 @@ namespace LinuxSampler {
 bool isNoOperation(StatementRef statement) {
     return statement->statementType() == STMT_NOOP;
 }
+
+String acceptedArgTypesStr(VMFunction* fn, vmint iArg) {
+    static const ExprType_t allTypes[] = {
+        INT_EXPR,
+        INT_ARR_EXPR,
+        REAL_EXPR,
+        REAL_ARR_EXPR,
+        STRING_EXPR,
+        STRING_ARR_EXPR,
+    };
+    const size_t nTypes = sizeof(allTypes) / sizeof(ExprType_t);
+
+    std::vector<ExprType_t> supportedTypes;
+    for (int iType = 0; iType < nTypes; ++iType) {
+        const ExprType_t& type = allTypes[iType];
+        if (fn->acceptsArgType(iArg, type))
+            supportedTypes.push_back(type);
+    }
+    assert(!supportedTypes.empty());
+
+    if (supportedTypes.size() == 1) {
+        return typeStr(*supportedTypes.begin());
+    } else {
+        String s = "either ";
+        for (size_t i = 0; i < supportedTypes.size(); ++i) {
+            const ExprType_t& type = supportedTypes[i];
+            if (i == 0) {
+                s += typeStr(type);
+            } else if (i == supportedTypes.size() - 1) {
+                s += " or " + typeStr(type);
+            } else {
+                s += ", " + typeStr(type);
+            }
+        }
+        return s;
+    }
+}
     
 Node::Node() {
 }
