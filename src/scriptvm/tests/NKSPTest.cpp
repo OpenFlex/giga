@@ -129,14 +129,14 @@ static void runScript(const RunScriptOpt& opt) {
         if (opt.expectExitResultUnit) {
             VMExpr* resExpr = execCtx->exitResult();
             TEST_ASSERT(resExpr);
-            VMScalarNumberExpr* numberExpr = resExpr->asScalarNumberExpr();
+            VMNumberExpr* numberExpr = resExpr->asNumber();
             TEST_ASSERT(numberExpr);
             TEST_ASSERT(numberExpr->unitType() == *opt.expectExitResultUnit);
         }
         if (!opt.expectExitResultUnitPrefix.empty()) {
             VMExpr* resExpr = execCtx->exitResult();
             TEST_ASSERT(resExpr);
-            VMScalarNumberExpr* numberExpr = resExpr->asScalarNumberExpr();
+            VMNumberExpr* numberExpr = resExpr->asNumber();
             TEST_ASSERT(numberExpr);
             auto prefixes = opt.expectExitResultUnitPrefix;
             if (*prefixes.rbegin() != VM_NO_PREFIX)
@@ -152,7 +152,7 @@ static void runScript(const RunScriptOpt& opt) {
         if (opt.expectExitResultFinal) {
             VMExpr* resExpr = execCtx->exitResult();
             TEST_ASSERT(resExpr);
-            VMScalarNumberExpr* numberExpr = resExpr->asScalarNumberExpr();
+            VMNumberExpr* numberExpr = resExpr->asNumber();
             TEST_ASSERT(numberExpr);
             TEST_ASSERT(numberExpr->isFinal() == *opt.expectExitResultFinal);
         }

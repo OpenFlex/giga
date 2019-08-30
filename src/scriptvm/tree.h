@@ -70,12 +70,12 @@ public:
 };
 typedef Ref<Unit,Node> UnitRef;
 
-class ScalarNumberExpr : virtual public Unit, virtual public VMScalarNumberExpr, virtual public Expression {
+class NumberExpr : virtual public Unit, virtual public VMNumberExpr, virtual public Expression {
 public:
 };
-typedef Ref<ScalarNumberExpr,Node> ScalarNumberExprRef;
+typedef Ref<NumberExpr,Node> NumberExprRef;
 
-class IntExpr : virtual public ScalarNumberExpr, virtual public VMIntExpr {
+class IntExpr : virtual public NumberExpr, virtual public VMIntExpr {
 public:
     ExprType_t exprType() const OVERRIDE { return INT_EXPR; }
     vmint evalIntToUnitFactor(vmfloat unitFactor);
@@ -83,7 +83,7 @@ public:
 };
 typedef Ref<IntExpr,Node> IntExprRef;
 
-class RealExpr : virtual public ScalarNumberExpr, virtual public VMRealExpr  {
+class RealExpr : virtual public NumberExpr, virtual public VMRealExpr  {
 public:
     ExprType_t exprType() const OVERRIDE { return REAL_EXPR; }
     vmfloat evalRealToUnitFactor(vmfloat unitFactor);
@@ -209,7 +209,7 @@ protected:
 };
 typedef Ref<Variable,Node> VariableRef;
 
-class ScalarNumberVariable : public Variable, virtual public ScalarNumberExpr {
+class NumberVariable : public Variable, virtual public NumberExpr {
     bool polyphonic;
     bool finalVal;
 protected:
@@ -219,11 +219,11 @@ public:
     bool isFinal() const OVERRIDE { return finalVal; }
     vmfloat unitFactor() const OVERRIDE;
 protected:
-    ScalarNumberVariable(const VariableDecl& decl);
+    NumberVariable(const VariableDecl& decl);
 };
-typedef Ref<ScalarNumberVariable,Node> ScalarNumberVariableRef;
+typedef Ref<NumberVariable,Node> NumberVariableRef;
 
-class IntVariable : public ScalarNumberVariable, virtual public IntExpr {
+class IntVariable : public NumberVariable, virtual public IntExpr {
 public:
     IntVariable(const VariableDecl& decl);
     void assign(Expression* expr) OVERRIDE;
@@ -232,7 +232,7 @@ public:
 };
 typedef Ref<IntVariable,Node> IntVariableRef;
 
-class RealVariable : public ScalarNumberVariable, virtual public RealExpr {
+class RealVariable : public NumberVariable, virtual public RealExpr {
 public:
     RealVariable(const VariableDecl& decl);
     void assign(Expression* expr) OVERRIDE;
@@ -436,22 +436,22 @@ public:
 };
 typedef Ref<BinaryOp,Node> BinaryOpRef;
 
-class ScalarNumberBinaryOp : public BinaryOp, virtual public ScalarNumberExpr {
+class NumberBinaryOp : public BinaryOp, virtual public NumberExpr {
 public:
-    ScalarNumberBinaryOp(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) : BinaryOp(lhs, rhs) { }
+    NumberBinaryOp(NumberExprRef lhs, NumberExprRef rhs) : BinaryOp(lhs, rhs) { }
     bool isFinal() const OVERRIDE;
 };
-typedef Ref<ScalarNumberBinaryOp,Node> ScalarNumberBinaryOpRef;
+typedef Ref<NumberBinaryOp,Node> NumberBinaryOpRef;
 
-class IntBinaryOp : public ScalarNumberBinaryOp, virtual public IntExpr {
+class IntBinaryOp : public NumberBinaryOp, virtual public IntExpr {
 public:
-    IntBinaryOp(IntExprRef lhs, IntExprRef rhs) : ScalarNumberBinaryOp(lhs, rhs) { }
+    IntBinaryOp(IntExprRef lhs, IntExprRef rhs) : NumberBinaryOp(lhs, rhs) { }
 };
 typedef Ref<IntBinaryOp,Node> IntBinaryOpRef;
 
-class VaritypeScalarBinaryOp : public ScalarNumberBinaryOp, virtual public IntExpr, virtual public RealExpr {
+class VaritypeScalarBinaryOp : public NumberBinaryOp, virtual public IntExpr, virtual public RealExpr {
 public:
-    VaritypeScalarBinaryOp(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) : ScalarNumberBinaryOp(lhs, rhs) { }
+    VaritypeScalarBinaryOp(NumberExprRef lhs, NumberExprRef rhs) : NumberBinaryOp(lhs, rhs) { }
     ExprType_t exprType() const OVERRIDE;
     String evalCastToStr() OVERRIDE;
 };
@@ -459,7 +459,7 @@ typedef Ref<VaritypeScalarBinaryOp,Node> VaritypeScalarBinaryOpRef;
 
 class Add FINAL : public VaritypeScalarBinaryOp {
 public:
-    Add(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs);
+    Add(NumberExprRef lhs, NumberExprRef rhs);
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     vmfloat unitFactor() const OVERRIDE;
@@ -469,7 +469,7 @@ typedef Ref<Add,Node> AddRef;
 
 class Sub FINAL : public VaritypeScalarBinaryOp {
 public:
-    Sub(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs);
+    Sub(NumberExprRef lhs, NumberExprRef rhs);
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     vmfloat unitFactor() const OVERRIDE;
@@ -479,7 +479,7 @@ typedef Ref<Sub,Node> SubRef;
 
 class Mul FINAL : public VaritypeScalarBinaryOp {
 public:
-    Mul(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs);
+    Mul(NumberExprRef lhs, NumberExprRef rhs);
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     vmfloat unitFactor() const OVERRIDE;
@@ -489,7 +489,7 @@ typedef Ref<Mul,Node> MulRef;
 
 class Div FINAL : public VaritypeScalarBinaryOp {
 public:
-    Div(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs);
+    Div(NumberExprRef lhs, NumberExprRef rhs);
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
@@ -737,9 +737,9 @@ public:
 typedef Ref<SyncBlock,Node> SyncBlockRef;
 
 class Neg FINAL : virtual public IntExpr, virtual public RealExpr {
-    ScalarNumberExprRef expr;
+    NumberExprRef expr;
 public:
-    Neg(ScalarNumberExprRef expr) : Unit(expr->unitType()), expr(expr) { }
+    Neg(NumberExprRef expr) : Unit(expr->unitType()), expr(expr) { }
     ExprType_t exprType() const OVERRIDE { return expr->exprType(); }
     vmint evalInt() OVERRIDE { return (expr) ? -(expr->asInt()->evalInt()) : 0; }
     vmfloat evalReal() OVERRIDE { return (expr) ? -(expr->asReal()->evalReal()) : vmfloat(0); }
@@ -851,9 +851,9 @@ public:
 typedef Ref<BitwiseNot,Node> BitwiseNotRef;
 
 class Final FINAL : virtual public IntExpr, virtual public RealExpr {
-    ScalarNumberExprRef expr;
+    NumberExprRef expr;
 public:
-    Final(ScalarNumberExprRef expr) : Unit(expr->unitType()), expr(expr) {}
+    Final(NumberExprRef expr) : Unit(expr->unitType()), expr(expr) {}
     ExprType_t exprType() const OVERRIDE { return expr->exprType(); }
     vmint evalInt() OVERRIDE { return expr->asInt()->evalInt(); }
     vmfloat evalReal() OVERRIDE { return expr->asReal()->evalReal(); }

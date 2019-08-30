@@ -60,9 +60,9 @@ namespace LinuxSampler {
         return const_cast<VMRealExpr*>( dynamic_cast<const VMRealExpr*>(this) );
     }
 
-    VMScalarNumberExpr* VMExpr::asScalarNumberExpr() const {
-        return const_cast<VMScalarNumberExpr*>(
-            dynamic_cast<const VMScalarNumberExpr*>(this)
+    VMNumberExpr* VMExpr::asNumber() const {
+        return const_cast<VMNumberExpr*>(
+            dynamic_cast<const VMNumberExpr*>(this)
         );
     }
 
@@ -118,16 +118,16 @@ namespace LinuxSampler {
     }
 
     ///////////////////////////////////////////////////////////////////////
-    // class 'VMScalarNumberExpr'
+    // class 'VMNumberExpr'
 
-    vmint VMScalarNumberExpr::evalCastInt() {
+    vmint VMNumberExpr::evalCastInt() {
         if (exprType() == INT_EXPR)
             return asInt()->evalInt();
         else
             return vmint( asReal()->evalReal() );
     }
 
-    vmfloat VMScalarNumberExpr::evalCastReal() {
+    vmfloat VMNumberExpr::evalCastReal() {
         if (exprType() == REAL_EXPR)
             return asReal()->evalReal();
         else

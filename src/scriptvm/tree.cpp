@@ -175,7 +175,7 @@ void StringLiteral::dump(int level) {
     printf("StringLiteral: '%s'\n", value.c_str());
 }
 
-Add::Add(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) :
+Add::Add(NumberExprRef lhs, NumberExprRef rhs) :
     VaritypeScalarBinaryOp(lhs, rhs),
     Unit(
         // lhs and rhs are forced to be same unit type at parse time, so either one is fine here
@@ -215,8 +215,8 @@ vmfloat Add::evalReal() {
 }
 
 vmfloat Add::unitFactor() const {
-    const ScalarNumberExpr* pLHS = dynamic_cast<const ScalarNumberExpr*>(&*lhs);
-    const ScalarNumberExpr* pRHS = dynamic_cast<const ScalarNumberExpr*>(&*rhs);
+    const NumberExpr* pLHS = dynamic_cast<const NumberExpr*>(&*lhs);
+    const NumberExpr* pRHS = dynamic_cast<const NumberExpr*>(&*rhs);
     return (pLHS->unitFactor() < pRHS->unitFactor()) ? pLHS->unitFactor() : pRHS->unitFactor();
 }
 
@@ -231,7 +231,7 @@ void Add::dump(int level) {
     printf(")\n");
 }
 
-Sub::Sub(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) :
+Sub::Sub(NumberExprRef lhs, NumberExprRef rhs) :
     VaritypeScalarBinaryOp(lhs, rhs),
     Unit(
         // lhs and rhs are forced to be same unit type at parse time, so either one is fine here
@@ -271,8 +271,8 @@ vmfloat Sub::evalReal() {
 }
 
 vmfloat Sub::unitFactor() const {
-    const ScalarNumberExpr* pLHS = dynamic_cast<const ScalarNumberExpr*>(&*lhs);
-    const ScalarNumberExpr* pRHS = dynamic_cast<const ScalarNumberExpr*>(&*rhs);
+    const NumberExpr* pLHS = dynamic_cast<const NumberExpr*>(&*lhs);
+    const NumberExpr* pRHS = dynamic_cast<const NumberExpr*>(&*rhs);
     return (pLHS->unitFactor() < pRHS->unitFactor()) ? pLHS->unitFactor() : pRHS->unitFactor();
 }
 
@@ -287,7 +287,7 @@ void Sub::dump(int level) {
     printf(")\n");
 }
 
-Mul::Mul(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) :
+Mul::Mul(NumberExprRef lhs, NumberExprRef rhs) :
     VaritypeScalarBinaryOp(lhs, rhs),
     Unit(
         // currently the NKSP parser only allows a unit type on either side on multiplications
@@ -320,12 +320,12 @@ void Mul::dump(int level) {
 }
 
 vmfloat Mul::unitFactor() const {
-    const ScalarNumberExpr* pLHS = dynamic_cast<const ScalarNumberExpr*>(&*lhs);
-    const ScalarNumberExpr* pRHS = dynamic_cast<const ScalarNumberExpr*>(&*rhs);
+    const NumberExpr* pLHS = dynamic_cast<const NumberExpr*>(&*lhs);
+    const NumberExpr* pRHS = dynamic_cast<const NumberExpr*>(&*rhs);
     return pLHS->unitFactor() * pRHS->unitFactor();
 }
 
-Div::Div(ScalarNumberExprRef lhs, ScalarNumberExprRef rhs) :
+Div::Div(NumberExprRef lhs, NumberExprRef rhs) :
     VaritypeScalarBinaryOp(lhs, rhs),
     Unit(
         // the NKSP parser only allows either A) a unit type on left side and none
@@ -367,8 +367,8 @@ void Div::dump(int level) {
 }
 
 vmfloat Div::unitFactor() const {
-    const ScalarNumberExpr* pLHS = dynamic_cast<const ScalarNumberExpr*>(&*lhs);
-    const ScalarNumberExpr* pRHS = dynamic_cast<const ScalarNumberExpr*>(&*rhs);
+    const NumberExpr* pLHS = dynamic_cast<const NumberExpr*>(&*lhs);
+    const NumberExpr* pRHS = dynamic_cast<const NumberExpr*>(&*rhs);
     return pLHS->unitFactor() / pRHS->unitFactor();
 }
 
@@ -560,7 +560,7 @@ vmfloat FunctionCall::unitFactor() const {
     if (!fn || !result) return VM_NO_FACTOR;
     VMExpr* expr = result->resultValue();
     if (!expr) return VM_NO_FACTOR;
-    VMScalarNumberExpr* scalar = expr->asScalarNumberExpr();
+    VMNumberExpr* scalar = expr->asNumber();
     if (!scalar) return VM_NO_FACTOR;
     return scalar->unitFactor();
 }
@@ -642,7 +642,7 @@ Variable::Variable(const VariableDecl& decl) :
 {
 }
 
-ScalarNumberVariable::ScalarNumberVariable(const VariableDecl& decl) :
+NumberVariable::NumberVariable(const VariableDecl& decl) :
     Variable(decl),
     Unit(decl.unitType),
     unitFactorMemPos(decl.unitFactorMemPos), polyphonic(decl.isPolyphonic),
@@ -650,7 +650,7 @@ ScalarNumberVariable::ScalarNumberVariable(const VariableDecl& decl) :
 {
 }
 
-vmfloat ScalarNumberVariable::unitFactor() const {
+vmfloat NumberVariable::unitFactor() const {
     if (isPolyphonic()) {
         return context->execContext->polyphonicUnitFactorMemory[unitFactorMemPos];
     }
@@ -664,7 +664,7 @@ inline static vmint postfixInc(vmint& object, vmint incBy) {
 }
 
 IntVariable::IntVariable(const VariableDecl& decl) :
-    ScalarNumberVariable({
+    NumberVariable({
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
@@ -720,7 +720,7 @@ void IntVariable::dump(int level) {
 }
 
 RealVariable::RealVariable(const VariableDecl& decl) :
-    ScalarNumberVariable({
+    NumberVariable({
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
@@ -1271,9 +1271,9 @@ void ConstStringVariable::dump(int level) {
     printf("ConstStringVariable val='%s'\n", value.c_str());
 }
 
-bool ScalarNumberBinaryOp::isFinal() const {
-    ScalarNumberExprRef l = (ScalarNumberExprRef) lhs;
-    ScalarNumberExprRef r = (ScalarNumberExprRef) rhs;
+bool NumberBinaryOp::isFinal() const {
+    NumberExprRef l = (NumberExprRef) lhs;
+    NumberExprRef r = (NumberExprRef) rhs;
     return l->isFinal() || r->isFinal();
 }
 

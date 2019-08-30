@@ -117,58 +117,58 @@ VMFnResult* VMStringResultFunction::successResult(const String& s) {
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// class VMScalarNumberResultFunction
+// class VMNumberResultFunction
 
-VMFnResult* VMScalarNumberResultFunction::errorResult(vmint i) {
+VMFnResult* VMNumberResultFunction::errorResult(vmint i) {
     intResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
     intResult.value = i;
     intResult.unitPrefixFactor = VM_NO_FACTOR;
     return &intResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::errorResult(vmfloat f) {
+VMFnResult* VMNumberResultFunction::errorResult(vmfloat f) {
     realResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
     realResult.value = f;
     realResult.unitPrefixFactor = VM_NO_FACTOR;
     return &realResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::successResult(vmint i) {
+VMFnResult* VMNumberResultFunction::successResult(vmint i) {
     intResult.flags = STMT_SUCCESS;
     intResult.value = i;
     intResult.unitPrefixFactor = VM_NO_FACTOR;
     return &intResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::successResult(vmfloat f) {
+VMFnResult* VMNumberResultFunction::successResult(vmfloat f) {
     realResult.flags = STMT_SUCCESS;
     realResult.value = f;
     realResult.unitPrefixFactor = VM_NO_FACTOR;
     return &realResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::errorIntResult(VMIntFnResDef res) {
+VMFnResult* VMNumberResultFunction::errorIntResult(VMIntFnResDef res) {
     intResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
     intResult.value = res.value;
     intResult.unitPrefixFactor = res.unitFactor;
     return &intResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::errorRealResult(VMRealFnResDef res) {
+VMFnResult* VMNumberResultFunction::errorRealResult(VMRealFnResDef res) {
     realResult.flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
     realResult.value = res.value;
     realResult.unitPrefixFactor = res.unitFactor;
     return &realResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::successIntResult(VMIntFnResDef res) {
+VMFnResult* VMNumberResultFunction::successIntResult(VMIntFnResDef res) {
     intResult.flags = STMT_SUCCESS;
     intResult.value = res.value;
     intResult.unitPrefixFactor = res.unitFactor;
     return &intResult;
 }
 
-VMFnResult* VMScalarNumberResultFunction::successRealResult(VMRealFnResDef res) {
+VMFnResult* VMNumberResultFunction::successRealResult(VMRealFnResDef res) {
     realResult.flags = STMT_SUCCESS;
     realResult.value = res.value;
     realResult.unitPrefixFactor = res.unitFactor;
@@ -314,11 +314,11 @@ ExprType_t CoreVMFunction_abs::returnType(VMFnArgs* args) {
 }
 
 StdUnit_t CoreVMFunction_abs::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_abs::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 bool CoreVMFunction_abs::acceptsArgType(vmint iArg, ExprType_t type) const {
@@ -353,12 +353,12 @@ ExprType_t CoreVMFunction_random::returnType(VMFnArgs* args) {
 StdUnit_t CoreVMFunction_random::returnUnitType(VMFnArgs* args) {
     // we ensure in checkArgs() below (which is called before this method here)
     // that both arguments must be of same unit type, so either one is fine here
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_random::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal() ||
-           args->arg(1)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal() ||
+           args->arg(1)->asNumber()->isFinal();
 }
 
 bool CoreVMFunction_random::acceptsArgType(vmint iArg, ExprType_t type) const {
@@ -373,19 +373,19 @@ void CoreVMFunction_random::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType() !=
-        args->arg(1)->asScalarNumberExpr()->unitType())
+    if (args->arg(0)->asNumber()->unitType() !=
+        args->arg(1)->asNumber()->unitType())
     {
-        String a = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
-        String b = unitTypeStr(args->arg(1)->asScalarNumberExpr()->unitType());
+        String a = unitTypeStr(args->arg(0)->asNumber()->unitType());
+        String b = unitTypeStr(args->arg(1)->asNumber()->unitType());
         err("Argument 1 has unit type " + a + ", whereas argument 2 has unit type " + b + ".");
         return;
     }
-    if (args->arg(0)->asScalarNumberExpr()->isFinal() !=
-        args->arg(1)->asScalarNumberExpr()->isFinal())
+    if (args->arg(0)->asNumber()->isFinal() !=
+        args->arg(1)->asNumber()->isFinal())
     {
-        String a = args->arg(0)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
-        String b = args->arg(1)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
+        String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
+        String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
@@ -393,8 +393,8 @@ void CoreVMFunction_random::checkArgs(VMFnArgs* args,
 VMFnResult* CoreVMFunction_random::exec(VMFnArgs* args) {
     float f = float(::rand()) / float(RAND_MAX);
 
-    VMScalarNumberExpr* arg0 = args->arg(0)->asScalarNumberExpr();
-    VMScalarNumberExpr* arg1 = args->arg(1)->asScalarNumberExpr();
+    VMNumberExpr* arg0 = args->arg(0)->asNumber();
+    VMNumberExpr* arg1 = args->arg(1)->asNumber();
 
     if (arg0->exprType() == INT_EXPR && arg1->exprType() == INT_EXPR) {
         vmint iMin = args->arg(0)->asInt()->evalInt();
@@ -456,11 +456,11 @@ VMFnResult* CoreVMFunction_num_elements::exec(VMFnArgs* args) {
 // built-in script function:  inc()
 
 StdUnit_t CoreVMFunction_inc::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_inc::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 void CoreVMFunction_inc::checkArgs(VMFnArgs* args,
@@ -471,8 +471,8 @@ void CoreVMFunction_inc::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType()) {
-        String unitType = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
+    if (args->arg(0)->asNumber()->unitType()) {
+        String unitType = unitTypeStr(args->arg(0)->asNumber()->unitType());
         wrn("Argument has a unit type (" + unitType + "), only the number before the unit will be incremented by one.");
     }
 }
@@ -497,11 +497,11 @@ VMFnResult* CoreVMFunction_inc::exec(VMFnArgs* args) {
 // built-in script function:  dec()
 
 StdUnit_t CoreVMFunction_dec::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_dec::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 void CoreVMFunction_dec::checkArgs(VMFnArgs* args,
@@ -512,8 +512,8 @@ void CoreVMFunction_dec::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType()) {
-        String unitType = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
+    if (args->arg(0)->asNumber()->unitType()) {
+        String unitType = unitTypeStr(args->arg(0)->asNumber()->unitType());
         wrn("Argument has a unit type (" + unitType + "), only the number before the unit will be decremented by one.");
     }
 }
@@ -549,14 +549,14 @@ void CoreVMFunction_in_range::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType() !=
-        args->arg(1)->asScalarNumberExpr()->unitType() ||
-        args->arg(1)->asScalarNumberExpr()->unitType() !=
-        args->arg(2)->asScalarNumberExpr()->unitType())
+    if (args->arg(0)->asNumber()->unitType() !=
+        args->arg(1)->asNumber()->unitType() ||
+        args->arg(1)->asNumber()->unitType() !=
+        args->arg(2)->asNumber()->unitType())
     {
-        String a = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
-        String b = unitTypeStr(args->arg(1)->asScalarNumberExpr()->unitType());
-        String c = unitTypeStr(args->arg(2)->asScalarNumberExpr()->unitType());
+        String a = unitTypeStr(args->arg(0)->asNumber()->unitType());
+        String b = unitTypeStr(args->arg(1)->asNumber()->unitType());
+        String c = unitTypeStr(args->arg(2)->asNumber()->unitType());
         err("Arguments must all have same unit, however argument 1 is " + a +
             ", argument 2 is " + b + ", argument 3 is " + c + ".");
         return;
@@ -581,9 +581,9 @@ inline void _swapByValue(T& a, T& b) {
 }
 
 VMFnResult* CoreVMFunction_in_range::exec(VMFnArgs* args) {
-    VMScalarNumberExpr* argNeedle = args->arg(0)->asScalarNumberExpr();
-    VMScalarNumberExpr* argLo = args->arg(1)->asScalarNumberExpr();
-    VMScalarNumberExpr* argHi = args->arg(2)->asScalarNumberExpr();
+    VMNumberExpr* argNeedle = args->arg(0)->asNumber();
+    VMNumberExpr* argLo = args->arg(1)->asNumber();
+    VMNumberExpr* argHi = args->arg(2)->asNumber();
 
     vmfloat needle = argNeedle->evalCastReal();
     vmfloat lo = argLo->evalCastReal();
@@ -602,7 +602,7 @@ VMFnResult* CoreVMFunction_in_range::exec(VMFnArgs* args) {
 // built-in script function:  sh_left()
 
 bool CoreVMFunction_sh_left::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 VMFnResult* CoreVMFunction_sh_left::exec(VMFnArgs* args) {
@@ -615,7 +615,7 @@ VMFnResult* CoreVMFunction_sh_left::exec(VMFnArgs* args) {
 // built-in script function:  sh_right()
 
 bool CoreVMFunction_sh_right::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 VMFnResult* CoreVMFunction_sh_right::exec(VMFnArgs* args) {
@@ -633,12 +633,12 @@ ExprType_t CoreVMFunction_min::returnType(VMFnArgs* args) {
 }
 
 StdUnit_t CoreVMFunction_min::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_min::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal() ||
-           args->arg(1)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal() ||
+           args->arg(1)->asNumber()->isFinal();
 }
 
 bool CoreVMFunction_min::acceptsArgType(vmint iArg, ExprType_t type) const {
@@ -653,11 +653,11 @@ void CoreVMFunction_min::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType() !=
-        args->arg(1)->asScalarNumberExpr()->unitType())
+    if (args->arg(0)->asNumber()->unitType() !=
+        args->arg(1)->asNumber()->unitType())
     {
-        String a = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
-        String b = unitTypeStr(args->arg(1)->asScalarNumberExpr()->unitType());
+        String a = unitTypeStr(args->arg(0)->asNumber()->unitType());
+        String b = unitTypeStr(args->arg(1)->asNumber()->unitType());
         err("Argument 1 has unit type " + a + ", whereas argument 2 has unit type " + b + ".");
         return;
     }
@@ -668,18 +668,18 @@ void CoreVMFunction_min::checkArgs(VMFnArgs* args,
         wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
         return;
     }
-    if (args->arg(0)->asScalarNumberExpr()->isFinal() !=
-        args->arg(1)->asScalarNumberExpr()->isFinal())
+    if (args->arg(0)->asNumber()->isFinal() !=
+        args->arg(1)->asNumber()->isFinal())
     {
-        String a = args->arg(0)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
-        String b = args->arg(1)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
+        String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
+        String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
 
 VMFnResult* CoreVMFunction_min::exec(VMFnArgs* args) {
-    VMScalarNumberExpr* lhs = args->arg(0)->asScalarNumberExpr();
-    VMScalarNumberExpr* rhs = args->arg(1)->asScalarNumberExpr();
+    VMNumberExpr* lhs = args->arg(0)->asNumber();
+    VMNumberExpr* rhs = args->arg(1)->asNumber();
     if (lhs->exprType() == REAL_EXPR && rhs->exprType() == REAL_EXPR) {
         vmfloat lm = lhs->asReal()->evalReal();
         vmfloat rm = rhs->asReal()->evalReal();
@@ -728,12 +728,12 @@ ExprType_t CoreVMFunction_max::returnType(VMFnArgs* args) {
 }
 
 StdUnit_t CoreVMFunction_max::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_max::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal() ||
-           args->arg(1)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal() ||
+           args->arg(1)->asNumber()->isFinal();
 }
 
 bool CoreVMFunction_max::acceptsArgType(vmint iArg, ExprType_t type) const {
@@ -748,11 +748,11 @@ void CoreVMFunction_max::checkArgs(VMFnArgs* args,
     Super::checkArgs(args, err, wrn);
 
     // own checks ...
-    if (args->arg(0)->asScalarNumberExpr()->unitType() !=
-        args->arg(1)->asScalarNumberExpr()->unitType())
+    if (args->arg(0)->asNumber()->unitType() !=
+        args->arg(1)->asNumber()->unitType())
     {
-        String a = unitTypeStr(args->arg(0)->asScalarNumberExpr()->unitType());
-        String b = unitTypeStr(args->arg(1)->asScalarNumberExpr()->unitType());
+        String a = unitTypeStr(args->arg(0)->asNumber()->unitType());
+        String b = unitTypeStr(args->arg(1)->asNumber()->unitType());
         err("Argument 1 has unit type " + a + ", whereas argument 2 has unit type " + b + ".");
         return;
     }
@@ -763,18 +763,18 @@ void CoreVMFunction_max::checkArgs(VMFnArgs* args,
         wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
         return;
     }
-    if (args->arg(0)->asScalarNumberExpr()->isFinal() !=
-        args->arg(1)->asScalarNumberExpr()->isFinal())
+    if (args->arg(0)->asNumber()->isFinal() !=
+        args->arg(1)->asNumber()->isFinal())
     {
-        String a = args->arg(0)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
-        String b = args->arg(1)->asScalarNumberExpr()->isFinal() ? "'final'" : "not 'final'";
+        String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
+        String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
 
 VMFnResult* CoreVMFunction_max::exec(VMFnArgs* args) {
-    VMScalarNumberExpr* lhs = args->arg(0)->asScalarNumberExpr();
-    VMScalarNumberExpr* rhs = args->arg(1)->asScalarNumberExpr();
+    VMNumberExpr* lhs = args->arg(0)->asNumber();
+    VMNumberExpr* rhs = args->arg(1)->asNumber();
     if (lhs->exprType() == REAL_EXPR && rhs->exprType() == REAL_EXPR) {
         vmfloat lm = lhs->asReal()->evalReal();
         vmfloat rm = rhs->asReal()->evalReal();
@@ -1289,11 +1289,11 @@ VMFnResult* CoreVMFunction_sort::exec(VMFnArgs* args) {
 // built-in script function:  real_to_int()  and  int()
 
 StdUnit_t CoreVMFunction_real_to_int::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_real_to_int::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 VMFnResult* CoreVMFunction_real_to_int::exec(VMFnArgs* args) {
@@ -1309,11 +1309,11 @@ VMFnResult* CoreVMFunction_real_to_int::exec(VMFnArgs* args) {
 // built-in script function:  int_to_real()  and  real()
 
 StdUnit_t CoreVMFunction_int_to_real::returnUnitType(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->unitType();
+    return args->arg(0)->asNumber()->unitType();
 }
 
 bool CoreVMFunction_int_to_real::returnsFinal(VMFnArgs* args) {
-    return args->arg(0)->asScalarNumberExpr()->isFinal();
+    return args->arg(0)->asNumber()->isFinal();
 }
 
 VMFnResult* CoreVMFunction_int_to_real::exec(VMFnArgs* args) {

@@ -173,7 +173,7 @@ namespace LinuxSampler {
     class VMIntExpr;
     class VMRealExpr;
     class VMStringExpr;
-    class VMScalarNumberExpr;
+    class VMNumberExpr;
     class VMArrayExpr;
     class VMIntArrayExpr;
     class VMRealArrayExpr;
@@ -318,7 +318,7 @@ namespace LinuxSampler {
          * return NULL! Same applies if this expression is actually a real
          * number expression: asInt() would return NULL in that case as well.
          *
-         * @see exprType(), asReal(), asScalarNumberExpr()
+         * @see exprType(), asReal(), asNumber()
          */
         VMIntExpr* asInt() const;
 
@@ -334,7 +334,7 @@ namespace LinuxSampler {
          * simply return NULL! Same applies if this expression is actually an
          * integer expression: asReal() would return NULL in that case as well.
          *
-         * @see exprType(), asInt(), asScalarNumberExpr()
+         * @see exprType(), asInt(), asNumber()
          */
         VMRealExpr* asReal() const;
 
@@ -342,7 +342,7 @@ namespace LinuxSampler {
          * In case this expression is a scalar number expression, that is either
          * an integer (scalar) expression or a real number (floating point
          * scalar) expression, then this method returns a casted pointer to that
-         * VMScalarNumberExpr base class object. It returns NULL if this
+         * VMNumberExpr base class object. It returns NULL if this
          * expression is neither an integer (scalar), nor a real number (scalar)
          * expression.
          *
@@ -356,7 +356,7 @@ namespace LinuxSampler {
          *
          * @see exprType(), asInt(), asReal()
          */
-        VMScalarNumberExpr* asScalarNumberExpr() const;
+        VMNumberExpr* asNumber() const;
 
         /**
          * In case this expression is a string expression, then this method
@@ -473,7 +473,7 @@ namespace LinuxSampler {
      * This is the abstract base class for integer (scalar) expressions and
      * real number (floating point scalar) expressions of scripts.
      */
-    class VMScalarNumberExpr : virtual public VMExpr, virtual public VMUnit {
+    class VMNumberExpr : virtual public VMExpr, virtual public VMUnit {
     public:
         /**
          * Returns @c true if the value of this expression should be applied
@@ -529,7 +529,7 @@ namespace LinuxSampler {
      * abstract method evalInt() to return the actual integer result value of
      * the expression.
      */
-    class VMIntExpr : virtual public VMScalarNumberExpr {
+    class VMIntExpr : virtual public VMNumberExpr {
     public:
         /**
          * Returns the result of this expression as integer (scalar) value.
@@ -567,7 +567,7 @@ namespace LinuxSampler {
      * implement the abstract method evalReal() to return the actual floating
      * point result value of the expression.
      */
-    class VMRealExpr : virtual public VMScalarNumberExpr {
+    class VMRealExpr : virtual public VMNumberExpr {
     public:
         /**
          * Returns the result of this expression as real number (floating point
@@ -852,7 +852,7 @@ namespace LinuxSampler {
          *
          * @param args - function arguments going to be passed for executing
          *               this built-in function later on
-         * @see VMScalarNumberExpr::isFinal() for details about 'final' values
+         * @see VMNumberExpr::isFinal() for details about 'final' values
          */
         virtual bool returnsFinal(VMFnArgs* args) = 0;
 
@@ -964,7 +964,7 @@ namespace LinuxSampler {
          * @return true if a "final" value would be accepted for the respective
          *         function argument by the function
          *
-         * @see VMScalarNumberExpr::isFinal(), returnsFinal()
+         * @see VMNumberExpr::isFinal(), returnsFinal()
          */
         virtual bool acceptsArgFinal(vmint iArg) const;
 
@@ -1736,7 +1736,7 @@ namespace LinuxSampler {
      * Returns @c true in case the passed data type is some scalar number type
      * (i.e. not an array and not a string).
      */
-    inline bool isScalarNumber(const ExprType_t& type) {
+    inline bool isNumber(const ExprType_t& type) {
         return type == INT_EXPR || type == REAL_EXPR;
     }
 

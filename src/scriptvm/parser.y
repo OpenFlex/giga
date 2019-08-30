@@ -375,7 +375,7 @@ statement:
                             );
                             argsOK = false;
                             break;
-                        } else if (args->arg(i)->asScalarNumberExpr()->unitType()) {
+                        } else if (args->arg(i)->asNumber()->unitType()) {
                             PARSE_ERR(
                                 @8,
                                 (String("Array variable '") + name +
@@ -384,7 +384,7 @@ statement:
                             );
                             argsOK = false;
                             break;
-                        } else if (args->arg(i)->asScalarNumberExpr()->isFinal()) {
+                        } else if (args->arg(i)->asNumber()->isFinal()) {
                             PARSE_ERR(
                                 @8,
                                 (String("Array variable '") + name +
@@ -466,7 +466,7 @@ statement:
                             );
                             argsOK = false;
                             break;
-                        } else if (args->arg(i)->asScalarNumberExpr()->unitType()) {
+                        } else if (args->arg(i)->asNumber()->unitType()) {
                             PARSE_ERR(
                                 @9,
                                 (String("const array variable '") + name +
@@ -475,7 +475,7 @@ statement:
                             );
                             argsOK = false;
                             break;
-                        } else if (args->arg(i)->asScalarNumberExpr()->isFinal()) {
+                        } else if (args->arg(i)->asNumber()->isFinal()) {
                             PARSE_ERR(
                                 @9,
                                 (String("const array variable '") + name +
@@ -555,8 +555,8 @@ statement:
     | WHILE '(' expr ')' opt_statements END WHILE  {
         if ($3->exprType() == INT_EXPR) {
             IntExprRef expr = $3;
-            if (expr->asScalarNumberExpr()->unitType() ||
-                expr->asScalarNumberExpr()->hasUnitFactorEver())
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
                 PARSE_WRN(@3, "Condition for 'while' loops contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
                 PARSE_WRN(@3, "Final operator '!' is meaningless here.");
@@ -572,8 +572,8 @@ statement:
     | IF '(' expr ')' opt_statements ELSE opt_statements END IF  {
         if ($3->exprType() == INT_EXPR) {
             IntExprRef expr = $3;
-            if (expr->asScalarNumberExpr()->unitType() ||
-                expr->asScalarNumberExpr()->hasUnitFactorEver())
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
                 PARSE_WRN(@3, "Condition for 'if' contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
                 PARSE_WRN(@3, "Final operator '!' is meaningless here.");
@@ -586,8 +586,8 @@ statement:
     | IF '(' expr ')' opt_statements END IF  {
         if ($3->exprType() == INT_EXPR) {
             IntExprRef expr = $3;
-            if (expr->asScalarNumberExpr()->unitType() ||
-                expr->asScalarNumberExpr()->hasUnitFactorEver())
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
                 PARSE_WRN(@3, "Condition for 'if' contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
                 PARSE_WRN(@3, "Final operator '!' is meaningless here.");
@@ -684,21 +684,21 @@ functioncall:
                     PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects an assignable variable.").c_str());
                     argsOK = false;
                     break;
-                } else if (isScalarNumber(args->arg(i)->exprType()) && !fn->acceptsArgUnitType(i, args->arg(i)->asScalarNumberExpr()->unitType())) {
-                    if (args->arg(i)->asScalarNumberExpr()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asScalarNumberExpr()->unitType()) +  ".").c_str());
+                } else if (isNumber(args->arg(i)->exprType()) && !fn->acceptsArgUnitType(i, args->arg(i)->asNumber()->unitType())) {
+                    if (args->arg(i)->asNumber()->unitType())
+                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asNumber()->unitType()) +  ".").c_str());
                     else
                         PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects a unit.").c_str());
                     argsOK = false;
                     break;
-                } else if (isScalarNumber(args->arg(i)->exprType()) && args->arg(i)->asScalarNumberExpr()->hasUnitFactorEver() && !fn->acceptsArgUnitPrefix(i, args->arg(i)->asScalarNumberExpr()->unitType())) {
-                    if (args->arg(i)->asScalarNumberExpr()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asScalarNumberExpr()->unitType()) + ".").c_str());
+                } else if (isNumber(args->arg(i)->exprType()) && args->arg(i)->asNumber()->hasUnitFactorEver() && !fn->acceptsArgUnitPrefix(i, args->arg(i)->asNumber()->unitType())) {
+                    if (args->arg(i)->asNumber()->unitType())
+                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asNumber()->unitType()) + ".").c_str());
                     else
                         PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix.").c_str());
                     argsOK = false;
                     break;
-                } else if (!fn->acceptsArgFinal(i) && isScalarNumber(args->arg(i)->exprType()) && args->arg(i)->asScalarNumberExpr()->isFinal()) {
+                } else if (!fn->acceptsArgFinal(i) && isNumber(args->arg(i)->exprType()) && args->arg(i)->asNumber()->isFinal()) {
                     PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a \"final\" value.").c_str());
                     argsOK = false;
                     break;
@@ -785,9 +785,9 @@ assignment:
             PARSE_ERR(@2, (String("Variable assignment: Variable '") + name + "' is not assignable.").c_str());
         else if (var->exprType() != $3->exprType())
             PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' is of type " + typeStr(var->exprType()) + ", assignment is of type " + typeStr($3->exprType()) + " though.").c_str());
-        else if (isScalarNumber(var->exprType())) {
-            ScalarNumberVariableRef numberVar = var;
-            ScalarNumberExprRef expr = $3;
+        else if (isNumber(var->exprType())) {
+            NumberVariableRef numberVar = var;
+            NumberExprRef expr = $3;
             if (numberVar->unitType() != expr->unitType())
                 PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' has unit type " + unitTypeStr(numberVar->unitType()) + ", assignment has unit type " + unitTypeStr(expr->unitType()) + " though.").c_str());
             else if (numberVar->isFinal() != expr->isFinal())
@@ -812,9 +812,9 @@ assignment:
             PARSE_ERR(@3, "Unit types are not allowed as array index.");
         else if ($6->exprType() != var->exprType())
             PARSE_ERR(@5, (String("Variable '") + name + "' was declared as " + typeStr(var->exprType()) + ", assigned expression is " + typeStr($6->exprType()) + " though.").c_str());
-        else if ($6->asScalarNumberExpr()->unitType())
+        else if ($6->asNumber()->unitType())
             PARSE_ERR(@6, "Unit types are not allowed for array variables.");
-        else if ($6->asScalarNumberExpr()->isFinal())
+        else if ($6->asNumber()->isFinal())
             PARSE_ERR(@6, "Final operator '!' not allowed for array variables.");
         else if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((ArrayExprRef)var)->arraySize())
             PARSE_WRN(@3, (String("Index ") + ToString($3->asInt()->evalInt()) +
@@ -932,7 +932,7 @@ unary_expr:
         }
     }
     | '!' unary_expr  {
-        if (!isScalarNumber($2->exprType())) {
+        if (!isNumber($2->exprType())) {
             PARSE_ERR(@2, (String("Right operand of \"final\" operator '!' must be a scalar number expression, is ") + typeStr($2->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
@@ -1070,21 +1070,21 @@ rel_expr:
     | rel_expr '<' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '<' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '<' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '<' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '<' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::LESS_THAN, rhs);
         }
@@ -1092,21 +1092,21 @@ rel_expr:
     | rel_expr '>' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '>' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '>' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '>' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '>' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::GREATER_THAN, rhs);
         }
@@ -1114,21 +1114,21 @@ rel_expr:
     | rel_expr LE add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '<=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '<=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '<=' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '<=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::LESS_OR_EQUAL, rhs);
         }
@@ -1136,21 +1136,21 @@ rel_expr:
     | rel_expr GE add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '>=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '>=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '>=' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '>=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::GREATER_OR_EQUAL, rhs);
         }
@@ -1158,21 +1158,21 @@ rel_expr:
     | rel_expr '=' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '=' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '=' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '=' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::EQUAL, rhs);
         }
@@ -1180,21 +1180,21 @@ rel_expr:
     | rel_expr '#' add_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '#' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@3, (String("Right operand of operator '#' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of relative operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '#' comparison is not 'final', left operand is 'final' though.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '#' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::NOT_EQUAL, rhs);
         }
@@ -1205,25 +1205,25 @@ add_expr:
     | add_expr '+' mul_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '+' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@1, (String("Right operand of operator '+' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else if (lhs->exprType() != rhs->exprType()) {
             PARSE_ERR(@2, (String("Operands of operator '+' must have same type; left operand is ") +
                       typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of '+' operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '+' operation is not 'final', result will be 'final' though since left operand is 'final'.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '+' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Add(lhs,rhs);
         }
@@ -1231,25 +1231,25 @@ add_expr:
     | add_expr '-' mul_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '-' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@1, (String("Right operand of operator '-' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else if (lhs->exprType() != rhs->exprType()) {
             PARSE_ERR(@2, (String("Operands of operator '-' must have same type; left operand is ") +
                       typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() != rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Operands of '-' operations must have same unit, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '-' operation is not 'final', result will be 'final' though since left operand is 'final'.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '-' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Sub(lhs,rhs);
         }
@@ -1260,25 +1260,25 @@ mul_expr:
     | mul_expr '*' unary_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '*' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@1, (String("Right operand of operator '*' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType()) {
+        } else if (lhs->asNumber()->unitType() && rhs->asNumber()->unitType()) {
             PARSE_ERR(@2, (String("Only one operand of operator '*' may have a unit type, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else if (lhs->exprType() != rhs->exprType()) {
             PARSE_ERR(@2, (String("Operands of operator '*' must have same type; left operand is ") +
                       typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '*' operation is not 'final', result will be 'final' though since left operand is 'final'.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '*' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Mul(lhs,rhs);
         }
@@ -1286,31 +1286,31 @@ mul_expr:
     | mul_expr '/' unary_expr  {
         ExpressionRef lhs = $1;
         ExpressionRef rhs = $3;
-        if (!isScalarNumber(lhs->exprType())) {
+        if (!isNumber(lhs->exprType())) {
             PARSE_ERR(@1, (String("Left operand of operator '/' must be a scalar number expression, is ") + typeStr(lhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!isScalarNumber(rhs->exprType())) {
+        } else if (!isNumber(rhs->exprType())) {
             PARSE_ERR(@1, (String("Right operand of operator '/' must be a scalar number expression, is ") + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType() &&
-                   lhs->asScalarNumberExpr()->unitType() != rhs->asScalarNumberExpr()->unitType())
+        } else if (lhs->asNumber()->unitType() && rhs->asNumber()->unitType() &&
+                   lhs->asNumber()->unitType() != rhs->asNumber()->unitType())
         {
             PARSE_ERR(@2, (String("Operands of operator '/' with two different unit types, left operand is ") +
-                unitTypeStr(lhs->asScalarNumberExpr()->unitType()) + " and right operand is " +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + " though.").c_str());
+                unitTypeStr(lhs->asNumber()->unitType()) + " and right operand is " +
+                unitTypeStr(rhs->asNumber()->unitType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
-        } else if (!lhs->asScalarNumberExpr()->unitType() && rhs->asScalarNumberExpr()->unitType()) {
+        } else if (!lhs->asNumber()->unitType() && rhs->asNumber()->unitType()) {
             PARSE_ERR(@3, ("Dividing left operand without any unit type by right operand with unit type (" +
-                unitTypeStr(rhs->asScalarNumberExpr()->unitType()) + ") is not possible.").c_str());
+                unitTypeStr(rhs->asNumber()->unitType()) + ") is not possible.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else if (lhs->exprType() != rhs->exprType()) {
             PARSE_ERR(@2, (String("Operands of operator '/' must have same type; left operand is ") +
                       typeStr(lhs->exprType()) + " and right operand is " + typeStr(rhs->exprType()) + " though.").c_str());
             $$ = new IntLiteral({ .value = 0 });
         } else {
-            if (lhs->asScalarNumberExpr()->isFinal() && !rhs->asScalarNumberExpr()->isFinal())
+            if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
                 PARSE_WRN(@3, "Right operand of '/' operation is not 'final', result will be 'final' though since left operand is 'final'.");
-            else if (!lhs->asScalarNumberExpr()->isFinal() && rhs->asScalarNumberExpr()->isFinal())
+            else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
                 PARSE_WRN(@1, "Left operand of '/' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Div(lhs,rhs);
         }

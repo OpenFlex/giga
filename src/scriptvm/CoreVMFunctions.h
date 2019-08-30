@@ -173,9 +173,9 @@ protected:
  * value. The actual return type is determined at parse time once after
  * potential arguments were associated with the respective function call.
  */
-class VMScalarNumberResultFunction : public VMFunction {
+class VMNumberResultFunction : public VMFunction {
 protected:
-    virtual ~VMScalarNumberResultFunction() {}
+    virtual ~VMNumberResultFunction() {}
     VMFnResult* errorResult(vmint i);
     VMFnResult* errorResult(vmfloat f);
     VMFnResult* successResult(vmint i);
@@ -244,7 +244,7 @@ protected:
 /**
  * Implements the built-in abs() script function.
  */
-class CoreVMFunction_abs FINAL : public VMScalarNumberResultFunction {
+class CoreVMFunction_abs FINAL : public VMNumberResultFunction {
 public:
     ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     StdUnit_t returnUnitType(VMFnArgs* args) OVERRIDE;
@@ -262,8 +262,8 @@ public:
 /**
  * Implements the built-in random() script function.
  */
-class CoreVMFunction_random FINAL : public VMScalarNumberResultFunction {
-    using Super = VMScalarNumberResultFunction; // just an alias for the super class
+class CoreVMFunction_random FINAL : public VMNumberResultFunction {
+    using Super = VMNumberResultFunction; // just an alias for the super class
 public:
     ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     StdUnit_t returnUnitType(VMFnArgs* args) OVERRIDE;
@@ -389,8 +389,8 @@ public:
 /**
  * Implements the built-in min() script function.
  */
-class CoreVMFunction_min FINAL : public VMScalarNumberResultFunction {
-    using Super = VMScalarNumberResultFunction; // just an alias for the super class
+class CoreVMFunction_min FINAL : public VMNumberResultFunction {
+    using Super = VMNumberResultFunction; // just an alias for the super class
 public:
     ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     StdUnit_t returnUnitType(VMFnArgs* args) OVERRIDE;
@@ -410,8 +410,8 @@ public:
 /**
  * Implements the built-in max() script function.
  */
-class CoreVMFunction_max FINAL : public VMScalarNumberResultFunction {
-    using Super = VMScalarNumberResultFunction; // just an alias for the super class
+class CoreVMFunction_max FINAL : public VMNumberResultFunction {
+    using Super = VMNumberResultFunction; // just an alias for the super class
 public:
     ExprType_t returnType(VMFnArgs* args) OVERRIDE;
     StdUnit_t returnUnitType(VMFnArgs* args) OVERRIDE;
