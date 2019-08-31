@@ -26,7 +26,9 @@ namespace LinuxSampler {
         bool returnsFinal(VMFnArgs* args) OVERRIDE { return false; }
         vmint minRequiredArgs() const OVERRIDE { return 1; }
         vmint maxAllowedArgs() const OVERRIDE { return 4; }
-        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
+        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
+        bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
+        bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -241,8 +243,17 @@ namespace LinuxSampler {
 
     class VMChangeSynthParamFunction : public VMEmptyResultFunction {
     public:
-        VMChangeSynthParamFunction(InstrumentScriptVM* parent, bool acceptFinal, StdUnit_t unit, bool acceptUnitPrefix)
-            : m_vm(parent), m_acceptFinal(acceptFinal), m_acceptUnitPrefix(acceptUnitPrefix), m_unit(unit) {}
+        struct Opt_t {
+            InstrumentScriptVM* vm = NULL; ///< Parent object owning the built-in function implementation object.
+            bool acceptFinal = false; ///< Whether built-in function allows 'final' operator for its 2nd function argument.
+            StdUnit_t unit = VM_NO_UNIT; ///< Whether built-in functions accepts a unit type for its 2nd function argument and if yes which one.
+            bool acceptUnitPrefix = false; ///< Whether built-in function accepts metric unit prefix(es) for its 2nd function argument.
+            bool acceptReal = false; ///< Whether the built-in function accepts both int and real number as data type for its 2nd function argument (otherwise its int only if false).
+        };
+        VMChangeSynthParamFunction(const Opt_t& opt)
+            : m_vm(opt.vm), m_acceptReal(opt.acceptReal),
+              m_acceptFinal(opt.acceptFinal),
+              m_acceptUnitPrefix(opt.acceptUnitPrefix), m_unit(opt.unit) {}
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
@@ -257,7 +268,8 @@ namespace LinuxSampler {
                 MetricPrefix_t T_unitPrefix0, MetricPrefix_t ... T_unitPrefixN>
         VMFnResult* execTemplate(VMFnArgs* args, const char* functionName);
     protected:
-        InstrumentScriptVM* m_vm;
+        InstrumentScriptVM* const m_vm;
+        const bool m_acceptReal;
         const bool m_acceptFinal;
         const bool m_acceptUnitPrefix;
         const StdUnit_t m_unit;
@@ -265,85 +277,169 @@ namespace LinuxSampler {
 
     class InstrumentScriptVMFunction_change_sustain FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_BEL,true) {}
+        InstrumentScriptVMFunction_change_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_BEL,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_attack FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_attack(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_cutoff_attack(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_decay FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_decay(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_cutoff_decay(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_sustain FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_BEL,true) {}
+        InstrumentScriptVMFunction_change_cutoff_sustain(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_BEL,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_release FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_release(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_cutoff_release(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_amp_lfo_depth FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_amp_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT,false) {}
+        InstrumentScriptVMFunction_change_amp_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_NO_UNIT,
+            .acceptUnitPrefix = false,
+            .acceptReal = false,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_amp_lfo_freq FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_amp_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ,true) {}
+        InstrumentScriptVMFunction_change_amp_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_HERTZ,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_lfo_depth FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT,false) {}
+        InstrumentScriptVMFunction_change_cutoff_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_NO_UNIT,
+            .acceptUnitPrefix = false,
+            .acceptReal = false,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_cutoff_lfo_freq FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_cutoff_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ,true) {}
+        InstrumentScriptVMFunction_change_cutoff_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_HERTZ,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pitch_lfo_depth FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pitch_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_NO_UNIT,false) {}
+        InstrumentScriptVMFunction_change_pitch_lfo_depth(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_NO_UNIT,
+            .acceptUnitPrefix = false,
+            .acceptReal = false,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pitch_lfo_freq FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pitch_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,true,VM_HERTZ,true) {}
+        InstrumentScriptVMFunction_change_pitch_lfo_freq(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = true,
+            .unit = VM_HERTZ,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_vol_time FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_vol_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_vol_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = false,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_tune_time FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_tune_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_tune_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = false,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
     class InstrumentScriptVMFunction_change_pan_time FINAL : public VMChangeSynthParamFunction {
     public:
-        InstrumentScriptVMFunction_change_pan_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction(parent,false,VM_SECOND,true) {}
+        InstrumentScriptVMFunction_change_pan_time(InstrumentScriptVM* parent) : VMChangeSynthParamFunction({
+            .vm = parent,
+            .acceptFinal = false,
+            .unit = VM_SECOND,
+            .acceptUnitPrefix = true,
+            .acceptReal = true,
+        }) {}
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     };
 
@@ -455,7 +551,7 @@ namespace LinuxSampler {
         InstrumentScriptVMFunction_change_play_pos(InstrumentScriptVM* parent);
         vmint minRequiredArgs() const OVERRIDE { return 2; }
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
-        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR; }
+        bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;

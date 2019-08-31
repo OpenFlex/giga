@@ -800,6 +800,7 @@ namespace LinuxSampler {
          * argument passed to the function at runtime.
          *
          * @param i - function argument index (indexed from left to right)
+         * @return requested function argument or NULL if @a i out of bounds
          */
         virtual VMExpr* arg(vmint i) = 0;
     };

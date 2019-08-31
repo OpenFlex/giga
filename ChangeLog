@@ -138,6 +138,18 @@ Version SVN trunk (?)
     - NKSP parser: if wrong argument type was passed to a built-in function and
       that built-in function accepts more than one data type for the argument,
       then show all supported data types as parser error message.
+    - Built-in function "play_note()" accepts now real numbers and seconds as
+      unit type as well for its 3rd and 4th function arguments.
+    - The following built-in functions accept now real numbers as well for their
+      2nd function argument: "change_vol()", "change_tune()", "change_cutoff()",
+      "change_attack()", "change_decay()", "change_release()",
+      "change_sustain()", "change_cutoff_attack()", "change_cutoff_decay()",
+      "change_cutoff_sustain()", "change_cutoff_release()",
+      "change_amp_lfo_freq()", "change_cutoff_lfo_freq()",
+      "change_pitch_lfo_freq()", "change_vol_time()", "change_tune_time()",
+      "change_pan_time()", "fade_in()", "fade_out()", "change_play_pos()".
+    - Fixed built-in function "change_play_pos()" not having accepted metric
+      prefixes at all.
 
   * test cases:
     - Fixed compiler errors in test cases.
