@@ -498,15 +498,23 @@ namespace LinuxSampler { namespace gig {
             pRegion->EG1Options.ReleaseCancel
         );
         EG1.trigger(pRegion->EG1PreAttack,
-                    RTMath::Max(pRegion->EG1Attack, 0.0316) * egInfo.Attack,
+                    (pNote && pNote->Override.Attack.isFinal()) ?
+                        pNote->Override.Attack.Value :
+                        RTMath::Max(pRegion->EG1Attack, 0.0316) * egInfo.Attack,
                     pRegion->EG1Hold,
-                    pRegion->EG1Decay1 * egInfo.Decay * velrelease,
-                    pRegion->EG1Decay2 * egInfo.Decay * velrelease,
+                    (pNote && pNote->Override.Decay.isFinal()) ?
+                        pNote->Override.Decay.Value :
+                        pRegion->EG1Decay1 * egInfo.Decay * velrelease,
+                    (pNote && pNote->Override.Decay.isFinal()) ?
+                        pNote->Override.Decay.Value :
+                        pRegion->EG1Decay2 * egInfo.Decay * velrelease,
                     pRegion->EG1InfiniteSustain,
                     (pNote && pNote->Override.Sustain.Final) ?
-                        pNote->Override.Sustain.Value :
+                        uint(pNote->Override.Sustain.Value * 1000.f) :
                         pRegion->EG1Sustain * (pNote ? pNote->Override.Sustain.Value : 1.f),
-                    RTMath::Max(pRegion->EG1Release * velrelease, 0.014) * egInfo.Release,
+                    (pNote && pNote->Override.Release.isFinal()) ?
+                        pNote->Override.Release.Value :
+                        RTMath::Max(pRegion->EG1Release * velrelease, 0.014) * egInfo.Release,
                     velocityAttenuation,
                     sampleRate / CONFIG_DEFAULT_SUBFRAGMENT_SIZE);
     }
@@ -520,13 +528,23 @@ namespace LinuxSampler { namespace gig {
             pRegion->EG2Options.ReleaseCancel
         );
         EG2.trigger(uint(RgnInfo.EG2PreAttack),
-                    RgnInfo.EG2Attack * egInfo.Attack,
+                    (pNote && pNote->Override.CutoffAttack.isFinal()) ?
+                        pNote->Override.CutoffAttack.Value :
+                        RgnInfo.EG2Attack * egInfo.Attack,
                     false,
-                    RgnInfo.EG2Decay1 * egInfo.Decay * velrelease,
-                    RgnInfo.EG2Decay2 * egInfo.Decay * velrelease,
+                    (pNote && pNote->Override.CutoffDecay.isFinal()) ?
+                        pNote->Override.CutoffDecay.Value :
+                        RgnInfo.EG2Decay1 * egInfo.Decay * velrelease,
+                    (pNote && pNote->Override.CutoffDecay.isFinal()) ?
+                        pNote->Override.CutoffDecay.Value :
+                        RgnInfo.EG2Decay2 * egInfo.Decay * velrelease,
                     RgnInfo.EG2InfiniteSustain,
-                    uint(RgnInfo.EG2Sustain),
-                    RgnInfo.EG2Release * egInfo.Release * velrelease,
+                    (pNote && pNote->Override.CutoffSustain.Final) ?
+                        uint(pNote->Override.CutoffSustain.Value * 1000.f) :
+                        uint(RgnInfo.EG2Sustain),
+                    (pNote && pNote->Override.CutoffRelease.isFinal()) ?
+                        pNote->Override.CutoffRelease.Value :
+                        RgnInfo.EG2Release * egInfo.Release * velrelease,
                     velocityAttenuation,
                     sampleRate / CONFIG_DEFAULT_SUBFRAGMENT_SIZE);
     }

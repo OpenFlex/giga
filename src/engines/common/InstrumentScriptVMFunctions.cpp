@@ -42,6 +42,52 @@ namespace LinuxSampler {
             return false;
     }
 
+    void InstrumentScriptVMFunction_play_note::checkArgs(VMFnArgs* args,
+                                                         std::function<void(String)> err,
+                                                         std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->arg(0)->isConstExpr()) {
+            vmint note = args->arg(0)->asNumber()->evalCastInt();
+            if (note < 0 || note > 127) {
+                err("MIDI note number value for argument 1 must be between 0..127");
+                return;
+            }
+        }
+        if (args->argsCount() >= 2 && args->arg(1)->isConstExpr()) {
+            vmint velocity = args->arg(1)->asNumber()->evalCastInt();
+            if (velocity < 0 || velocity > 127) {
+                err("MIDI velocity value for argument 2 must be between 0..127");
+                return;
+            }
+        }
+        if (args->argsCount() >= 3 && args->arg(2)->isConstExpr()) {
+            VMNumberExpr* argSampleOffset = args->arg(2)->asNumber();
+            vmint sampleoffset =
+                (argSampleOffset->unitType()) ?
+                    argSampleOffset->evalCastInt(VM_MICRO) :
+                    argSampleOffset->evalCastInt();
+            if (sampleoffset < -1) {
+                err("Sample offset of argument 3 may not be less than -1");
+                return;
+            }
+        }
+        if (args->argsCount() >= 4 && args->arg(3)->isConstExpr()) {
+            VMNumberExpr* argDuration = args->arg(3)->asNumber();
+            vmint duration =
+                (argDuration->unitType()) ?
+                    argDuration->evalCastInt(VM_MICRO) :
+                    argDuration->evalCastInt();
+            if (duration < -2) {
+                err("Argument 4 must be a duration value of at least -2 or higher");
+                return;
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_play_note::exec(VMFnArgs* args) {
         vmint note = args->arg(0)->asInt()->evalInt();
         vmint velocity = (args->argsCount() >= 2) ? args->arg(1)->asInt()->evalInt() : 127;
@@ -232,6 +278,23 @@ namespace LinuxSampler {
         return type == INT_EXPR || type == INT_ARR_EXPR;
     }
 
+    void InstrumentScriptVMFunction_note_off::checkArgs(VMFnArgs* args,
+                                                        std::function<void(String)> err,
+                                                        std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2 && args->arg(1)->isConstExpr() && args->arg(1)->exprType() == INT_EXPR) {
+            vmint velocity = args->arg(1)->asInt()->evalInt();
+            if (velocity < 0 || velocity > 127) {
+                err("MIDI velocity value for argument 2 must be between 0..127");
+                return;
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_note_off::exec(VMFnArgs* args) {
         AbstractEngineChannel* pEngineChannel =
             static_cast<AbstractEngineChannel*>(m_vm->m_event->cause.pEngineChannel);
@@ -296,6 +359,23 @@ namespace LinuxSampler {
     {
     }
 
+    void InstrumentScriptVMFunction_set_event_mark::checkArgs(VMFnArgs* args,
+                                                              std::function<void(String)> err,
+                                                              std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2 && args->arg(1)->isConstExpr()) {
+            const vmint groupID = args->arg(1)->asInt()->evalInt();
+            if (groupID < 0 || groupID >= INSTR_SCRIPT_EVENT_GROUPS) {
+                err("Argument 2 value is an invalid group id.");
+                return;
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_set_event_mark::exec(VMFnArgs* args) {
         const ScriptID id = args->arg(0)->asInt()->evalInt();
         const vmint groupID = args->arg(1)->asInt()->evalInt();
@@ -332,6 +412,23 @@ namespace LinuxSampler {
     InstrumentScriptVMFunction_delete_event_mark::InstrumentScriptVMFunction_delete_event_mark(InstrumentScriptVM* parent)
         : m_vm(parent)
     {
+    }
+
+    void InstrumentScriptVMFunction_delete_event_mark::checkArgs(VMFnArgs* args,
+                                                                 std::function<void(String)> err,
+                                                                 std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2 && args->arg(1)->isConstExpr()) {
+            const vmint groupID = args->arg(1)->asInt()->evalInt();
+            if (groupID < 0 || groupID >= INSTR_SCRIPT_EVENT_GROUPS) {
+                err("Argument 2 value is an invalid group id.");
+                return;
+            }
+        }
     }
 
     VMFnResult* InstrumentScriptVMFunction_delete_event_mark::exec(VMFnArgs* args) {
@@ -376,6 +473,23 @@ namespace LinuxSampler {
         m_result.eventGroup = eventGroup;
         m_result.flags = STMT_SUCCESS;
         return &m_result;
+    }
+
+    void InstrumentScriptVMFunction_by_marks::checkArgs(VMFnArgs* args,
+                                                        std::function<void(String)> err,
+                                                        std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->arg(0)->isConstExpr()) {
+            const vmint groupID = args->arg(0)->asInt()->evalInt();
+            if (groupID < 0 || groupID >= INSTR_SCRIPT_EVENT_GROUPS) {
+                err("Argument value is an invalid group id.");
+                return;
+            }
+        }
     }
 
     VMFnResult* InstrumentScriptVMFunction_by_marks::exec(VMFnArgs* args) {
@@ -766,13 +880,32 @@ namespace LinuxSampler {
         return iArg == 1;
     }
 
+    void InstrumentScriptVMFunction_change_cutoff::checkArgs(VMFnArgs* args,
+                                                             std::function<void(String)> err,
+                                                             std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2) {
+            VMNumberExpr* argCutoff = args->arg(1)->asNumber();
+            if (argCutoff->unitType() && !argCutoff->isFinal()) {
+                wrn("Argument 2 implies 'final' value when using Hz as unit for cutoff frequency.");
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_change_cutoff::exec(VMFnArgs* args) {
-        StdUnit_t unit = args->arg(1)->asNumber()->unitType();
+        const StdUnit_t unit = args->arg(1)->asNumber()->unitType();
         vmint cutoff =
             (unit) ?
                 args->arg(1)->asNumber()->evalCastInt(VM_NO_PREFIX) :
                 args->arg(1)->asNumber()->evalCastInt();
-        bool isFinal = args->arg(1)->asNumber()->isFinal();
+        const bool isFinal =
+            (unit) ?
+                true : // imply 'final' value if unit type is used
+                args->arg(1)->asNumber()->isFinal();
         if (!unit && cutoff > VM_FILTER_PAR_MAX_VALUE) {
             wrnMsg("change_cutoff(): argument 2 may not be larger than " strfy(VM_FILTER_PAR_MAX_VALUE));
             cutoff = VM_FILTER_PAR_MAX_VALUE;
@@ -785,11 +918,6 @@ namespace LinuxSampler {
         }
         const float fCutoff =
             (unit) ? cutoff : float(cutoff) / float(VM_FILTER_PAR_MAX_VALUE);
-
-        if (unit && !isFinal) {
-            wrnMsg("change_cutoff(): you must pass argument 2 as 'final' value when using Hz as unit");
-            return successResult();
-        }
 
         AbstractEngineChannel* pEngineChannel =
             static_cast<AbstractEngineChannel*>(m_vm->m_event->cause.pEngineChannel);
@@ -982,25 +1110,40 @@ namespace LinuxSampler {
         return iArg == 1;
     }
 
+    void InstrumentScriptVMFunction_change_attack::checkArgs(VMFnArgs* args,
+                                                             std::function<void(String)> err,
+                                                             std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2) {
+            VMNumberExpr* argTime = args->arg(1)->asNumber();
+            if (argTime->unitType() && !argTime->isFinal()) {
+                wrn("Argument 2 implies 'final' value when using seconds as unit for attack time.");
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_change_attack::exec(VMFnArgs* args) {
-        StdUnit_t unit = args->arg(1)->asNumber()->unitType();
+        const StdUnit_t unit = args->arg(1)->asNumber()->unitType();
         vmint attack =
             (unit) ?
                 args->arg(1)->asNumber()->evalCastInt(VM_MICRO) :
                 args->arg(1)->asNumber()->evalCastInt();
-        bool isFinal = args->arg(1)->asNumber()->isFinal();
+        const bool isFinal =
+            (unit) ?
+                true : // imply 'final' value if unit type is used
+                args->arg(1)->asNumber()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the attack time)
         if (attack < 0) {
             wrnMsg("change_attack(): argument 2 may not be negative");
             attack = 0;
         }
-        const float fAttack = float(attack) / float(VM_EG_PAR_MAX_VALUE);
-
-        if (unit && !isFinal) {
-            wrnMsg("change_attack(): you must pass argument 2 as 'final' value when using seconds as unit");
-            return successResult();
-        }
+        const float fAttack =
+            (unit) ? attack : float(attack) / float(VM_EG_PAR_MAX_VALUE);
 
         AbstractEngineChannel* pEngineChannel =
             static_cast<AbstractEngineChannel*>(m_vm->m_event->cause.pEngineChannel);
@@ -1097,25 +1240,40 @@ namespace LinuxSampler {
         return iArg == 1;
     }
 
+    void InstrumentScriptVMFunction_change_decay::checkArgs(VMFnArgs* args,
+                                                            std::function<void(String)> err,
+                                                            std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2) {
+            VMNumberExpr* argTime = args->arg(1)->asNumber();
+            if (argTime->unitType() && !argTime->isFinal()) {
+                wrn("Argument 2 implies 'final' value when using seconds as unit for decay time.");
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_change_decay::exec(VMFnArgs* args) {
-        StdUnit_t unit = args->arg(1)->asNumber()->unitType();
+        const StdUnit_t unit = args->arg(1)->asNumber()->unitType();
         vmint decay =
             (unit) ?
                 args->arg(1)->asNumber()->evalCastInt(VM_MICRO) :
                 args->arg(1)->asNumber()->evalCastInt();
-        bool isFinal = args->arg(1)->asNumber()->isFinal();
+        const bool isFinal =
+            (unit) ?
+                true : // imply 'final' value if unit type is used
+                args->arg(1)->asNumber()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the decay time)
         if (decay < 0) {
             wrnMsg("change_decay(): argument 2 may not be negative");
             decay = 0;
         }
-        const float fDecay = float(decay) / float(VM_EG_PAR_MAX_VALUE);
-
-        if (unit && !isFinal) {
-            wrnMsg("change_decay(): you must pass argument 2 as 'final' value when using seconds as unit");
-            return successResult();
-        }
+        const float fDecay =
+            (unit) ? decay : float(decay) / float(VM_EG_PAR_MAX_VALUE);
 
         AbstractEngineChannel* pEngineChannel =
             static_cast<AbstractEngineChannel*>(m_vm->m_event->cause.pEngineChannel);
@@ -1212,25 +1370,40 @@ namespace LinuxSampler {
         return iArg == 1;
     }
 
+    void InstrumentScriptVMFunction_change_release::checkArgs(VMFnArgs* args,
+                                                              std::function<void(String)> err,
+                                                              std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (args->argsCount() >= 2) {
+            VMNumberExpr* argTime = args->arg(1)->asNumber();
+            if (argTime->unitType() && !argTime->isFinal()) {
+                wrn("Argument 2 implies 'final' value when using seconds as unit for release time.");
+            }
+        }
+    }
+
     VMFnResult* InstrumentScriptVMFunction_change_release::exec(VMFnArgs* args) {
-        StdUnit_t unit = args->arg(1)->asNumber()->unitType();
+        const StdUnit_t unit = args->arg(1)->asNumber()->unitType();
         vmint release =
             (unit) ?
                 args->arg(1)->asNumber()->evalCastInt(VM_MICRO) :
                 args->arg(1)->asNumber()->evalCastInt();
-        bool isFinal = args->arg(1)->asNumber()->isFinal();
+        const bool isFinal =
+            (unit) ?
+                true : // imply 'final' value if unit type is used
+                args->arg(1)->asNumber()->isFinal();
         // note: intentionally not checking against a max. value here!
         // (to allow i.e. passing 2000000 for doubling the release time)
         if (release < 0) {
             wrnMsg("change_release(): argument 2 may not be negative");
             release = 0;
         }
-        const float fRelease = float(release) / float(VM_EG_PAR_MAX_VALUE);
-
-        if (unit && !isFinal) {
-            wrnMsg("change_release(): you must pass argument 2 as 'final' value when using seconds as unit");
-            return successResult();
-        }
+        const float fRelease =
+            (unit) ? release : float(release) / float(VM_EG_PAR_MAX_VALUE);
 
         AbstractEngineChannel* pEngineChannel =
             static_cast<AbstractEngineChannel*>(m_vm->m_event->cause.pEngineChannel);
@@ -1343,6 +1516,23 @@ namespace LinuxSampler {
         param = value;
     }
 
+    void VMChangeSynthParamFunction::checkArgs(VMFnArgs* args,
+                                               std::function<void(String)> err,
+                                               std::function<void(String)> wrn)
+    {
+        // super class checks
+        Super::checkArgs(args, err, wrn);
+
+        // own checks ...
+        if (m_unit && m_unit != VM_BEL && args->argsCount() >= 2) {
+            VMNumberExpr* arg = args->arg(1)->asNumber();
+            if (arg && arg->unitType() && !arg->isFinal()) {
+                wrn("Argument 2 implies 'final' value when unit type " +
+                    unitTypeStr(arg->unitType()) + " is used.");
+            }
+        }
+    }
+
     // Arbitrarily chosen constant value symbolizing "no limit".
     #define NO_LIMIT 1315916909
 
@@ -1354,16 +1544,14 @@ namespace LinuxSampler {
     VMFnResult* VMChangeSynthParamFunction::execTemplate(VMFnArgs* args, const char* functionName)
     {
         const StdUnit_t unit = args->arg(1)->asNumber()->unitType();
-        const bool isFinal   = args->arg(1)->asNumber()->isFinal();
+        const bool isFinal =
+            (m_unit && m_unit != VM_BEL && unit) ?
+                true : // imply 'final' value if unit type is used (except of 'Bel' which may be relative)
+                args->arg(1)->asNumber()->isFinal();
         vmint value =
             (m_acceptUnitPrefix && ((m_unit && unit) || (!m_unit && args->arg(1)->asNumber()->hasUnitFactorNow())))
                 ? args->arg(1)->asNumber()->evalCastInt(T_unitPrefix0, T_unitPrefixN ...)
                 : args->arg(1)->asNumber()->evalCastInt();
-
-        if (unit && !isFinal && m_unit != VM_BEL && m_unit) {
-            wrnMsg(String(functionName) + "(): you must pass argument 2 as 'final' value when using a unit");
-            return successResult();
-        }
 
         // check if passed value is in allowed range
         if (unit && m_unit) {
