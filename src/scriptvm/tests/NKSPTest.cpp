@@ -1254,6 +1254,46 @@ end on
         .expectExitResultFinal = false
     });
 
+    //TODO: the following are unary '+' operator tests which should be moved to their own function (lazy me).
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(+54)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 54
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $foo := +54
+  exit( $foo )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 54
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(+0.45)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.45
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ~foo := +0.29
+  exit( ~foo )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.29
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif

@@ -906,6 +906,9 @@ unary_expr:
     | functioncall  {
         $$ = $1;
     }
+    | '+' unary_expr  {
+        $$ = $2;
+    }
     | '-' unary_expr  {
         $$ = new Neg($2);
     }
