@@ -230,6 +230,24 @@ namespace LinuxSampler {
         std::map<String,vmint> builtInConstIntVariables() OVERRIDE;
 
         /**
+         * Returns all built-in constant real number (floating point) script
+         * variables, which are constant and their final data is already
+         * available at parser time and won't change during runtime. Providing
+         * your built-in constants this way may lead to performance benefits
+         * compared to using other ways of providing built-in variables, because
+         * the script parser can perform optimizations when the script is
+         * refering to such constants.
+         *
+         * This type of built-in variable can only be read, but not be altered
+         * by scripts. This method returns a STL map, where the map's key is
+         * the variable name and the map's value is the final constant data.
+         *
+         * This method is re-implemented by deriving classes to add more use
+         * case specific built-in constant real numbers.
+         */
+        std::map<String,vmfloat> builtInConstRealVariables() OVERRIDE;
+
+        /**
          * Returns all built-in dynamic variables. This method returns a STL
          * map, where the map's key is the dynamic variable's name and the
          * map's value is the pointer to the actual object implementing the
@@ -317,6 +335,21 @@ namespace LinuxSampler {
         class CoreVMFunction_sort* m_fnSort;
         class CoreVMFunction_int_to_real* m_fnIntToReal;
         class CoreVMFunction_real_to_int* m_fnRealToInt;
+        class CoreVMFunction_round* m_fnRound;
+        class CoreVMFunction_ceil* m_fnCeil;
+        class CoreVMFunction_floor* m_fnFloor;
+        class CoreVMFunction_sqrt* m_fnSqrt;
+        class CoreVMFunction_log* m_fnLog;
+        class CoreVMFunction_log2* m_fnLog2;
+        class CoreVMFunction_log10* m_fnLog10;
+        class CoreVMFunction_exp* m_fnExp;
+        class CoreVMFunction_pow* m_fnPow;
+        class CoreVMFunction_sin* m_fnSin;
+        class CoreVMFunction_cos* m_fnCos;
+        class CoreVMFunction_tan* m_fnTan;
+        class CoreVMFunction_asin* m_fnAsin;
+        class CoreVMFunction_acos* m_fnAcos;
+        class CoreVMFunction_atan* m_fnAtan;
         class CoreVMDynVar_NKSP_REAL_TIMER* m_varRealTimer;
         class CoreVMDynVar_NKSP_PERF_TIMER* m_varPerfTimer;
     };

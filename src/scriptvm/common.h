@@ -1020,7 +1020,8 @@ namespace LinuxSampler {
          */
         virtual bool modifiesArg(vmint iArg) const = 0;
 
-        /**
+        /** @brief Parse-time check of function arguments.
+         *
          * This method is called by the parser to let the built-in function
          * perform its own, individual parse time checks on the arguments to be
          * passed to the built-in function. So this method is the place for
@@ -1524,9 +1525,16 @@ namespace LinuxSampler {
 
         /**
          * Returns a variable name indexed map of all built-in constant script
-         * variables, which never change their value at runtime.
+         * variables of integer type, which never change their value at runtime.
          */
         virtual std::map<String,vmint> builtInConstIntVariables() = 0;
+
+        /**
+         * Returns a variable name indexed map of all built-in constant script
+         * variables of real number (floating point) type, which never change
+         * their value at runtime.
+         */
+        virtual std::map<String,vmfloat> builtInConstRealVariables() = 0;
 
         /**
          * Returns a variable name indexed map of all built-in dynamic variables,

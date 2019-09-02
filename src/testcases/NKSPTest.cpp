@@ -150,6 +150,66 @@ void NKSPTest::testNKSPBuiltInIntFunction() {
     testBuiltInIntFunction();
 }
 
+void NKSPTest::testNKSPBuiltInRoundFunction() {
+    testBuiltInRoundFunction();
+}
+
+void NKSPTest::testNKSPBuiltInCeilFunction() {
+    testBuiltInCeilFunction();
+}
+
+void NKSPTest::testNKSPBuiltInFloorFunction() {
+    testBuiltInFloorFunction();
+}
+
+void NKSPTest::testNKSPBuiltInSqrtFunction() {
+    testBuiltInSqrtFunction();
+}
+
+void NKSPTest::testNKSPBuiltInLogFunction() {
+    testBuiltInLogFunction();
+}
+
+void NKSPTest::testNKSPBuiltInLog2Function() {
+    testBuiltInLog2Function();
+}
+
+void NKSPTest::testNKSPBuiltInLog10Function() {
+    testBuiltInLog10Function();
+}
+
+void NKSPTest::testNKSPBuiltInExpFunction() {
+    testBuiltInExpFunction();
+}
+
+void NKSPTest::testNKSPBuiltInPowFunction() {
+    testBuiltInPowFunction();
+}
+
+void NKSPTest::testNKSPBuiltInSinFunction() {
+    testBuiltInSinFunction();
+}
+
+void NKSPTest::testNKSPBuiltInCosFunction() {
+    testBuiltInCosFunction();
+}
+
+void NKSPTest::testNKSPBuiltInTanFunction() {
+    testBuiltInTanFunction();
+}
+
+void NKSPTest::testNKSPBuiltInAsinFunction() {
+    testBuiltInAsinFunction();
+}
+
+void NKSPTest::testNKSPBuiltInAcosFunction() {
+    testBuiltInAcosFunction();
+}
+
+void NKSPTest::testNKSPBuiltInAtanFunction() {
+    testBuiltInAtanFunction();
+}
+
 void NKSPTest::testNKSPBuiltInArrayEqualFunction() {
     testBuiltInArrayEqualFunction();
 }

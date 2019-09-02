@@ -982,7 +982,7 @@ bool CoreVMFunction_sort::acceptsArgType(vmint iArg, ExprType_t type) const {
 // use std sort algorithms on our arrays. It might look a bit more complicated
 // than it ought to be, but there is one reason for the large amount of
 // 'adapter' code below: the STL std algorithms rely on 'lvalues' to do their
-// e.g. sorting) jobs, that is they expect containers to have 'localizeable'
+// (e.g. sorting) jobs, that is they expect containers to have 'localizeable'
 // data which essentially means their data should reside somewhere in memory and
 // directly be accessible (readable and writable) there, which is not the case
 // with our VM interfaces which actually always require virtual getter and
@@ -1315,6 +1315,384 @@ VMFnResult* CoreVMFunction_int_to_real::exec(VMFnArgs* args) {
     return successResult({
         .value = vmfloat(i),
         .unitFactor = intExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  round()
+
+StdUnit_t CoreVMFunction_round::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_round::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_round::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::roundf(f);
+    else
+        f = ::round(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  ceil()
+
+StdUnit_t CoreVMFunction_ceil::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_ceil::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_ceil::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::ceilf(f);
+    else
+        f = ::ceil(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  floor()
+
+StdUnit_t CoreVMFunction_floor::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_floor::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_floor::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::floorf(f);
+    else
+        f = ::floor(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  sqrt()
+
+StdUnit_t CoreVMFunction_sqrt::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_sqrt::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_sqrt::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::sqrtf(f);
+    else
+        f = ::sqrt(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  log()
+
+StdUnit_t CoreVMFunction_log::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_log::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_log::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::logf(f);
+    else
+        f = ::log(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  log2()
+
+StdUnit_t CoreVMFunction_log2::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_log2::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_log2::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::log2f(f);
+    else
+        f = ::log2(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  log10()
+
+StdUnit_t CoreVMFunction_log10::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_log10::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_log10::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::log10f(f);
+    else
+        f = ::log10(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  exp()
+
+StdUnit_t CoreVMFunction_exp::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_exp::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_exp::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::expf(f);
+    else
+        f = ::exp(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  pow()
+
+bool CoreVMFunction_pow::acceptsArgUnitType(vmint iArg, StdUnit_t type) const {
+    if (iArg == 0)
+        return true;
+    else
+        return type == VM_NO_UNIT;
+}
+
+bool CoreVMFunction_pow::acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const {
+    return iArg == 0;
+}
+
+StdUnit_t CoreVMFunction_pow::returnUnitType(VMFnArgs* args) {
+    // pow() only allows unit for its 1st argument
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_pow::returnsFinal(VMFnArgs* args) {
+    // pow() only allows 'final'ness for its 1st argument
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_pow::exec(VMFnArgs* args) {
+    VMRealExpr* arg0 = args->arg(0)->asReal();
+    VMRealExpr* arg1 = args->arg(1)->asReal();
+    vmfloat a = arg0->evalReal();
+    vmfloat b = arg1->evalReal();
+    if (sizeof(vmfloat) == sizeof(float)) {
+        return successResult({
+            .value = ::powf(a,b),
+            .unitFactor = arg0->unitFactor()
+        });
+    } else {
+        return successResult({
+            .value = ::pow(a,b),
+            .unitFactor = arg0->unitFactor()
+        });
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  sin()
+
+StdUnit_t CoreVMFunction_sin::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_sin::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_sin::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::sinf(f);
+    else
+        f = ::sin(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  cos()
+
+StdUnit_t CoreVMFunction_cos::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_cos::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_cos::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::cosf(f);
+    else
+        f = ::cos(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  tan()
+
+StdUnit_t CoreVMFunction_tan::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_tan::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_tan::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::tanf(f);
+    else
+        f = ::tan(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  asin()
+
+StdUnit_t CoreVMFunction_asin::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_asin::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_asin::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::asinf(f);
+    else
+        f = ::asin(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  acos()
+
+StdUnit_t CoreVMFunction_acos::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_acos::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_acos::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::acosf(f);
+    else
+        f = ::acos(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
+    });
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  atan()
+
+StdUnit_t CoreVMFunction_atan::returnUnitType(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->unitType();
+}
+
+bool CoreVMFunction_atan::returnsFinal(VMFnArgs* args) {
+    return args->arg(0)->asNumber()->isFinal();
+}
+
+VMFnResult* CoreVMFunction_atan::exec(VMFnArgs* args) {
+    VMRealExpr* realExpr = args->arg(0)->asReal();
+    vmfloat f = realExpr->evalReal();
+    if (sizeof(vmfloat) == sizeof(float))
+        f = ::atanf(f);
+    else
+        f = ::atan(f);
+    return successResult({
+        .value = f,
+        .unitFactor = realExpr->unitFactor()
     });
 }
 

@@ -1883,6 +1883,17 @@ void ParserContext::registerBuiltInConstIntVariables(const std::map<String,vmint
     }
 }
 
+void ParserContext::registerBuiltInConstRealVariables(const std::map<String,vmfloat>& vars) {
+    for (std::map<String,vmfloat>::const_iterator it = vars.begin();
+         it != vars.end(); ++it)
+    {
+        ConstRealVariableRef ref = new ConstRealVariable({
+            .value = it->second
+        });
+        vartable[it->first] = ref;
+    }
+}
+
 void ParserContext::registerBuiltInIntVariables(const std::map<String,VMIntPtr*>& vars) {
     for (std::map<String,VMIntPtr*>::const_iterator it = vars.begin();
          it != vars.end(); ++it)

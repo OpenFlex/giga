@@ -982,6 +982,7 @@ public:
     VMEventHandler* eventHandler(uint index) OVERRIDE;
     VMEventHandler* eventHandlerByName(const String& name) OVERRIDE;
     void registerBuiltInConstIntVariables(const std::map<String,vmint>& vars);
+    void registerBuiltInConstRealVariables(const std::map<String,vmfloat>& vars);
     void registerBuiltInIntVariables(const std::map<String,VMIntPtr*>& vars);
     void registerBuiltInIntArrayVariables(const std::map<String,VMInt8Array*>& vars);
     void registerBuiltInDynVariables(const std::map<String,VMDynVar*>& vars);

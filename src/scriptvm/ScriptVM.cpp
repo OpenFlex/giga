@@ -170,6 +170,21 @@ namespace LinuxSampler {
         m_fnSort = new CoreVMFunction_sort;
         m_fnIntToReal = new CoreVMFunction_int_to_real;
         m_fnRealToInt = new CoreVMFunction_real_to_int;
+        m_fnRound = new CoreVMFunction_round;
+        m_fnCeil = new CoreVMFunction_ceil;
+        m_fnFloor = new CoreVMFunction_floor;
+        m_fnSqrt = new CoreVMFunction_sqrt;
+        m_fnLog = new CoreVMFunction_log;
+        m_fnLog2 = new CoreVMFunction_log2;
+        m_fnLog10 = new CoreVMFunction_log10;
+        m_fnExp = new CoreVMFunction_exp;
+        m_fnPow = new CoreVMFunction_pow;
+        m_fnSin = new CoreVMFunction_sin;
+        m_fnCos = new CoreVMFunction_cos;
+        m_fnTan = new CoreVMFunction_tan;
+        m_fnAsin = new CoreVMFunction_asin;
+        m_fnAcos = new CoreVMFunction_acos;
+        m_fnAtan = new CoreVMFunction_atan;
     }
 
     ScriptVM::~ScriptVM() {
@@ -191,6 +206,21 @@ namespace LinuxSampler {
         delete m_fnSort;
         delete m_fnIntToReal;
         delete m_fnRealToInt;
+        delete m_fnRound;
+        delete m_fnCeil;
+        delete m_fnFloor;
+        delete m_fnSqrt;
+        delete m_fnLog;
+        delete m_fnLog2;
+        delete m_fnLog10;
+        delete m_fnExp;
+        delete m_fnPow;
+        delete m_fnSin;
+        delete m_fnCos;
+        delete m_fnTan;
+        delete m_fnAsin;
+        delete m_fnAcos;
+        delete m_fnAtan;
         delete m_varRealTimer;
         delete m_varPerfTimer;
     }
@@ -205,6 +235,7 @@ namespace LinuxSampler {
         //printf("parserCtx=0x%lx\n", (uint64_t)context);
 
         context->registerBuiltInConstIntVariables( builtInConstIntVariables() );
+        context->registerBuiltInConstRealVariables( builtInConstRealVariables() );
         context->registerBuiltInIntVariables( builtInIntVariables() );
         context->registerBuiltInIntArrayVariables( builtInIntArrayVariables() );
         context->registerBuiltInDynVariables( builtInDynamicVariables() );
@@ -333,6 +364,21 @@ namespace LinuxSampler {
         else if (name == "real") return m_fnIntToReal;
         else if (name == "real_to_int") return m_fnRealToInt;
         else if (name == "int") return m_fnRealToInt;
+        else if (name == "round") return m_fnRound;
+        else if (name == "ceil") return m_fnCeil;
+        else if (name == "floor") return m_fnFloor;
+        else if (name == "sqrt") return m_fnSqrt;
+        else if (name == "log") return m_fnLog;
+        else if (name == "log2") return m_fnLog2;
+        else if (name == "log10") return m_fnLog10;
+        else if (name == "exp") return m_fnExp;
+        else if (name == "pow") return m_fnPow;
+        else if (name == "sin") return m_fnSin;
+        else if (name == "cos") return m_fnCos;
+        else if (name == "tan") return m_fnTan;
+        else if (name == "asin") return m_fnAsin;
+        else if (name == "acos") return m_fnAcos;
+        else if (name == "atan") return m_fnAtan;
         return NULL;
     }
 
@@ -371,6 +417,15 @@ namespace LinuxSampler {
         m["$NI_CB_TYPE_NOTE"] = VM_EVENT_HANDLER_NOTE;
         m["$NI_CB_TYPE_RELEASE"] = VM_EVENT_HANDLER_RELEASE;
         m["$NI_CB_TYPE_CONTROLLER"] = VM_EVENT_HANDLER_CONTROLLER;
+
+        return m;
+    }
+
+    std::map<String,vmfloat> ScriptVM::builtInConstRealVariables() {
+        std::map<String,vmfloat> m;
+
+        m["~NI_MATH_PI"] = M_PI;
+        m["~NI_MATH_E"] = M_E;
 
         return m;
     }
