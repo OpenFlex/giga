@@ -49,7 +49,7 @@ protected:
 #define StringLiteralToken(s) SourceToken(SourceToken::STRING_LITERAL, s)
 #define CommentToken(s) SourceToken(SourceToken::COMMENT, s)
 #define PreprocessorToken(s) SourceToken(SourceToken::PREPROCESSOR, s)
-#define MetrixPrefixToken(s) SourceToken(SourceToken::METRIC_PREFIX, s)
+#define MetricPrefixToken(s) SourceToken(SourceToken::METRIC_PREFIX, s)
 #define StdUnitToken(s) SourceToken(SourceToken::STANDARD_UNIT, s)
 #define OtherToken(s) SourceToken(SourceToken::OTHER, s)
 

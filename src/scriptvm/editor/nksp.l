@@ -71,8 +71,8 @@ static int countNewLineChars(const char* txt) {
 
 DIGIT    [0-9]
 ID       [a-zA-Z][a-zA-Z0-9_]*
-METRIC   (k|h|da|d|c|m|u)
-UNIT     (s|Hz|B)
+METRIC   (k|h|(da)|d|c|m|u)
+UNIT     (s|(Hz)|B)
 END_ID   on|while|if|select|function|synchronized
 
 %%
@@ -100,13 +100,13 @@ END_ID   on|while|if|select|function|synchronized
 }
 
 <METRIC>{METRIC}{1,2} {
-    yyextra->token = MetrixPrefixToken(yytext);
+    yyextra->token = MetricPrefixToken(yytext);
     yy_pop_state(yyscanner);
     return yyextra->token.baseType;
 }
 
 <METRIC>{METRIC}{1,2}/{UNIT} {
-    yyextra->token = MetrixPrefixToken(yytext);
+    yyextra->token = MetricPrefixToken(yytext);
     yy_pop_state(yyscanner);
     yy_push_state(UNIT, yyscanner);
     return yyextra->token.baseType;
