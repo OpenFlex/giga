@@ -207,6 +207,10 @@ Version SVN trunk (?)
       "sin()", "cos()", "tan()", "asin()", "acos()", "atan()".
     - Added NKSP test cases for unary '+' operator.
 
+  * SFZ format engine:
+    - Fixed support for regions with loccN/hiccN conditions on more than one
+      MIDI controller.
+
 Version 2.1.1 (27 Jul 2019)
 
   * Real-time instrument scripts:
