@@ -224,11 +224,11 @@ struct VariableDecl {
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
-    bool isFinal;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
+    bool isFinal;
 };
 
 class Variable : virtual public VMVariable, virtual public Expression {
@@ -279,18 +279,18 @@ public:
 typedef Ref<RealVariable,Node> RealVariableRef;
 
 struct IntVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
+    // additions for RealVarDef
+    vmint value = 0; //NOTE: sequence matters! Since this is usually initialized with VMIntExpr::evalInt() it should be before member unitFactor, since the latter is usually initialized with VMIntExpr::unitFactor() which does not evaluate the expression.
+    vmfloat unitFactor = VM_NO_FACTOR;
     // copied from VariableDecl
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
-    bool isFinal;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
-    // additions for RealVarDef
-    vmint value = 0; //NOTE: sequence matters! Since this is usually initialized with VMIntExpr::evalInt() it should be before member unitFactor, since the latter is usually initialized with VMIntExpr::unitFactor() which does not evaluate the expression.
-    vmfloat unitFactor = VM_NO_FACTOR;
+    bool isFinal;
 };
 
 class ConstIntVariable FINAL : public IntVariable {
@@ -306,18 +306,18 @@ public:
 typedef Ref<ConstIntVariable,Node> ConstIntVariableRef;
 
 struct RealVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
+    // additions for RealVarDef
+    vmfloat value = vmfloat(0); //NOTE: sequence matters! Since this is usually initialized with VMRealExpr::evalReal() it should be before member unitFactor, since the latter is usually initialized with VMRealExpr::unitFactor() which does not evaluate the expression.
+    vmfloat unitFactor = VM_NO_FACTOR;
     // copied from VariableDecl
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
-    bool isFinal;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
-    // additions for RealVarDef
-    vmfloat value = vmfloat(0); //NOTE: sequence matters! Since this is usually initialized with VMRealExpr::evalReal() it should be before member unitFactor, since the latter is usually initialized with VMRealExpr::unitFactor() which does not evaluate the expression.
-    vmfloat unitFactor = VM_NO_FACTOR;
+    bool isFinal;
 };
 
 class ConstRealVariable FINAL : public RealVariable {

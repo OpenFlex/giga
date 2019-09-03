@@ -519,7 +519,11 @@ statement:
             if (!expr->isConstExpr()) {
                 PARSE_ERR(@5, (String("Assignment to const real number variable '") + name + "' requires const expression.").c_str());
             }
-            ConstRealVariableRef var = new ConstRealVariable({
+            ConstRealVariableRef var = new ConstRealVariable(
+                #if defined(__GNUC__) && !defined(__clang__)
+                (const RealVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
+                #endif
+            { 
                 .value = (expr->isConstExpr()) ? expr->evalReal() : vmfloat(0),
                 .unitFactor = (expr->isConstExpr()) ? expr->unitFactor() : VM_NO_FACTOR,
                 .unitType = expr->unitType(),
@@ -534,7 +538,11 @@ statement:
             if (!expr->isConstExpr()) {
                 PARSE_ERR(@5, (String("Assignment to const integer variable '") + name + "' requires const expression.").c_str());
             }
-            ConstIntVariableRef var = new ConstIntVariable({
+            ConstIntVariableRef var = new ConstIntVariable(
+                #if defined(__GNUC__) && !defined(__clang__)
+                (const IntVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
+                #endif
+            {
                 .value = (expr->isConstExpr()) ? expr->evalInt() : 0,
                 .unitFactor = (expr->isConstExpr()) ? expr->unitFactor() : VM_NO_FACTOR,
                 .unitType = expr->unitType(),

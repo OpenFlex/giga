@@ -1038,7 +1038,7 @@ template<class T_array, // T_array is either VMIntArrayExpr or VMRealArrayExpr
          class T_accessor> // T_accessor is either IntArrayAccessor or RealArrayAccessor
 class ArrElemRef : protected ArrElemPOD<T_array> {
 public:
-    typedef ScalarNmbrVal<T_value> ScalarNmbrVal;
+    typedef ::LinuxSampler::ScalarNmbrVal<T_value> ScalarNmbrVal; // GCC 8.x requires this very detailed form of typedef (that is ::LinuxSampler:: as prefix), IMO a GCC bug
 
     inline ArrElemRef(T_array* a, vmint index) {
         this->m_array = a;
@@ -1131,7 +1131,7 @@ class ArrExprIter : public ArrElemPOD<T_array> {
 public:
     typedef std::random_access_iterator_tag iterator_category;
     typedef ssize_t difference_type;
-    typedef ArrElemRef<T_array, T_value, T_accessor> ArrElemRef;
+    typedef ::LinuxSampler::ArrElemRef<T_array, T_value, T_accessor> ArrElemRef; // GCC 8.x requires this very detailed form of typedef (that is ::LinuxSampler:: as prefix), IMO a GCC bug
     typedef ArrElemRef reference; // type used by STL for access by reference
     typedef void pointer; // type used by STL for -> operator result, we don't use that operator at all so just void it
     typedef ScalarNmbrVal<T_value> value_type; // type used by STL for temporary values
@@ -1212,8 +1212,8 @@ typedef ArrExprIter<VMIntArrayExpr,vmint,IntArrayAccessor> IntArrExprIter;
 typedef ArrExprIter<VMRealArrayExpr,vmfloat,RealArrayAccessor> RealArrExprIter;
 
 // intentionally not a template function to avoid potential clashes with other (i.e. system's) swap() functions
-static inline void swap(IntArrExprIter::ArrElemRef a,
-                        IntArrExprIter::ArrElemRef b)
+inline void swap(IntArrExprIter::ArrElemRef a,
+                 IntArrExprIter::ArrElemRef b)
 {
     vmint valueA = a.getPrimValue();
     vmint valueB = b.getPrimValue();
@@ -1226,8 +1226,8 @@ static inline void swap(IntArrExprIter::ArrElemRef a,
 }
 
 // intentionally not a template function to avoid potential clashes with other (i.e. system's) swap() functions
-static inline void swap(RealArrExprIter::ArrElemRef a,
-                        RealArrExprIter::ArrElemRef b)
+inline void swap(RealArrExprIter::ArrElemRef a,
+                 RealArrExprIter::ArrElemRef b)
 {
     vmfloat valueA = a.getPrimValue();
     vmfloat valueB = b.getPrimValue();

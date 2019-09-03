@@ -705,7 +705,6 @@ IntVariable::IntVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
-        .isFinal = decl.isFinal,
         .elements = decl.elements,
         .memPos = (
             (!decl.ctx) ? 0 :
@@ -719,7 +718,8 @@ IntVariable::IntVariable(const VariableDecl& decl) :
                     postfixInc(decl.ctx->polyphonicUnitFactorCount, decl.elements) :
                     postfixInc(decl.ctx->globalUnitFactorCount, decl.elements)
         ),
-        .unitType = decl.unitType
+        .unitType = decl.unitType,
+        .isFinal = decl.isFinal,
     }),
     Unit(decl.unitType)
 {
@@ -761,7 +761,6 @@ RealVariable::RealVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
-        .isFinal = decl.isFinal,
         .elements = decl.elements,
         .memPos = (
             (!decl.ctx) ? 0 :
@@ -775,7 +774,8 @@ RealVariable::RealVariable(const VariableDecl& decl) :
                     postfixInc(decl.ctx->polyphonicUnitFactorCount, decl.elements) :
                     postfixInc(decl.ctx->globalUnitFactorCount, decl.elements)
         ),
-        .unitType = decl.unitType
+        .unitType = decl.unitType,
+        .isFinal = decl.isFinal,
     }),
     Unit(decl.unitType)
 {
@@ -817,11 +817,11 @@ ConstIntVariable::ConstIntVariable(const IntVarDef& def) :
         .ctx = def.ctx,
         .isPolyphonic = false,
         .isConst = true,
-        .isFinal = def.isFinal,
         .elements = 1,
         .memPos = def.memPos,
         .unitFactorMemPos = def.unitFactorMemPos,
-        .unitType = def.unitType
+        .unitType = def.unitType,
+        .isFinal = def.isFinal,
     }),
     Unit(def.unitType),
     value(def.value), unitPrefixFactor(def.unitFactor)
@@ -853,11 +853,11 @@ ConstRealVariable::ConstRealVariable(const RealVarDef& def) :
         .ctx = def.ctx,
         .isPolyphonic = false,
         .isConst = true,
-        .isFinal = def.isFinal,
         .elements = 1,
         .memPos = def.memPos,
         .unitFactorMemPos = def.unitFactorMemPos,
-        .unitType = def.unitType
+        .unitType = def.unitType,
+        .isFinal = def.isFinal,
     }),
     Unit(def.unitType),
     value(def.value), unitPrefixFactor(def.unitFactor)
@@ -882,11 +882,11 @@ BuiltInIntVariable::BuiltInIntVariable(const String& name, VMIntPtr* ptr) :
         .ctx = NULL,
         .isPolyphonic = false,
         .isConst = false, // may or may not be modifyable though!
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     }),
     Unit(VM_NO_UNIT),
     name(name), ptr(ptr)
@@ -913,11 +913,11 @@ PolyphonicIntVariable::PolyphonicIntVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = true,
         .isConst = decl.isConst,
-        .isFinal = decl.isFinal,
         .elements = 1,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = decl.unitType
+        .unitType = decl.unitType,
+        .isFinal = decl.isFinal,
     }),
     Unit(decl.unitType)
 {
@@ -933,11 +933,11 @@ PolyphonicRealVariable::PolyphonicRealVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = true,
         .isConst = decl.isConst,
-        .isFinal = decl.isFinal,
         .elements = 1,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = decl.unitType
+        .unitType = decl.unitType,
+        .isFinal = decl.isFinal,
     }),
     Unit(decl.unitType)
 {
@@ -953,11 +953,11 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size) :
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = false,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
     values.resize(size);
@@ -974,11 +974,11 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size,
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = _bConst,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
     this->values.resize(size);
@@ -997,11 +997,11 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, bool bConst) :
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = bConst,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
 }
@@ -1045,11 +1045,11 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size) :
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = false,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
     values.resize(size);
@@ -1066,11 +1066,11 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size,
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = _bConst,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
     this->values.resize(size);
@@ -1089,11 +1089,11 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, bool bConst) :
         .ctx = ctx,
         .isPolyphonic = false,
         .isConst = bConst,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     })
 {
 }
@@ -1158,15 +1158,15 @@ IntArrayElement::IntArrayElement(IntArrayExprRef array, IntExprRef arrayIndex) :
         .ctx = NULL,
         .isPolyphonic = (array) ? array->isPolyphonic() : false,
         .isConst = (array) ? array->isConstExpr() : false,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     }),
     Unit(VM_NO_UNIT),
     array(array), index(arrayIndex), currentIndex(-1)
-{    
+{
 }
 
 void IntArrayElement::assign(Expression* expr) {
@@ -1209,11 +1209,11 @@ RealArrayElement::RealArrayElement(RealArrayExprRef array, IntExprRef arrayIndex
         .ctx = NULL,
         .isPolyphonic = (array) ? array->isPolyphonic() : false,
         .isConst = (array) ? array->isConstExpr() : false,
-        .isFinal = false,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT
+        .unitType = VM_NO_UNIT,
+        .isFinal = false,
     }),
     Unit(VM_NO_UNIT),
     array(array), index(arrayIndex), currentIndex(-1)
@@ -1267,8 +1267,8 @@ StringVariable::StringVariable(ParserContext* ctx) :
 StringVariable::StringVariable(ParserContext* ctx, bool bConst) :
     Variable({
         .ctx = ctx,
+        .isConst = bConst,
         .memPos = 0,
-        .isConst = bConst
     })
 {
 }
