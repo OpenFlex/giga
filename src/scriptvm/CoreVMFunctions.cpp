@@ -331,13 +331,13 @@ VMFnResult* CoreVMFunction_abs::exec(VMFnArgs* args) {
     if (arg->exprType() == REAL_EXPR) {
         VMRealExpr* expr = arg->asReal();
         return successRealResult({
-            .value = ::fabs(expr->evalReal()),
+            .value = static_cast<vmfloat>(::fabs(expr->evalReal())),
             .unitFactor = expr->unitFactor()
         });
     } else {
         VMIntExpr* expr = arg->asInt();
         return successIntResult({
-            .value = ::abs(expr->evalInt()),
+            .value = std::abs(expr->evalInt()),
             .unitFactor = expr->unitFactor()
         });
     }
@@ -1546,7 +1546,7 @@ VMFnResult* CoreVMFunction_pow::exec(VMFnArgs* args) {
         });
     } else {
         return successResult({
-            .value = ::pow(a,b),
+            .value = static_cast<vmfloat>(::pow(a,b)),
             .unitFactor = arg0->unitFactor()
         });
     }
