@@ -4,7 +4,7 @@
 #define TEST_ASSERT CPPUNIT_ASSERT
 #define NO_MAIN 1
 #define SILENT_TEST 1
-#include "../scriptvm/tests/NKSPTest.cpp"
+#include "../scriptvm/tests/NKSPCoreLangTest.cpp"
 
 CPPUNIT_TEST_SUITE_REGISTRATION(NKSPTest);
 
