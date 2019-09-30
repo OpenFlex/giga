@@ -111,8 +111,7 @@ namespace LinuxSampler {
                         iLevel = (FlipPhase) ? 0 : intLimit >> 1;
                         break;
                     case start_level_mid:
-                        if (FlipPhase) c = -c; // wave should go down
-                        iLevel = intLimit >> 2;
+                        iLevel = (FlipPhase) ? intLimit / 4 * 3 : intLimit >> 2;
                         break;
                     case start_level_min:
                         iLevel = (FlipPhase) ? intLimit >> 1 : 0;

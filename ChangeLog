@@ -207,6 +207,10 @@ Version SVN trunk (?)
       "sin()", "cos()", "tan()", "asin()", "acos()", "atan()".
     - Added NKSP test cases for unary '+' operator.
 
+  * GigaStudio/Gigasampler format engine:
+    - LFOTriangleIntMath and LFOTriangleIntAbsMath: Fixed FlipPhase=true
+      behaviour for start_level_mid.
+
   * SFZ format engine:
     - Fixed support for regions with loccN/hiccN conditions on more than one
       MIDI controller.
