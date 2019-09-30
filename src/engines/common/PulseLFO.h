@@ -31,7 +31,7 @@ namespace LinuxSampler {
      * This is a pulse Low Frequency Oscillator which uses pure integer
      * math (without branches) to synthesize the pulse wave.
      */
-    template<range_type_t RANGE, int WIDTH /* in permilles */>
+    template<LFO::range_type_t RANGE, int WIDTH /* in permilles */>
     class PulseLFO : public LFOBase<RANGE> {
         public:
 
@@ -50,7 +50,7 @@ namespace LinuxSampler {
              */
             inline float render() {
                 uiLevel += c;
-                if (RANGE == range_unsigned)
+                if (RANGE == LFO::range_unsigned)
                     return uiLevel <= width ? normalizer : 0;
                 else /* signed range */
                     return uiLevel <= width ? normalizer : -normalizer;
@@ -99,7 +99,7 @@ namespace LinuxSampler {
                 uiLevel = 0;
             }
             
-            virtual void trigger(float Frequency, start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
+            virtual void trigger(float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
                 trigger(Frequency, InternalDepth, ExtControlDepth, WIDTH / 10.0f, SampleRate);
             }
             
@@ -162,7 +162,7 @@ namespace LinuxSampler {
             float normalizer;
     };
     
-    template<range_type_t RANGE>
+    template<LFO::range_type_t RANGE>
     class SquareLFO : public PulseLFO<RANGE, 500> {
         public:
             SquareLFO(float Max) : PulseLFO<RANGE, 500>::PulseLFO(Max) { }

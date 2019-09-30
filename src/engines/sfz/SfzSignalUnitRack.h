@@ -238,7 +238,7 @@ namespace LinuxSampler { namespace sfz {
         public:
             virtual float Render() = 0;
             virtual void Update(const uint16_t& ExtControlValue) = 0;
-            virtual void Trigger(float Frequency, start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) = 0;
+            virtual void Trigger(float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) = 0;
             virtual void SetPhase(float phase) = 0;
             virtual void SetFrequency(float Frequency, unsigned int SampleRate) = 0;
     };
@@ -252,7 +252,7 @@ namespace LinuxSampler { namespace sfz {
             virtual void Update(const uint16_t& ExtControlValue) { T::updateByMIDICtrlValue(ExtControlValue); }
             
             virtual void Trigger (
-                float Frequency, start_level_t StartLevel, uint16_t InternalDepth,
+                float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth,
                 uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate
             ) {
                 T::trigger(Frequency, StartLevel, InternalDepth, ExtControlDepth, FlipPhase, SampleRate);
@@ -320,13 +320,13 @@ namespace LinuxSampler { namespace sfz {
         protected:
             FixedArray<AbstractLfo*> lfos;
             LfoBase<LFOSigned>                       lfo0; // triangle
-            LfoBase<SineLFO<range_signed> >          lfo1; // sine
-            LfoBase<PulseLFO<range_unsigned, 750> >  lfo2; // pulse 75%
-            LfoBase<SquareLFO<range_signed> >        lfo3; // square
-            LfoBase<PulseLFO<range_unsigned, 250> >  lfo4; // pulse 25%
-            LfoBase<PulseLFO<range_unsigned, 125> >  lfo5; // pulse 12,5%
-            LfoBase<SawLFO<range_unsigned, true> >   lfo6; // saw up
-            LfoBase<SawLFO<range_unsigned, false> >  lfo7; // saw down
+            LfoBase<SineLFO<LFO::range_signed> >          lfo1; // sine
+            LfoBase<PulseLFO<LFO::range_unsigned, 750> >  lfo2; // pulse 75%
+            LfoBase<SquareLFO<LFO::range_signed> >        lfo3; // square
+            LfoBase<PulseLFO<LFO::range_unsigned, 250> >  lfo4; // pulse 25%
+            LfoBase<PulseLFO<LFO::range_unsigned, 125> >  lfo5; // pulse 12,5%
+            LfoBase<SawLFO<LFO::range_unsigned, true> >   lfo6; // saw up
+            LfoBase<SawLFO<LFO::range_unsigned, false> >  lfo7; // saw down
             
             
         public:

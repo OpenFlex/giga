@@ -28,7 +28,7 @@ namespace LinuxSampler {
 
     /** @brief sine LFO
      */
-    template<range_type_t RANGE>
+    template<LFO::range_type_t RANGE>
     class SineLFO : public LFOBase<RANGE> {
         public:
 
@@ -47,7 +47,7 @@ namespace LinuxSampler {
              */
             inline float render() {
                 uiLevel += c;
-                if (RANGE == range_unsigned)
+                if (RANGE == LFO::range_unsigned)
                     return normalizer * (sin(c2 * (float)uiLevel) + 1.0f);
                 else /* signed range */
                     return normalizer * sin(c2 * (float)uiLevel);
@@ -63,7 +63,7 @@ namespace LinuxSampler {
 
                 //const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
                 const float max = (this->InternalDepth + ExtControlValue * this->ExtControlDepthCoeff) * this->ScriptDepthFactor;
-                if (RANGE == range_unsigned) {
+                if (RANGE == LFO::range_unsigned) {
                     normalizer = max / 2.0f;
                 } else { // signed range
                     normalizer = max;
@@ -83,7 +83,7 @@ namespace LinuxSampler {
              * @param SampleRate      - current sample rate of the engines
              *                          audio output signal
              */
-            virtual void trigger(float Frequency, start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
+            virtual void trigger(float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
                 this->Frequency            = Frequency;
                 this->InternalDepth        = (InternalDepth / 1200.0f) * this->Max;
                 this->ExtControlDepthCoeff = (((float) ExtControlDepth / 1200.0f) / 127.0f) * this->Max;

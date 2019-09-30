@@ -151,7 +151,7 @@ namespace LinuxSampler { namespace sf2 {
             
         trigger (
             pVoice->pRegion->GetFreqModLfo(pVoice->pPresetRegion),
-            start_level_min,
+            LFO::start_level_min,
             1, 0, false, samplerate
         );
         updateByMIDICtrlValue(0);
@@ -177,7 +177,7 @@ namespace LinuxSampler { namespace sf2 {
             
         trigger (
             pVoice->pRegion->GetFreqVibLfo(pVoice->pPresetRegion),
-            start_level_min,
+            LFO::start_level_min,
             pVoice->pRegion->GetVibLfoToPitch(pVoice->pPresetRegion),
             0, false, samplerate
         );

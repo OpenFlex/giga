@@ -31,7 +31,7 @@ namespace LinuxSampler {
      * This is a triangle Low Frequency Oscillator which uses pure integer
      * math (without branches) to synthesize the triangular wave.
      */
-    template<range_type_t RANGE>
+    template<LFO::range_type_t RANGE>
     class LFOTriangleIntAbsMath : public LFOTriangleIntMath<RANGE> {
         public:
             /**
@@ -49,7 +49,7 @@ namespace LinuxSampler {
              */
             inline float render() {
                 this->iLevel += this->c;
-                if (RANGE == range_unsigned)
+                if (RANGE == LFO::range_unsigned)
                     return this->normalizer * (float) (abs(this->iLevel));
                 else /* signed range */
                     return this->normalizer * (float) (abs(this->iLevel)) + this->offset;

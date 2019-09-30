@@ -306,7 +306,7 @@ namespace LinuxSampler { namespace sfz {
         
         lfo.trigger (
             pLfoInfo->freq + suFreqOnCC.GetLevel(),
-            start_level_mid,
+            LFO::start_level_mid,
             1, 0, false, GetSampleRate()
         );
         lfo.updateByMIDICtrlValue(0);
@@ -336,7 +336,7 @@ namespace LinuxSampler { namespace sfz {
         
         pLFO->Trigger (
             pLfoInfo->freq + suFreqOnCC.GetLevel(),
-            start_level_mid,
+            LFO::start_level_mid,
             1, 0, false, GetSampleRate()
         );
         pLFO->Update(0);
