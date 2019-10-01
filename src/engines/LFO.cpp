@@ -10,6 +10,7 @@
 #include "LFO.h"
 #include "common/LFOAll.h"
 #include <type_traits> // for std::is_same
+#include <assert.h>
 
 namespace LinuxSampler {
 
