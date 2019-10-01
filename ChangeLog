@@ -226,6 +226,9 @@ Version SVN trunk (?)
   * GigaStudio/Gigasampler format engine:
     - LFOTriangleIntMath and LFOTriangleIntAbsMath: Fixed FlipPhase=true
       behaviour for start_level_mid.
+    - Changed LFO start levels: LFO1 and LFO2 both to mid, LFO3 to max. start
+      level (see discussion "GigaStudio LFO compatibility" on mailing list
+      from 2019-09-26 for details).
 
   * SFZ format engine:
     - Fixed support for regions with loccN/hiccN conditions on more than one
