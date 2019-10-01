@@ -8,7 +8,8 @@ liblinuxsamplerengineinclude_HEADERS = \
 	Engine.h \
 	EngineChannel.h \
 	FxSend.h \
-	InstrumentManager.h
+	InstrumentManager.h \
+	LFO.h
 
 noinst_LTLIBRARIES = liblinuxsamplerengines.la
 liblinuxsamplerengines_la_SOURCES = \
