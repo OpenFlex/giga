@@ -29,9 +29,9 @@ namespace LinuxSampler {
 
     AbstractVoice::AbstractVoice(SignalUnitRack* pRack): pSignalUnitRack(pRack) {
         pEngineChannel = NULL;
-        pLFO1 = new LFOUnsigned(1.0f);  // amplitude LFO (0..1 range)
-        pLFO2 = new LFOUnsigned(1.0f);  // filter LFO (0..1 range)
-        pLFO3 = new LFOSigned(1200.0f); // pitch LFO (-1200..+1200 range)
+        pLFO1 = new LFOTriangleUnsigned(1.0f);  // amplitude LFO (0..1 range)
+        pLFO2 = new LFOTriangleUnsigned(1.0f);  // filter LFO (0..1 range)
+        pLFO3 = new LFOTriangleSigned(1200.0f); // pitch LFO (-1200..+1200 range)
         PlaybackState = playback_state_end;
         SynthesisMode = 0; // set all mode bits to 0 first
         // select synthesis implementation (asm core is not supported ATM)

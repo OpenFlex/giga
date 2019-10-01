@@ -9,8 +9,8 @@
 
 #include "lfobench.h"
 
-#include "../src/engines/common/LFOSawIntMath.h"
-#include "../src/engines/common/SawLFO.h"
+#include "../src/engines/common/LFOSawIntMathNew.h"
+#include "../src/engines/common/LFOSawIntMathOld.h"
 
 // return value of this benchmark
 // to indicate the best performing solution
@@ -19,11 +19,11 @@
 #define INVALID_RESULT		        -1
 
 #if SIGNED
-LFOSawIntMath<LFO::range_signed>* pSawIntLFO = NULL;
-SawLFO<LFO::range_signed,true>* pSawLFOold = NULL;
+LFOSawIntMathNew<LFO::range_signed>* pSawIntLFO = NULL;
+LFOSawIntMathOld<LFO::range_signed,true>* pSawLFOold = NULL;
 #else // unsigned
-LFOSawIntMath<LFO::range_unsigned>* pSawIntLFO = NULL;
-SawLFO<LFO::range_unsigned,true>* pSawLFOold = NULL;
+LFOSawIntMathNew<LFO::range_unsigned>* pSawIntLFO = NULL;
+LFOSawIntMathOld<LFO::range_unsigned,true>* pSawLFOold = NULL;
 #endif
 
 double saw_new_int_math(smpl_t* pDestinationBuffer, float* pAmp, const int steps, const float frequency) {
@@ -94,11 +94,11 @@ int main() {
     #endif
 
     #if SIGNED
-    pSawIntLFO = new LFOSawIntMath<LFO::range_signed>(MAX);
-    pSawLFOold = new SawLFO<LFO::range_signed,true>(MAX);
+    pSawIntLFO = new LFOSawIntMathNew<LFO::range_signed>(MAX);
+    pSawLFOold = new LFOSawIntMathOld<LFO::range_signed,true>(MAX);
     #else // unsigned
-    pSawIntLFO = new LFOSawIntMath<LFO::range_unsigned>(MAX);
-    pSawLFOold = new SawLFO<LFO::range_unsigned,true>(MAX);
+    pSawIntLFO = new LFOSawIntMathNew<LFO::range_unsigned>(MAX);
+    pSawLFOold = new LFOSawIntMathOld<LFO::range_unsigned,true>(MAX);
     #endif
 
     // output buffer for the calculated sinusoid wave

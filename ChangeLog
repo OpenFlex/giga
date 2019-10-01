@@ -19,6 +19,13 @@ Version SVN trunk (?)
     - Marked class LFOTriangleDiHarmonic as deprecated
       (will be removed in future).
     - Added LFOAll.h which includes all LFO implementation's header files.
+    - Refactored LFO class names and their file names (PulseLFO -> LFOPulse,
+      LFOSawIntMath -> LFOSawIntMathNew, SawLFO -> LFOSawIntMathOld,
+      SineLFO -> LFOSineBuiltinFn, LFOSine -> LFOSineNumericComplexNr,
+      SquareLFO -> LFOSquarePulse and separated the latter to its own header
+      file).
+    - Renamed type LFOSigned -> LFOTriangleSigned.
+    - Renamed type LFOUnsigned -> LFOTriangleUnsigned.
 
   * Real-time instrument scripts:
     - Added method ScriptVM::setExitResultEnabled() which allows to

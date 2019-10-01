@@ -68,9 +68,9 @@ static T* createLFO(LFOPriv* SELF, const LFO::SetupOpt& opt) {
         SELF->lfoClass = lfo_class_sine_signed;
     else if (std::is_same<T,LFOSineUnsigned>::value)
         SELF->lfoClass = lfo_class_sine_unsigned;
-    else if (std::is_same<T,LFOSigned>::value)
+    else if (std::is_same<T,LFOTriangleSigned>::value)
         SELF->lfoClass = lfo_class_triangle_signed;
-    else if (std::is_same<T,LFOUnsigned>::value)
+    else if (std::is_same<T,LFOTriangleUnsigned>::value)
         SELF->lfoClass = lfo_class_triangle_unsigned;
     else if (std::is_same<T,LFOSawSigned>::value)
         SELF->lfoClass = lfo_class_saw_signed;
@@ -99,9 +99,9 @@ void LFO::setup(const SetupOpt& opt) {
             break;
         case wave_triangle:
             if (isSigned)
-                createLFO<LFOSigned>(SELF, opt);
+                createLFO<LFOTriangleSigned>(SELF, opt);
             else
-                createLFO<LFOUnsigned>(SELF, opt);
+                createLFO<LFOTriangleUnsigned>(SELF, opt);
             break;
         case wave_saw:
             if (isSigned)
@@ -132,9 +132,9 @@ float LFO::render() {
         case lfo_class_sine_unsigned:
             return renderLFO<LFOSineUnsigned>(SELF);
         case lfo_class_triangle_signed:
-            return renderLFO<LFOSigned>(SELF);
+            return renderLFO<LFOTriangleSigned>(SELF);
         case lfo_class_triangle_unsigned:
-            return renderLFO<LFOUnsigned>(SELF);
+            return renderLFO<LFOTriangleUnsigned>(SELF);
         case lfo_class_saw_signed:
             return renderLFO<LFOSawSigned>(SELF);
         case lfo_class_saw_unsigned:
@@ -159,9 +159,9 @@ void LFO::setMIDICtrlValue(uint8_t midiCCValue) {
         case lfo_class_sine_unsigned:
             return setLFOMidiCtrlValue<LFOSineUnsigned>(SELF, midiCCValue);
         case lfo_class_triangle_signed:
-            return setLFOMidiCtrlValue<LFOSigned>(SELF, midiCCValue);
+            return setLFOMidiCtrlValue<LFOTriangleSigned>(SELF, midiCCValue);
         case lfo_class_triangle_unsigned:
-            return setLFOMidiCtrlValue<LFOUnsigned>(SELF, midiCCValue);
+            return setLFOMidiCtrlValue<LFOTriangleUnsigned>(SELF, midiCCValue);
         case lfo_class_saw_signed:
             return setLFOMidiCtrlValue<LFOSawSigned>(SELF, midiCCValue);
         case lfo_class_saw_unsigned:

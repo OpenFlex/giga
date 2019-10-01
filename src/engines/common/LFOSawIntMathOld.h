@@ -19,8 +19,8 @@
  *   MA  02111-1307  USA                                                   *
  ***************************************************************************/
 
-#ifndef __LS_SAWLFO_H__
-#define __LS_SAWLFO_H__
+#ifndef __LS_SAWLFOINTOLD_H__
+#define __LS_SAWLFOINTOLD_H__
 
 #include "LFOBase.h"
 
@@ -32,7 +32,7 @@ namespace LinuxSampler {
      * math (without branches) to synthesize the saw wave.
      */
     template<LFO::range_type_t RANGE, bool SAWUP>
-    class SawLFO : public LFOBase<RANGE> {
+    class LFOSawIntMathOld : public LFOBase<RANGE> {
         public:
 
             /**
@@ -40,7 +40,7 @@ namespace LinuxSampler {
              *
              * @param Max - maximum value of the output levels
              */
-            SawLFO(float Max) : LFOBase<RANGE>::LFOBase(Max) {
+            LFOSawIntMathOld(float Max) : LFOBase<RANGE>::LFOBase(Max) {
             }
 
             /**
@@ -166,17 +166,17 @@ namespace LinuxSampler {
     
     
     template<LFO::range_type_t RANGE>
-    class SawUpLFO : public SawLFO<RANGE, true> {
+    class SawUpLFO : public LFOSawIntMathOld<RANGE, true> {
         public:
-            SawUpLFO(float Max) : SawLFO<RANGE, true>::SawLFO(Max) { }
+            SawUpLFO(float Max) : LFOSawIntMathOld<RANGE, true>::LFOSawIntMathOld(Max) { }
     };
     
     template<LFO::range_type_t RANGE>
-    class SawDownLFO : public SawLFO<RANGE, false> {
+    class SawDownLFO : public LFOSawIntMathOld<RANGE, false> {
         public:
-            SawDownLFO(float Max) : SawLFO<RANGE, false>::SawLFO(Max) { }
+            SawDownLFO(float Max) : LFOSawIntMathOld<RANGE, false>::LFOSawIntMathOld(Max) { }
     };
 
 } // namespace LinuxSampler
 
-#endif // __LS_SAWLFO_H__
+#endif // __LS_SAWLFOINTOLD_H__

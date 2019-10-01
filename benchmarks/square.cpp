@@ -10,7 +10,7 @@
 #include "lfobench.h"
 
 #include "../src/engines/common/LFOSquareIntMath.h"
-#include "../src/engines/common/PulseLFO.h"
+#include "../src/engines/common/LFOSquarePulse.h"
 
 // return value of this benchmark
 // to indicate the best performing solution
@@ -20,10 +20,10 @@
 
 #if SIGNED
 LFOSquareIntMath<LFO::range_signed>* pSquareIntLFO = NULL;
-SquareLFO<LFO::range_signed>* pSquarePulse = NULL;
+LFOSquarePulse<LFO::range_signed>* pSquarePulse = NULL;
 #else // unsigned
 LFOSquareIntMath<LFO::range_unsigned>* pSquareIntLFO = NULL;
-SquareLFO<LFO::range_unsigned>* pSquarePulse = NULL;
+LFOSquarePulse<LFO::range_unsigned>* pSquarePulse = NULL;
 #endif
 
 double square_int_math(smpl_t* pDestinationBuffer, float* pAmp, const int steps, const float frequency) {
@@ -95,10 +95,10 @@ int main() {
 
     #if SIGNED
     pSquareIntLFO = new LFOSquareIntMath<LFO::range_signed>(MAX);
-    pSquarePulse = new SquareLFO<LFO::range_signed>(MAX);
+    pSquarePulse = new LFOSquarePulse<LFO::range_signed>(MAX);
     #else // unsigned
     pSquareIntLFO = new LFOSquareIntMath<LFO::range_unsigned>(MAX);
-    pSquarePulse = new SquareLFO<LFO::range_unsigned>(MAX);
+    pSquarePulse = new LFOSquarePulse<LFO::range_unsigned>(MAX);
     #endif
 
     // output buffer for the calculated sinusoid wave

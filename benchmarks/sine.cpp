@@ -9,8 +9,8 @@
 
 #include "lfobench.h"
 
-#include "../src/engines/common/LFOSine.h"
-#include "../src/engines/common/SineLFO.h"
+#include "../src/engines/common/LFOSineNumericComplexNr.h"
+#include "../src/engines/common/LFOSineBuiltinFn.h"
 
 // return value of this benchmark
 // to indicate the best performing solution
@@ -19,11 +19,11 @@
 #define INVALID_RESULT                      -1
 
 #if SIGNED
-LFOSine<LFO::range_signed>* pSineLFO = NULL;
-SineLFO<LFO::range_signed>* pSineLFOBuiltin = NULL;
+LFOSineNumericComplexNr<LFO::range_signed>* pSineLFO = NULL;
+LFOSineBuiltinFn<LFO::range_signed>* pSineLFOBuiltin = NULL;
 #else // unsigned
-LFOSine<LFO::range_unsigned>* pSineLFO = NULL;
-SineLFO<LFO::range_unsigned>* pSineLFOBuiltin = NULL;
+LFOSineNumericComplexNr<LFO::range_unsigned>* pSineLFO = NULL;
+LFOSineBuiltinFn<LFO::range_unsigned>* pSineLFOBuiltin = NULL;
 #endif
 
 double sine_complex_nr(smpl_t* pDestinationBuffer, float* pAmp, const int steps, const float frequency) {
@@ -94,11 +94,11 @@ int main() {
     #endif
 
     #if SIGNED
-    pSineLFO = new LFOSine<LFO::range_signed>(MAX);
-    pSineLFOBuiltin = new SineLFO<LFO::range_signed>(MAX);
+    pSineLFO = new LFOSineNumericComplexNr<LFO::range_signed>(MAX);
+    pSineLFOBuiltin = new LFOSineBuiltinFn<LFO::range_signed>(MAX);
     #else // unsigned
-    pSineLFO = new LFOSine<LFO::range_unsigned>(MAX);
-    pSineLFOBuiltin = new SineLFO<LFO::range_unsigned>(MAX);
+    pSineLFO = new LFOSineNumericComplexNr<LFO::range_unsigned>(MAX);
+    pSineLFOBuiltin = new LFOSineBuiltinFn<LFO::range_unsigned>(MAX);
     #endif
 
     // output buffer for the calculated sinusoid wave

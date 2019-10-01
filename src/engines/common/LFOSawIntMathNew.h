@@ -1,46 +1,34 @@
-/***************************************************************************
- *                                                                         *
- *   Copyright (C) 2005 Christian Schoenebeck                              *
- *   Copyright (C) 2011 Christian Schoenebeck and Grigor Iliev             *
- *                                                                         *
- *   This library is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- *   This library is distributed in the hope that it will be useful,       *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of        *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
- *   GNU General Public License for more details.                          *
- *                                                                         *
- *   You should have received a copy of the GNU General Public License     *
- *   along with this library; if not, write to the Free Software           *
- *   Foundation, Inc., 59 Temple Place, Suite 330, Boston,                 *
- *   MA  02111-1307  USA                                                   *
- ***************************************************************************/
+/*
+ * Copyright (c) 2019 Christian Schoenebeck
+ *
+ * http://www.linuxsampler.org
+ *
+ * This file is part of LinuxSampler and released under the same terms.
+ * See README file for details.
+ */
 
-#ifndef __LS_PULSELFO_H__
-#define __LS_PULSELFO_H__
+#ifndef LS_LFOSAWINTMATHNEW_H
+#define LS_LFOSAWINTMATHNEW_H
 
+#include <stdlib.h>
 #include "LFOBase.h"
 
 namespace LinuxSampler {
 
-    /** @brief Pulse LFO (int math implementation)
+    /** @brief Saw LFO (int math implementation)
      *
-     * This is a pulse Low Frequency Oscillator which uses pure integer
-     * math (without branches) to synthesize the pulse wave.
+     * This is a Saw Low Frequency Oscillator which uses pure integer
+     * math (without branches) to synthesize the saw wave.
      */
-    template<LFO::range_type_t RANGE, int WIDTH /* in permilles */>
-    class PulseLFO : public LFOBase<RANGE> {
+    template<LFO::range_type_t RANGE>
+    class LFOSawIntMathNew : public LFOBase<RANGE> {
         public:
-
             /**
              * Constructor
              *
              * @param Max - maximum value of the output levels
              */
-            PulseLFO(float Max) : LFOBase<RANGE>::LFOBase(Max) {
+            LFOSawIntMathNew(float Max) : LFOBase<RANGE>::LFOBase(Max) {
             }
 
             /**
@@ -49,11 +37,11 @@ namespace LinuxSampler {
              * @returns next LFO level
              */
             inline float render() {
-                uiLevel += c;
+                this->slope += this->c;
                 if (RANGE == LFO::range_unsigned)
-                    return uiLevel <= width ? normalizer : 0;
-                else /* signed range */
-                    return uiLevel <= width ? normalizer : -normalizer;
+                    return this->denormalizer * float(this->slope);
+                else // signed range
+                    return this->denormalizer * float(int(this->slope) + this->offset);
             }
 
             /**
@@ -64,14 +52,21 @@ namespace LinuxSampler {
             inline void updateByMIDICtrlValue(const uint16_t& ExtControlValue) {
                 this->ExtControlValue = ExtControlValue;
 
+                const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
                 const float max = (this->InternalDepth + ExtControlValue * this->ExtControlDepthCoeff) * this->ScriptDepthFactor;
-                normalizer = max;
+                if (RANGE == LFO::range_unsigned) {
+                    denormalizer = max / (float) intLimit / 2.0;
+                } else { // signed range
+                    denormalizer = max / (float) intLimit * 2.0;
+                    offset       = -max;
+                }
             }
 
             /**
              * Will be called by the voice when the key / voice was triggered.
              *
              * @param Frequency       - frequency of the oscillator in Hz
+             * @param StartLevel      - on which level the wave should start
              * @param InternalDepth   - firm, internal oscillator amplitude
              * @param ExtControlDepth - defines how strong the external MIDI
              *                          controller has influence on the
@@ -80,29 +75,43 @@ namespace LinuxSampler {
              *                          a horizontal axis
              * @param SampleRate      - current sample rate of the engines
              *                          audio output signal
-             * @param PulseWidth      - the pulse width in percents
              */
-            void trigger(float Frequency, uint16_t InternalDepth, uint16_t ExtControlDepth, float PulseWidth, unsigned int SampleRate) {
+            void trigger(float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
                 this->Frequency            = Frequency;
                 this->InternalDepth        = (InternalDepth / 1200.0f) * this->Max;
                 this->ExtControlDepthCoeff = (((float) ExtControlDepth / 1200.0f) / 127.0f) * this->Max;
                 this->ScriptFrequencyFactor = this->ScriptDepthFactor = 1.f; // reset for new voice
+                if (RANGE == LFO::range_unsigned) {
+                    this->InternalDepth        *= 2.0f;
+                    this->ExtControlDepthCoeff *= 2.0f;
+                }
                 this->pFinalDepth = NULL;
                 this->pFinalFrequency = NULL;
 
+                this->flipPhaseFactor = FlipPhase ? -1 : 1;
                 const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
                 const float freq = Frequency * this->ScriptFrequencyFactor;
                 const float r = freq / (float) SampleRate; // frequency alteration quotient
-                c = (int) (intLimit * r);
-                width = (PulseWidth / 100.0) * intLimit;
+                c = int(intLimit * r * this->flipPhaseFactor);
 
-                uiLevel = 0;
+                const int slopeAtMid = (RANGE == LFO::range_unsigned) ? intLimit / 2 : intLimit;
+                const int slopeAtMin = (RANGE == LFO::range_unsigned) ? intLimit : intLimit / 2;
+
+                switch (StartLevel) {
+                    case LFO::start_level_mid:
+                        //slope = (FlipPhase) ? slopeAtMin : slopeAtMid;
+                        slope = slopeAtMid;
+                        break;
+
+                    // with saw function, min and max are actually always the same thing
+                    // (and no matter if FlipPhase or not)
+                    case LFO::start_level_max:
+                    case LFO::start_level_min:
+                        slope = slopeAtMin;
+                        break;
+                }
             }
-            
-            virtual void trigger(float Frequency, LFO::start_level_t StartLevel, uint16_t InternalDepth, uint16_t ExtControlDepth, bool FlipPhase, unsigned int SampleRate) {
-                trigger(Frequency, InternalDepth, ExtControlDepth, WIDTH / 10.0f, SampleRate);
-            }
-            
+
             /**
              * Should be invoked after the LFO is triggered.
              * @param phase From 0 to 360 degrees.
@@ -112,15 +121,15 @@ namespace LinuxSampler {
                 if (phase > 360) phase = 360;
                 phase /= 360.0f;
                 const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
-                uiLevel = intLimit * phase;
+                slope += intLimit * phase * flipPhaseFactor;
             }
-            
+
             void setFrequency(float Frequency, unsigned int SampleRate) {
                 this->Frequency = Frequency;
                 const float freq = Frequency * this->ScriptFrequencyFactor;
                 const unsigned int intLimit = (unsigned int) -1; // all 0xFFFF...
                 float r = freq / (float) SampleRate; // frequency alteration quotient
-                c = (int) (intLimit * r);
+                c = int(intLimit * r * this->flipPhaseFactor);
             }
 
             void setScriptDepthFactor(float factor, bool isFinal) {
@@ -156,18 +165,13 @@ namespace LinuxSampler {
             }
 
         protected:
-            unsigned int uiLevel;
-            unsigned int width;
-            int   c;
-            float normalizer;
-    };
-    
-    template<LFO::range_type_t RANGE>
-    class SquareLFO : public PulseLFO<RANGE, 500> {
-        public:
-            SquareLFO(float Max) : PulseLFO<RANGE, 500>::PulseLFO(Max) { }
+            unsigned int slope;
+            unsigned int c;
+            float offset; ///< only needed for signed range
+            float denormalizer;
+            float flipPhaseFactor; ///< Factor instead of boolean to avoid branches.
     };
 
 } // namespace LinuxSampler
 
-#endif // __LS_PULSELFO_H__
+#endif // LS_LFOSAWINTMATHNEW_H

@@ -54,35 +54,39 @@
 
 //TODO: benchmark in configure and pull the relevant implementation for these wave forms as well like we do for triangle
 #include "LFOSquareIntMath.h"
-#include "LFOSawIntMath.h"
-#include "LFOSine.h"
+#include "LFOSquarePulse.h"
+#include "LFOSawIntMathNew.h"
+#include "LFOSawIntMathOld.h"
+#include "LFOSineNumericComplexNr.h"
+#include "LFOSineBuiltinFn.h"
+#include "LFOPulse.h"
 
 namespace LinuxSampler {
 
     #if CONFIG_UNSIGNED_TRIANG_ALGO == TRIANG_INT_MATH_SOLUTION
-    typedef LFOTriangleIntMath<LFO::range_unsigned> LFOUnsigned;
+    typedef LFOTriangleIntMath<LFO::range_unsigned> LFOTriangleUnsigned;
     #elif CONFIG_UNSIGNED_TRIANG_ALGO == TRIANG_INT_ABS_MATH_SOLUTION
-    typedef LFOTriangleIntAbsMath<LFO::range_unsigned> LFOUnsigned;
+    typedef LFOTriangleIntAbsMath<LFO::range_unsigned> LFOTriangleUnsigned;
     #elif CONFIG_UNSIGNED_TRIANG_ALGO == TRIANG_DI_HARMONIC_SOLUTION
-    typedef LFOTriangleDiHarmonic<LFO::range_unsigned> LFOUnsigned;
+    typedef LFOTriangleDiHarmonic<LFO::range_unsigned> LFOTriangleUnsigned;
     #endif
 
     #if CONFIG_SIGNED_TRIANG_ALGO == TRIANG_INT_MATH_SOLUTION
-    typedef LFOTriangleIntMath<LFO::range_signed> LFOSigned;
+    typedef LFOTriangleIntMath<LFO::range_signed> LFOTriangleSigned;
     #elif CONFIG_SIGNED_TRIANG_ALGO == TRIANG_INT_ABS_MATH_SOLUTION
-    typedef LFOTriangleIntAbsMath<LFO::range_signed> LFOSigned;
+    typedef LFOTriangleIntAbsMath<LFO::range_signed> LFOTriangleSigned;
     #elif CONFIG_SIGNED_TRIANG_ALGO == TRIANG_DI_HARMONIC_SOLUTION
-    typedef LFOTriangleDiHarmonic<LFO::range_signed> LFOSigned;
+    typedef LFOTriangleDiHarmonic<LFO::range_signed> LFOTriangleSigned;
     #endif
 
     typedef LFOSquareIntMath<LFO::range_signed> LFOSquareSigned;
     typedef LFOSquareIntMath<LFO::range_unsigned> LFOSquareUnsigned;
 
-    typedef LFOSawIntMath<LFO::range_signed> LFOSawSigned;
-    typedef LFOSawIntMath<LFO::range_unsigned> LFOSawUnsigned;
+    typedef LFOSawIntMathNew<LFO::range_signed> LFOSawSigned;
+    typedef LFOSawIntMathNew<LFO::range_unsigned> LFOSawUnsigned;
 
-    typedef LFOSine<LFO::range_signed> LFOSineSigned;
-    typedef LFOSine<LFO::range_unsigned> LFOSineUnsigned;
+    typedef LFOSineNumericComplexNr<LFO::range_signed> LFOSineSigned;
+    typedef LFOSineNumericComplexNr<LFO::range_unsigned> LFOSineUnsigned;
 
 } // namespace LinuxSampler
 
