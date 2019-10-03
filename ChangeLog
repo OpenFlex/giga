@@ -232,6 +232,11 @@ Version SVN trunk (?)
     - Changed default wave form for all 3 LFOs to sine (instead of triangle;
       see discussion "GigaStudio LFO compatibility" on mailing list from
       2019-09-26 for details).
+    - Format extension: Added support for different LFO wave forms (currently
+      either sine [default], triangle, saw or square).
+    - Format extension: Added support for LFO phase displacement (0°..360°).
+    - Format extension: Added support for flipping LFO polarity on LFO 3
+      (in the original gig format this was only available for LFO 1 and LFO 2).
 
   * SFZ format engine:
     - Fixed support for regions with loccN/hiccN conditions on more than one

@@ -40,6 +40,7 @@ namespace LinuxSampler {
              * @param Max - maximum value of the output levels
              */
             LFOTriangleIntAbsMath(float Max) : LFOTriangleIntMath<RANGE>::LFOTriangleIntMath(Max) {
+                //NOTE: DO NOT add any custom initialization here, since it would break LFOCluster construction !
             }
 
             /**

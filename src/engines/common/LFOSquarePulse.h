@@ -29,8 +29,10 @@ namespace LinuxSampler {
      */
     template<LFO::range_type_t RANGE>
     class LFOSquarePulse : public LFOPulse<RANGE, 500> {
-        public:
-            LFOSquarePulse(float Max) : LFOPulse<RANGE, 500>::LFOPulse(Max) { }
+    public:
+        LFOSquarePulse(float Max) : LFOPulse<RANGE, 500>::LFOPulse(Max) {
+            //NOTE: DO NOT add any custom initialization here, since it would break LFOCluster construction !
+        }
     };
 
 } // namespace LinuxSampler

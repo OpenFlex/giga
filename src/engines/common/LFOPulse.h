@@ -41,6 +41,7 @@ namespace LinuxSampler {
              * @param Max - maximum value of the output levels
              */
             LFOPulse(float Max) : LFOBase<RANGE>::LFOBase(Max) {
+                //NOTE: DO NOT add any custom initialization here, since it would break LFOCluster construction !
             }
 
             /**
