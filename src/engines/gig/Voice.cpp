@@ -34,10 +34,14 @@
 namespace LinuxSampler { namespace gig {
 
     // sanity checks: fromGigLfoWave() assumes equally mapped enums
-    static_assert(::gig::lfo_wave_sine == LFO::wave_sine);
-    static_assert(::gig::lfo_wave_triangle == LFO::wave_triangle);
-    static_assert(::gig::lfo_wave_saw == LFO::wave_saw);
-    static_assert(::gig::lfo_wave_square == LFO::wave_square);
+    static_assert(int64_t(::gig::lfo_wave_sine) == int64_t(LFO::wave_sine),
+                  "enum LFO::wave_t not equally value mapped to libgig's enum ::gig::lfo_wave_t");
+    static_assert(int64_t(::gig::lfo_wave_triangle) == int64_t(LFO::wave_triangle),
+                  "enum LFO::wave_t not equally value mapped to libgig's enum ::gig::lfo_wave_t");
+    static_assert(int64_t(::gig::lfo_wave_saw) == int64_t(LFO::wave_saw),
+                  "enum LFO::wave_t not equally value mapped to libgig's enum ::gig::lfo_wave_t");
+    static_assert(int64_t(::gig::lfo_wave_square) == int64_t(LFO::wave_square),
+                  "enum LFO::wave_t not equally value mapped to libgig's enum ::gig::lfo_wave_t");
 
     // converts ::gig::lfo_wave_t (libgig) -> LFO::wave_t (LinuxSampler)
     inline LFO::wave_t fromGigLfoWave(::gig::lfo_wave_t wave) {
