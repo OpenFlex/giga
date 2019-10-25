@@ -26,6 +26,8 @@ Version SVN trunk (?)
       file).
     - Renamed type LFOSigned -> LFOTriangleSigned.
     - Renamed type LFOUnsigned -> LFOTriangleUnsigned.
+    - Using now cubic interpolation as resampling algorithm by default; and
+      linear interpolation is deprecated now.
 
   * Real-time instrument scripts:
     - Added method ScriptVM::setExitResultEnabled() which allows to
