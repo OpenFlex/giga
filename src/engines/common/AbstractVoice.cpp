@@ -242,9 +242,9 @@ namespace LinuxSampler {
             quickRampRate //NOTE: maybe we should have 2 separate pan smoothers, one for MIDI CC10 (with slow rate) and one for instrument script change_pan() calls (with fast rate)
         );
 
-#ifdef CONFIG_INTERPOLATE_VOLUME
+#if CONFIG_INTERPOLATE_VOLUME
         // setup initial volume in synthesis parameters
-    #ifdef CONFIG_PROCESS_MUTED_CHANNELS
+    #if CONFIG_PROCESS_MUTED_CHANNELS
         if (pEngineChannel->GetMute()) {
             finalSynthesisParameters.fFinalVolumeLeft  = 0;
             finalSynthesisParameters.fFinalVolumeRight = 0;
@@ -498,7 +498,7 @@ namespace LinuxSampler {
             finalSynthesisParameters.fFinalPitch = Pitch.PitchBase * Pitch.PitchBend;
 
             float fFinalVolume = VolumeSmoother.render() * CrossfadeSmoother.render();
-#ifdef CONFIG_PROCESS_MUTED_CHANNELS
+#if CONFIG_PROCESS_MUTED_CHANNELS
             if (pChannel->GetMute()) fFinalVolume = 0;
 #endif
 
@@ -609,7 +609,7 @@ namespace LinuxSampler {
             NotePan[0].renderApplyTo(panL);
             NotePan[1].renderApplyTo(panR);
 
-#ifdef CONFIG_INTERPOLATE_VOLUME
+#if CONFIG_INTERPOLATE_VOLUME
             finalSynthesisParameters.fFinalVolumeDeltaLeft  =
                 (fFinalVolume * VolumeLeft  * panL -
                  finalSynthesisParameters.fFinalVolumeLeft) / finalSynthesisParameters.uiToGo;
