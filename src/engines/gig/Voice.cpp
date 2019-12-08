@@ -429,6 +429,15 @@ namespace LinuxSampler { namespace gig {
         return cutoff;
     }
 
+    /// Returns true for GigaStudio's original filter types.
+    constexpr bool isGStFilterType(::gig::vcf_type_t type) {
+        return type == ::gig::vcf_type_lowpass ||
+               type == ::gig::vcf_type_lowpassturbo ||
+               type == ::gig::vcf_type_bandpass ||
+               type == ::gig::vcf_type_highpass ||
+               type == ::gig::vcf_type_bandreject;
+    }
+
     float Voice::CalculateFinalCutoff(float cutoffBase) {
         int cvalue;
         if (VCFCutoffCtrl.controller) {
@@ -443,6 +452,17 @@ namespace LinuxSampler { namespace gig {
         float fco = cutoffBase * float(cvalue);
         if (fco > 127.0f) fco = 127.0f;
 
+        // the filter implementations of the original GSt filter types take an
+        // abstract cutoff parameter range of 0..127, ...
+        if (isGStFilterType(pRegion->VCFType))
+            return fco;
+
+        // ... whereas our own filter types take a cutoff parameter in Hz, so
+        // remap here 0 .. 127 [lin] -> 21 Hz .. 18 kHz [log4] (center @2.2 kHz)
+        fco = (fco + 29.f) / (127.f + 29.f);
+        fco = fco * fco * fco * fco * 18000.f;
+        if (fco > 0.49f * pEngine->SampleRate)
+            fco = 0.49f * pEngine->SampleRate;
         return fco;
     }
 

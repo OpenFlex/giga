@@ -239,6 +239,9 @@ Version SVN trunk (?)
     - Format extension: Added support for LFO phase displacement (0°..360°).
     - Format extension: Added support for flipping LFO polarity on LFO 3
       (in the original gig format this was only available for LFO 1 and LFO 2).
+    - Format extension: Support for additional filter types:
+      lowpass 1/2/4/6-pole, highpass 1/2/4/6-pole, bandpass 2-pole,
+      bandreject 2-pole.
 
   * SFZ format engine:
     - Fixed support for regions with loccN/hiccN conditions on more than one
