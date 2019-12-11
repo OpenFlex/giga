@@ -458,7 +458,7 @@ namespace LinuxSampler { namespace gig {
             return fco;
 
         // ... whereas our own filter types take a cutoff parameter in Hz, so
-        // remap here 0 .. 127 [lin] -> 21 Hz .. 18 kHz [log4] (center @2.2 kHz)
+        // remap here 0 .. 127 [lin] -> 21 Hz .. 18 kHz [x^4] (center @2.2 kHz)
         fco = (fco + 29.f) / (127.f + 29.f);
         fco = fco * fco * fco * fco * 18000.f;
         if (fco > 0.49f * pEngine->SampleRate)
