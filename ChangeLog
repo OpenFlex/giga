@@ -200,6 +200,7 @@ Version SVN trunk (?)
     - Added built-in script real number constant "~NI_MATH_PI".
     - Added built-in script real number constant "~NI_MATH_E".
     - NKSP language: Allow unary '+' operator.
+    - Added built-in script functions "msb()" and "lsb()".
 
   * test cases:
     - Fixed compiler errors in test cases.

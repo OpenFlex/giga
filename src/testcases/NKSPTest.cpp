@@ -134,6 +134,14 @@ void NKSPTest::testNKSPBuiltInShiftRightFunction() {
     testBuiltInShiftRightFunction();
 }
 
+void NKSPTest::testNKSPBuiltInMsbFunction() {
+    testBuiltInMsbFunction();
+}
+
+void NKSPTest::testNKSPBuiltInLsbFunction() {
+    testBuiltInLsbFunction();
+}
+
 void NKSPTest::testNKSPBuiltInIntToRealFunction() {
     testBuiltInIntToRealFunction();
 }

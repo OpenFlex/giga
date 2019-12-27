@@ -328,6 +328,8 @@ namespace LinuxSampler {
         class CoreVMFunction_in_range* m_fnInRange;
         class CoreVMFunction_sh_left* m_fnShLeft;
         class CoreVMFunction_sh_right* m_fnShRight;
+        class CoreVMFunction_msb* m_fnMsb;
+        class CoreVMFunction_lsb* m_fnLsb;
         class CoreVMFunction_min* m_fnMin;
         class CoreVMFunction_max* m_fnMax;
         class CoreVMFunction_array_equal* m_fnArrayEqual;

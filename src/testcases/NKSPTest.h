@@ -41,6 +41,8 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPBuiltInRandomFunction);
     CPPUNIT_TEST(testNKSPBuiltInShiftLeftFunction);
     CPPUNIT_TEST(testNKSPBuiltInShiftRightFunction);
+    CPPUNIT_TEST(testNKSPBuiltInMsbFunction);
+    CPPUNIT_TEST(testNKSPBuiltInLsbFunction);
     CPPUNIT_TEST(testNKSPBuiltInIntToRealFunction);
     CPPUNIT_TEST(testNKSPBuiltInRealFunction);
     CPPUNIT_TEST(testNKSPBuiltInRealToIntFunction);
@@ -100,6 +102,8 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPBuiltInRandomFunction();
         void testNKSPBuiltInShiftLeftFunction();
         void testNKSPBuiltInShiftRightFunction();
+        void testNKSPBuiltInMsbFunction();
+        void testNKSPBuiltInLsbFunction();
         void testNKSPBuiltInIntToRealFunction();
         void testNKSPBuiltInRealFunction();
         void testNKSPBuiltInRealToIntFunction();

@@ -7141,6 +7141,143 @@ end on
     #endif
 }
 
+static void testBuiltInMsbFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in msb() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(0) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(127) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(128) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(16255) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 126
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(16256) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 127
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( msb(16383) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 127
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testBuiltInLsbFunction() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: built-in lsb() function\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(0) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(1) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(126) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 126
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(127) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 127
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(128) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(16255) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 127
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit( lsb(16256) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInIntToRealFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in int_to_real() function\n";
@@ -9651,6 +9788,8 @@ int main() {
     testBuiltInRandomFunction();
     testBuiltInShiftLeftFunction();
     testBuiltInShiftRightFunction();
+    testBuiltInMsbFunction();
+    testBuiltInLsbFunction();
     testBuiltInIntToRealFunction();
     testBuiltInRealFunction();
     testBuiltInRealToIntFunction();

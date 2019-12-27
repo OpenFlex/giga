@@ -626,6 +626,22 @@ VMFnResult* CoreVMFunction_sh_right::exec(VMFnArgs* args) {
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// built-in script function:  msb()
+
+VMFnResult* CoreVMFunction_msb::exec(VMFnArgs* args) {
+    vmint i = args->arg(0)->asInt()->evalInt();
+    return successResult((i >> 7) & 127);
+}
+
+///////////////////////////////////////////////////////////////////////////
+// built-in script function:  lsb()
+
+VMFnResult* CoreVMFunction_lsb::exec(VMFnArgs* args) {
+    vmint i = args->arg(0)->asInt()->evalInt();
+    return successResult(i & 127);
+}
+
+///////////////////////////////////////////////////////////////////////////
 // built-in script function:  min()
 
 ExprType_t CoreVMFunction_min::returnType(VMFnArgs* args) {

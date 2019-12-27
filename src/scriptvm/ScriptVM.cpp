@@ -163,6 +163,8 @@ namespace LinuxSampler {
         m_varPerfTimer = new CoreVMDynVar_NKSP_PERF_TIMER;
         m_fnShLeft = new CoreVMFunction_sh_left;
         m_fnShRight = new CoreVMFunction_sh_right;
+        m_fnMsb = new CoreVMFunction_msb;
+        m_fnLsb = new CoreVMFunction_lsb;
         m_fnMin = new CoreVMFunction_min;
         m_fnMax = new CoreVMFunction_max;
         m_fnArrayEqual = new CoreVMFunction_array_equal;
@@ -199,6 +201,8 @@ namespace LinuxSampler {
         delete m_fnInRange;
         delete m_fnShLeft;
         delete m_fnShRight;
+        delete m_fnMsb;
+        delete m_fnLsb;
         delete m_fnMin;
         delete m_fnMax;
         delete m_fnArrayEqual;
@@ -355,6 +359,8 @@ namespace LinuxSampler {
         else if (name == "in_range") return m_fnInRange;
         else if (name == "sh_left") return m_fnShLeft;
         else if (name == "sh_right") return m_fnShRight;
+        else if (name == "msb") return m_fnMsb;
+        else if (name == "lsb") return m_fnLsb;
         else if (name == "min") return m_fnMin;
         else if (name == "max") return m_fnMax;
         else if (name == "array_equal") return m_fnArrayEqual;
