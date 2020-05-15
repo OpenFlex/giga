@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 Christian Schoenebeck
+ * Copyright (c) 2014 - 2020 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -12,6 +12,9 @@
 
 #include <set>
 #include <stdio.h>
+#if __cplusplus >= 201103L && !CONFIG_NO_CPP11STL
+# include <type_traits> // for std::enable_if and std::is_same
+#endif
 
 // You may enable this while developing or at least when you encounter any kind
 // of crashes or other misbehaviors in conjunction with Ref class guarded code.
@@ -203,6 +206,9 @@ namespace LinuxSampler {
             #endif
         }
 
+        #if __cplusplus >= 201103L && !CONFIG_NO_CPP11STL
+        template<std::enable_if<!std::is_same<T_BASE, T>::value>* = NULL> // prevent compiler error if T == T_Base (due to method signature duplicate)
+        #endif
         Ref(const T_BASE* p) : RefBaseT() {
             #if LS_REF_VERBOSE_DEBUG_MSG
             printf("Ref base ptr ctor Ref:0x%lx <- p:0x%lx\n", (long long)this, (long long)p);
@@ -351,6 +357,9 @@ namespace LinuxSampler {
             return *this;
         }
 
+        #if __cplusplus >= 201103L && !CONFIG_NO_CPP11STL
+        template<std::enable_if<!std::is_same<T_BASE, T>::value>* = NULL> // prevent compiler error if T == T_Base (due to method signature duplicate)
+        #endif
         Ref<T,T_BASE>& operator=(const T_BASE* p) {
             #if LS_REF_VERBOSE_DEBUG_MSG
             printf("Ref base ptr assignment Ref:0x%lx <- p:0x%lx\n", (long long)this, p);
