@@ -41,18 +41,17 @@
 # define LS_REF_ATOMIC 1
 #endif
 
-//NOTE: We are using our own atomic implementation instead of std::atomic of the
-// C++ STL, because our atomic implementation is lock-free and wait-free. The
-// C++ standard just recommends, but does not guarantee lock-free implementation
-// (state of the C++20 standard as of 2020-04-27):
+//NOTE: We are using our own atomic implementation for atomic increment and
+// decrement instead of std::atomic of the C++ STL, because our atomic
+// implementation is lock-free and wait-free. The C++ standard just recommends,
+// but does not guarantee lock-free implementation (state of the C++20 standard
+// as of 2020-04-27):
 // https://en.cppreference.com/w/cpp/atomic/atomic/is_lock_free
+// For CAS though we simply use the STL version, since it is only used on
+// resource deallocation, which is not real-time safe anyway.
 #if LS_REF_ATOMIC
 # include "atomic.h"
-# include <stdatomic.h>
-# if __STDC_NO_ATOMICS__
-#  undef LS_REF_ATOMIC
-#  warning Ref<> class will not be thread safe, since compiler does not support C11 atomics!
-# endif
+# include <atomic>
 #else
 # warning Ref<> class will not be thread safe (feature explicitly disabled)!
 #endif
@@ -93,7 +92,7 @@ namespace LinuxSampler {
                 ptr(p)
             {
                 #if LS_REF_ATOMIC
-                atomic_store(&zombi, released);
+                std::atomic_store(&zombi, released);
                 #endif
                 #if LS_REF_VERBOSE_DEBUG_MSG
                 printf("Ref %p: new counter (refs=%d)\n", ptr,
@@ -156,7 +155,7 @@ namespace LinuxSampler {
                 # endif
                 if (!zero) return;
                 bool expect = false;
-                bool release = atomic_compare_exchange_strong(&zombi, &expect, true);
+                bool release = std::atomic_compare_exchange_strong(&zombi, &expect, true);
                 if (release) deletePtr();
                 #else
                 if (!references) return;
@@ -197,7 +196,7 @@ namespace LinuxSampler {
 
             #if LS_REF_ATOMIC
             atomic_t references;
-            atomic_bool zombi; ///< @c false if not released yet, @c true once @c ptr was released
+            std::atomic<bool> zombi; ///< @c false if not released yet, @c true once @c ptr was released
             #else
             int references;
             #endif
@@ -299,7 +298,7 @@ namespace LinuxSampler {
     public:
         typedef RefBase<T_BASE> RefBaseT;
         typedef typename RefBase<T_BASE>::RefCounter RefCounter;
-        
+
         Ref() : RefBaseT() {
             #if LS_REF_VERBOSE_DEBUG_MSG
             printf("Ref empty ctor Ref:%p\n", this);
@@ -379,7 +378,7 @@ namespace LinuxSampler {
         inline operator RefBaseT&() {
             return *this;
         }
-        
+
         inline operator const RefBaseT&() const {
             return *this;
         }

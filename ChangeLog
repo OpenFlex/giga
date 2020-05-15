@@ -3,7 +3,6 @@ Version SVN trunk (?)
   * general changes:
     - Fixed compiler error in Pool.h.
     - Require C++14 compiler support.
-    - Require C11 compliant compiler.
     - Autoconf: Added m4/ax_cxx_compile_stdcxx.m4 macro which is used
       for checking in configure for C++14 support (as mandatory
       requirement) and automatically adds compiler argument if required
