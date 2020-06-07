@@ -779,7 +779,11 @@ assignment:
             else if (numberVar->isFinal() != expr->isFinal())
                 PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' was declared as " + String(numberVar->isFinal() ? "final" : "not final") + ", assignment is " + String(expr->isFinal() ? "final" : "not final") + " though.").c_str());
         }
-        $$ = new Assignment(var, $3);
+
+        if (var)
+            $$ = new Assignment(var, $3);
+        else
+            $$ = new NoOperation;
     }
     | VARIABLE '[' expr ']' ASSIGNMENT expr  {
         const char* name = $1;
@@ -809,14 +813,15 @@ assignment:
                           ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
         else if ($3->asInt()->isFinal())
             PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-        if (var->exprType() == INT_ARR_EXPR) {
+
+        if (!var) {
+            $$ = new NoOperation;
+        } else if (var->exprType() == INT_ARR_EXPR) {
             IntArrayElementRef element = new IntArrayElement(var, $3);
             $$ = new Assignment(element, $6);
         } else if (var->exprType() == REAL_ARR_EXPR) {
             RealArrayElementRef element = new RealArrayElement(var, $3);
             $$ = new Assignment(element, $6);
-        } else {
-            $$ = new NoOperation; // actually not possible to ever get here
         }
     }
 
