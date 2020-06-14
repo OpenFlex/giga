@@ -99,7 +99,7 @@
 %type <nStatement> statement assignment
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_arr_assignment
-%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment
+%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
 %type <varQualifier> opt_qualifiers qualifiers qualifier
@@ -375,7 +375,7 @@ statement:
             }
         }
     }
-    | DECLARE opt_qualifiers VARIABLE '[' expr ']' opt_arr_assignment  {
+    | DECLARE opt_qualifiers VARIABLE '[' opt_expr ']' opt_arr_assignment  {
         $$ = new NoOperation; // just as default result value
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
@@ -383,9 +383,9 @@ statement:
         const char* name = $3;
         if (qPatch)
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
-        if (!$5->isConstExpr()) {
+        if ($5 && !$5->isConstExpr()) {
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
-        } else if ($5->exprType() != INT_EXPR) {
+        } else if ($5 && $5->exprType() != INT_EXPR) {
             PARSE_ERR(@5, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
         } else if (context->variableByName(name)) {
             PARSE_ERR(@3, (String("Redeclaration of variable '") + name + "'.").c_str());
@@ -396,13 +396,15 @@ statement:
         } else {
             IntExprRef sizeExpr = $5;
             ArgsRef args = $7;
-            vmint size = sizeExpr->evalInt();
-            if (size <= 0) {
-                PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
-            } else if (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow()) {
+            vmint size = (sizeExpr) ? sizeExpr->evalInt() : (args) ? args->argsCount() : 0;
+            if (size == 0)
+                PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
+            if (size < 0) {
+                PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
+            } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
                 PARSE_ERR(@5, "Units are not allowed as array size.");
             } else {
-                if (sizeExpr->isFinal())
+                if (sizeExpr && sizeExpr->isFinal())
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
                 if (!args) {
                     if (name[0] == '?') {
@@ -415,8 +417,10 @@ statement:
                 } else {
                     if (qPatch)
                         context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@7);
-                    if (size <= 0) {
-                        PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with positive array size.").c_str());
+                    if (size == 0)
+                        PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
+                    if (size < 0) {
+                        PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
                     } else if (args->argsCount() > size) {
                         PARSE_ERR(@7, (String("Array variable '") + name +
                                   "' was declared with size " + ToString(size) +
@@ -932,6 +936,14 @@ unary_expr:
         } else {
             $$ = new Final($2);
         }
+    }
+
+opt_expr:
+    /* epsilon (empty argument) */  {
+        $$ = NULL;
+    }
+    | expr  {
+        $$ = $1;
     }
 
 expr:

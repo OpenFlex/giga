@@ -5779,7 +5779,7 @@ on init
   declare %a[0]
 end on
 )NKSP_CODE",
-        .expectParseError = true // illegal array size
+        .expectParseWarning = true // unusable array size
     });
 
     runScript({
@@ -5799,6 +5799,25 @@ on init
 end on
 )NKSP_CODE",
         .expectIntExitResult = (1 + 2 + 3)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %a[] := ( 1, 2, 3 )
+  exit( %a[0] + %a[1] + %a[2] )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = (1 + 2 + 3)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare %a[]
+end on
+)NKSP_CODE",
+        .expectParseWarning = true // unusable array size (zero)
     });
 
     runScript({
@@ -6423,7 +6442,7 @@ on init
   declare ?a[0]
 end on
 )NKSP_CODE",
-        .expectParseError = true // illegal array size
+        .expectParseWarning = true // unusable array size
     });
 
     runScript({
@@ -6443,6 +6462,25 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = (1.1 + 2.2 + 3.3)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?a[] := ( 1.1, 2.2, 3.3 )
+  exit( ?a[0] + ?a[1] + ?a[2] )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = (1.1 + 2.2 + 3.3)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?a[]
+end on
+)NKSP_CODE",
+        .expectParseWarning = true // unusable array size (zero)
     });
 
     runScript({
