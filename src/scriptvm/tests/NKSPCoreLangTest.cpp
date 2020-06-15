@@ -5804,6 +5804,17 @@ end on
     runScript({
         .code = R"NKSP_CODE(
 on init
+  declare %a[4] := ( 1, 2, 3 )
+  exit( %a[0] + %a[1] + %a[2] + %a[3] )
+end on
+)NKSP_CODE",
+        .expectParseWarning = true, // less values assigned than array size declared
+        .expectIntExitResult = (1 + 2 + 3 + 0)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
   declare %a[] := ( 1, 2, 3 )
   exit( %a[0] + %a[1] + %a[2] )
 end on
@@ -6462,6 +6473,17 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = (1.1 + 2.2 + 3.3)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare ?a[4] := ( 1.1, 2.2, 3.3 )
+  exit( ?a[0] + ?a[1] + ?a[2] + ?a[3] )
+end on
+)NKSP_CODE",
+        .expectParseWarning = true, // less values assigned than array size declared
+        .expectRealExitResult = (1.1 + 2.2 + 3.3 + 0.0)
     });
 
     runScript({

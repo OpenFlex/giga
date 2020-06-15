@@ -427,6 +427,12 @@ statement:
                                   " but " + ToString(args->argsCount()) +
                                   " values were assigned." ).c_str());
                     } else {
+                        if (args->argsCount() < size) {
+                            PARSE_WRN(@5, (String("Array variable '") + name +
+                                      "' was declared with size " + ToString(size) +
+                                      " but only " + ToString(args->argsCount()) +
+                                      " values were assigned." ).c_str());
+                        }
                         ExprType_t declType = EMPTY_EXPR;
                         if (name[0] == '%') {
                             declType = INT_EXPR;

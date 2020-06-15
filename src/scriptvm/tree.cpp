@@ -1046,7 +1046,14 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size,
         if (expr) {
             this->values[i] = expr->evalInt();
             this->unitFactors[i] = expr->unitFactor();
+        } else {
+            this->values[i] = 0;
+            this->unitFactors[i] = VM_NO_FACTOR;
         }
+    }
+    for (vmint i = values->argsCount(); i < size; ++i) {
+        this->values[i] = 0;
+        this->unitFactors[i] = VM_NO_FACTOR;
     }
 }
 
@@ -1138,7 +1145,14 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size,
         if (expr) {
             this->values[i] = expr->evalReal();
             this->unitFactors[i] = expr->unitFactor();
+        } else {
+            this->values[i] = (vmfloat) 0;
+            this->unitFactors[i] = VM_NO_FACTOR;
         }
+    }
+    for (vmint i = values->argsCount(); i < size; ++i) {
+        this->values[i] = (vmfloat) 0;
+        this->unitFactors[i] = VM_NO_FACTOR;
     }
 }
 

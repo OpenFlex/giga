@@ -284,6 +284,9 @@ Version SVN trunk (?)
     - NKSP language: Allow omitting explicit array size on array variable
       declaration if combined with immediate value assignment
       (e.g. declare %foo[] := ( 1, 2, 3 ) ).
+    - NKSP language: emit warning if an array variable was declared with bigger
+      array size than amount of initial values been assigned, and initialize the
+      missing array elements with zero in this case.
 
   * test cases:
     - Fixed compiler errors in test cases.
