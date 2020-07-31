@@ -67,6 +67,8 @@ Version SVN trunk (?)
     - Ref<> class is now thread safe (as lock-free and wait-free
       implementation).
     - Fixed compilation error with Bison >= 3.6.0.
+    - Fixed rare crash when switching between instruments that had instrument
+      scripts loaded.
 
   * Real-time instrument scripts:
     - Added method ScriptVM::setExitResultEnabled() which allows to

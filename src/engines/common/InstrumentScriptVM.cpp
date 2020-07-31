@@ -144,8 +144,8 @@ namespace LinuxSampler {
                 RTList<ScriptEvent>::Iterator it = pEvents->allocAppend();
                 it->reset();
             }
-            pEvents->clear();
         }
+        pEvents->clear(); // outside of upper block, as loop below must always start from cleared list
 
         // create new VM execution contexts for new script
         while (!pEvents->poolIsEmpty()) {
@@ -184,12 +184,14 @@ namespace LinuxSampler {
             pEvents->clear();
             while (!pEvents->poolIsEmpty()) {
                 RTList<ScriptEvent>::Iterator it = pEvents->allocAppend();
+                if (!it) break;
                 if (it->execCtx) {
                     // free VM execution context object
                     delete it->execCtx;
                     it->execCtx = NULL;
                     // free C array of handler pointers
                     delete [] it->handlers;
+                    it->handlers = NULL;
                 }
             }
             pEvents->clear();
