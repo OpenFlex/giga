@@ -665,6 +665,19 @@ namespace LinuxSampler {
                     break; // no operation like the name suggests
             }
 
+            if (flags & STMT_RETURN_SIGNALLED) {
+                flags = StmtFlags_t(flags & ~STMT_RETURN_SIGNALLED);
+                for (; frameIdx >= 0; ctx->popStack()) {
+                    frame = ctx->stack[frameIdx];
+                    if (frame.statement->statementType() == STMT_SYNC) {
+                        --synced;
+                    } else if (dynamic_cast<Subroutine*>(frame.statement)) {
+                        ctx->popStack();
+                        break; // stop here
+                    }
+                }
+            }
+
             if (flags == STMT_SUCCESS && !synced &&
                 instructionsCounter > SCRIPTVM_MAX_INSTR_PER_CYCLE_HARD)
             {

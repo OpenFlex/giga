@@ -326,7 +326,7 @@ bool CoreVMFunction_exit::acceptsArgFinal(vmint iArg) const {
 }
 
 VMFnResult* CoreVMFunction_exit::exec(VMFnArgs* args) {
-    this->result->flags = STMT_ABORT_SIGNALLED;
+    this->result->flags = STMT_RETURN_SIGNALLED;
     if (vm->isExitResultEnabled() && args->argsCount()) {
         ExecContext* ctx = dynamic_cast<ExecContext*>(vm->currentVMExecContext());
         switch (args->arg(0)->exprType()) {

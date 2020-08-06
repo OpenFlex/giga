@@ -177,7 +177,7 @@ function_declaration:
         } else if (context->userFunctionByName(name)) {
             PARSE_ERR(@2, (String("There is already a user defined function with name '") + name + "'.").c_str());
         } else {
-            context->userFnTable[name] = $3;
+            context->userFnTable[name] = new UserFunction($3);
         }
     }
 
@@ -591,7 +591,7 @@ caseclause:
 userfunctioncall:
     CALL IDENTIFIER  {
         const char* name = $2;
-        StatementsRef fn = context->userFunctionByName(name);
+        UserFunctionRef fn = context->userFunctionByName(name);
         if (context->functionProvider->functionByName(name)) {
             PARSE_ERR(@1, (String("Keyword 'call' must only be used for user defined functions, not for any built-in function like '") + name + "'.").c_str());
             $$ = StatementsRef();
