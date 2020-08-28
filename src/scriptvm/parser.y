@@ -908,10 +908,20 @@ unary_expr:
         $$ = $1;
     }
     | '+' unary_expr  {
-        $$ = $2;
+        if (isNumber($2->exprType())) {
+            $$ = $2;
+        } else {
+            PARSE_ERR(@2, (String("Unary '+' operator requires number, is ") + typeStr($2->exprType()) + " though.").c_str());
+            $$ = new IntLiteral({ .value = 0 });
+        }
     }
     | '-' unary_expr  {
-        $$ = new Neg($2);
+        if (isNumber($2->exprType())) {
+            $$ = new Neg($2);
+        } else {
+            PARSE_ERR(@2, (String("Unary '-' operator requires number, is ") + typeStr($2->exprType()) + " though.").c_str());
+            $$ = new IntLiteral({ .value = 0 });
+        }
     }
     | BITWISE_NOT unary_expr  {
         if ($2->exprType() != INT_EXPR) {

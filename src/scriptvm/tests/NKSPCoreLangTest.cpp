@@ -1391,6 +1391,27 @@ end on
         .expectExitResultFinal = false
     });
 
+    // string tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(-"text")
+end on
+)NKSP_CODE",
+        .expectParseError = true // unary '-' operator requires number
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare @s := "text"
+  exit(-@s)
+end on
+)NKSP_CODE",
+        .expectParseError = true // unary '-' operator requires number
+    });
+
     //TODO: the following are unary '+' operator tests which should be moved to their own function (lazy me).
 
     runScript({
@@ -1429,6 +1450,27 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = 0.29
+    });
+
+    // string tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  exit(+"text")
+end on
+)NKSP_CODE",
+        .expectParseError = true // unary '+' operator requires number
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare @s := "text"
+  exit(+@s)
+end on
+)NKSP_CODE",
+        .expectParseError = true // unary '+' operator requires number
     });
 
     #if !SILENT_TEST
