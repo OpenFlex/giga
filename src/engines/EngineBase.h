@@ -1011,13 +1011,34 @@ namespace LinuxSampler {
                 {
                     // polyphonic variable data is used/passed from "note" to
                     // "release" script callback, so we have to recycle the
-                    // original "note on" script event(s)
+                    // original "note on" script event
                     RTList<ScriptEvent>::Iterator it  = pChannel->pScript->pKeyEvents[key]->first();
                     RTList<ScriptEvent>::Iterator end = pChannel->pScript->pKeyEvents[key]->end();
                     for (; it != end; ++it) {
+                        // Despite the loop, in fact we're just picking and
+                        // running EXACTLY ONE script event here and then leave
+                        // the loop immediately. The following check, and with
+                        // it the loop itself is probably overkill/redundant,
+                        // because once we executed the script here, the chosen
+                        // script event will be moved away from the pKeyEvents
+                        // list. Which means we could probably drop the loop and
+                        // simply always pick the very first script event from
+                        // pKeyEvents here and that's it.
+                        if (it->handlerType != VM_EVENT_HANDLER_NOTE)
+                            continue;
                         ProcessScriptEvent(
                             pChannel, itEvent, pEventHandler, it
                         );
+                        // We don't want to run the "release" handler of more
+                        // than one (previously being "note" handler) script
+                        // event here, because the precise relationship between
+                        // exactly one "note" handler instance and one "release"
+                        // handler instance must always be preserved to prevent
+                        // misbehaviours with scripts (e.g. a script author
+                        // might increment a script variable in the "note"
+                        // handler and decrement the variable in the "release"
+                        // handler to count the currently pressed down keys).
+                        break;
                     }
                 } else {
                     // no polyphonic data is used/passed from "note" to
