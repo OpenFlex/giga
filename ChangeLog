@@ -350,6 +350,8 @@ Version SVN trunk (?)
   * SFZ format engine:
     - Fixed support for regions with loccN/hiccN conditions on more than one
       MIDI controller.
+    - Fixed internal opcode 'xfin_hivel' falsely being set by user opcode
+      'xfin_lovel' (patch by Christian Czezatke).
 
   * Benchmarks:
     - Fixed benchmarks/triang.cpp falsely having favoured "int math abs"
