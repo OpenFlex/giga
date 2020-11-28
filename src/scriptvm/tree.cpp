@@ -1882,6 +1882,9 @@ ParserContext::~ParserContext() {
         delete globalRealMemory;
         globalRealMemory = NULL;
     }
+    for (void* data : vAutoFreeAfterParse)
+        free(data);
+    vAutoFreeAfterParse.clear();
 }
 
 void ParserContext::addErr(int firstLine, int lastLine, int firstColumn,
@@ -1949,6 +1952,10 @@ bool ParserContext::resetPreprocessorCondition(const char* name) {
 bool ParserContext::isPreprocessorConditionSet(const char* name) {
     if (builtinPreprocessorConditions.count(name)) return true;
     return userPreprocessorConditions.count(name);
+}
+
+void ParserContext::autoFreeAfterParse(void* data) {
+    vAutoFreeAfterParse.push_back(data);
 }
 
 std::vector<ParserIssue> ParserContext::issues() const {

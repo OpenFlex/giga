@@ -122,8 +122,10 @@ UNIT     (s|(Hz)|B)
 %%
 
 \"[^"]*\" {
-    yylval->sValue = strdup(yytext + 1);
-    yylval->sValue[strlen(yylval->sValue) - 1] = '\0';
+    char* s = strdup(yytext + 1);
+    s[strlen(s) - 1] = '\0';
+    yylval->sValue = s;
+    yyextra->autoFreeAfterParse(s);
     return STRING;
 }
 
@@ -384,11 +386,13 @@ UNIT     (s|(Hz)|B)
 
 ("$"|"@"|"%"|"~"|"?"){ID} {
     yylval->sValue = strdup(yytext);
+    yyextra->autoFreeAfterParse(yylval->sValue);
     return VARIABLE;
 }
 
 {ID} {
     yylval->sValue = strdup(yytext);
+    yyextra->autoFreeAfterParse(yylval->sValue);
     return IDENTIFIER;
 }
 

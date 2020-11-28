@@ -970,6 +970,7 @@ public:
     std::vector<ParserIssue> vWarnings;
     std::vector<ParserIssue> vIssues;
     std::vector<CodeBlock>   vPreprocessorComments;
+    std::vector<void*>       vAutoFreeAfterParse;
     std::map<String,PatchVarBlock> patchVars;
 
     std::set<String> builtinPreprocessorConditions;
@@ -1034,6 +1035,7 @@ public:
     bool setPreprocessorCondition(const char* name);
     bool resetPreprocessorCondition(const char* name);
     bool isPreprocessorConditionSet(const char* name);
+    void autoFreeAfterParse(void* data);
     std::vector<ParserIssue> issues() const OVERRIDE;
     std::vector<ParserIssue> errors() const OVERRIDE;
     std::vector<ParserIssue> warnings() const OVERRIDE;
