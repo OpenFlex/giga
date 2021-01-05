@@ -2040,6 +2040,13 @@ ExecContext::ExecContext() :
     exitRes.value = NULL;
 }
 
+void ExecContext::copyPolyphonicDataFrom(VMExecContext* ectx) {
+    ExecContext* src = dynamic_cast<ExecContext*>(ectx);
+
+    polyphonicIntMemory.copyFlatFrom(src->polyphonicIntMemory);
+    polyphonicRealMemory.copyFlatFrom(src->polyphonicRealMemory);
+}
+
 void ExecContext::forkTo(VMExecContext* ectx) const {
     ExecContext* child = dynamic_cast<ExecContext*>(ectx);
 

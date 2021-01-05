@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2021 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -1681,6 +1681,14 @@ namespace LinuxSampler {
          * the release handler, but only for the same specific note!
          */
         virtual void resetPolyphonicData() = 0;
+
+        /**
+         * Copies all polyphonic variables from the passed source object to this
+         * destination object.
+         *
+         * @param ectx - source object to be copied from
+         */
+        virtual void copyPolyphonicDataFrom(VMExecContext* ectx) = 0;
 
         /**
          * Returns amount of virtual machine instructions which have been

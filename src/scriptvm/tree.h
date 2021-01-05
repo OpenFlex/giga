@@ -1126,6 +1126,8 @@ public:
         }
     }
 
+    void copyPolyphonicDataFrom(VMExecContext* ectx) OVERRIDE;
+
     size_t instructionsPerformed() const OVERRIDE {
         return instructionsCount;
     }

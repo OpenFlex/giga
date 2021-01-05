@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2020 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2012-2017 Andreas Persson                               *
  *                                                                         *
@@ -1006,26 +1006,29 @@ namespace LinuxSampler {
                 if (pEventHandler == pChannel->pScript->handlerRelease &&
                     pChannel->pScript->handlerNote &&
                     pChannel->pScript->handlerNote->isPolyphonic() &&
-                    pChannel->pScript->handlerRelease->isPolyphonic() &&
-                    !pChannel->pScript->pKeyEvents[key]->isEmpty())
+                    pChannel->pScript->handlerRelease->isPolyphonic())
                 {
                     // polyphonic variable data is used/passed from "note" to
-                    // "release" script callback, so we have to recycle the
-                    // original "note on" script event
+                    // "release" script callback; first assume the "note" script
+                    // callback already finished execution and waits for being
+                    // recycled for the "release" script handler ...
                     RTList<ScriptEvent>::Iterator it  = pChannel->pScript->pKeyEvents[key]->first();
                     RTList<ScriptEvent>::Iterator end = pChannel->pScript->pKeyEvents[key]->end();
                     for (; it != end; ++it) {
                         // Despite the loop, in fact we're just picking and
                         // running EXACTLY ONE script event here and then leave
-                        // the loop immediately. The following check, and with
-                        // it the loop itself is probably overkill/redundant,
-                        // because once we executed the script here, the chosen
-                        // script event will be moved away from the pKeyEvents
-                        // list. Which means we could probably drop the loop and
-                        // simply always pick the very first script event from
-                        // pKeyEvents here and that's it.
+                        // the loop immediately.
                         if (it->handlerType != VM_EVENT_HANDLER_NOTE)
                             continue;
+                        // Skip "note" script callbacks which have already been
+                        // picked (in this loop) for a "release" callback
+                        // before. This ensures that a "note" script callback is
+                        // really just used once for a "release" callback.
+                        if (it->releaseMatched)
+                            continue;
+                        it->releaseMatched = true;
+                        // Now recycle the picked old "note" script callback for
+                        // the "release" script callback.
                         ProcessScriptEvent(
                             pChannel, itEvent, pEventHandler, it
                         );
@@ -1038,8 +1041,39 @@ namespace LinuxSampler {
                         // might increment a script variable in the "note"
                         // handler and decrement the variable in the "release"
                         // handler to count the currently pressed down keys).
-                        break;
+                        return;
                     }
+                    // If we're here then the original "note" script callback
+                    // has not finished execution yet (i.e. it is currently
+                    // suspended). This requires a more expensive solution:
+                    // search on the list of all yet active script callbacks.
+                    it  = pChannel->pScript->pEvents->first();
+                    end = pChannel->pScript->pEvents->end();
+                    for (; it != end; ++it) {
+                        if (it->handlerType != VM_EVENT_HANDLER_NOTE)
+                            continue;
+                        if (it->cause.Param.Note.Key != itEvent->Param.Note.Key)
+                            continue;
+                        if (it->releaseMatched)
+                            continue;
+                        it->releaseMatched = true;
+                        // As the original "note" callback is still running, we
+                        // cannot recycle it, instead we spawn a completely new
+                        // script handler and just copy the "note" handler's
+                        // polyphonic data.
+                        RTList<ScriptEvent>::Iterator itScriptEvent =
+                            pChannel->pScript->pEvents->allocAppend();
+                        itScriptEvent->execCtx->copyPolyphonicDataFrom(it->execCtx);
+                        // Now run the new "release" handler with the polyphonic
+                        // data copied from the original "note" handler.
+                        ProcessScriptEvent(
+                            pChannel, itEvent, pEventHandler, itScriptEvent
+                        );
+                        // Done. Matched exactly one note <-> release handler.
+                        return;
+                    }
+                    // This should never happen. Otherwise it's a bug.
+                    dmsg(0,("[ScriptVM] WARNING: No matching previous \"note\" event handler found for polyphonic \"release\" event handler!\n"));
                 } else {
                     // no polyphonic data is used/passed from "note" to
                     // "release" script callback, so just use a new fresh
@@ -1086,6 +1120,7 @@ namespace LinuxSampler {
                 itScriptEvent->currentHandler = 0;
                 itScriptEvent->executionSlices = 0;
                 itScriptEvent->ignoreAllWaitCalls = false;
+                itScriptEvent->releaseMatched = false;
                 itScriptEvent->handlerType = pEventHandler->eventHandlerType();
                 itScriptEvent->parentHandlerID = 0;
                 itScriptEvent->childHandlerID[0] = 0;
@@ -1377,6 +1412,7 @@ namespace LinuxSampler {
                             itScriptEvent->currentHandler = 0;
                             itScriptEvent->executionSlices = 0;
                             itScriptEvent->ignoreAllWaitCalls = false;
+                            itScriptEvent->releaseMatched = false; // not relevant for init handler actually
                             itScriptEvent->handlerType = VM_EVENT_HANDLER_INIT;
                             itScriptEvent->parentHandlerID = 0;
                             itScriptEvent->childHandlerID[0] = 0;

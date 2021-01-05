@@ -299,6 +299,11 @@ Version SVN trunk (?)
       "release" handler.
     - Fixed memory leak in NKSP parser: string tokens were allocated as C
       strings and never freed.
+    - Fixed incorrect polyphonic data transfer from wrong note handler to
+      release handler; which also fixes no release handler being executed
+      sometimes, and due to the latter it also fixes potential crashes as some
+      polyphonic script events were never released and the engine hence was
+      running out of free script events.
 
   * test cases:
     - Fixed compiler errors in test cases.
