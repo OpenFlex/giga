@@ -696,6 +696,21 @@ vmfloat FunctionCall::evalReal() {
     return realExpr->evalReal();
 }
 
+vmint FunctionCall::arraySize() const {
+    //FIXME: arraySize() not intended for evaluation semantics (for both
+    // performance reasons with arrays, but also to prevent undesired value
+    // mutation by implied (hidden) evaluation, as actually done here. We must
+    // force function evaluation here though, because we need it for function
+    // calls to be evaluated at all. This issue should be addressed cleanly by
+    // adjusting the API appropriately.
+    FunctionCall* rwSelf = const_cast<FunctionCall*>(this);
+    VMFnResult* result = rwSelf->execVMFn();
+
+    if (!result) return 0;
+    VMArrayExpr* arrayExpr = dynamic_cast<VMArrayExpr*>(result->resultValue());
+    return arrayExpr->arraySize();
+}
+
 VMIntArrayExpr* FunctionCall::asIntArray() const {
     //FIXME: asIntArray() not intended for evaluation semantics (for both
     // performance reasons with arrays, but also to prevent undesired value

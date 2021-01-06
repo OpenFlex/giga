@@ -635,7 +635,7 @@ public:
 };
 typedef Ref<DynamicVariableCall,Node> DynamicVariableCallRef;
 
-class FunctionCall : virtual public LeafStatement, virtual public IntExpr, virtual public RealExpr, virtual public StringExpr {
+class FunctionCall : virtual public LeafStatement, virtual public IntExpr, virtual public RealExpr, virtual public StringExpr, virtual public ArrayExpr {
     String functionName;
     ArgsRef args;
     VMFunction* fn;
@@ -647,6 +647,7 @@ public:
     StmtFlags_t exec() OVERRIDE;
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
+    vmint arraySize() const OVERRIDE;
     VMIntArrayExpr* asIntArray() const OVERRIDE;
     VMRealArrayExpr* asRealArray() const OVERRIDE;
     String evalStr() OVERRIDE;

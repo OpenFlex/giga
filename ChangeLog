@@ -304,6 +304,8 @@ Version SVN trunk (?)
       sometimes, and due to the latter it also fixes potential crashes as some
       polyphonic script events were never released and the engine hence was
       running out of free script events.
+    - Fixed crash when handling array results of built-in functions
+      (e.g. "num_elements(by_marks($MARK_1)").
 
   * test cases:
     - Fixed compiler errors in test cases.
