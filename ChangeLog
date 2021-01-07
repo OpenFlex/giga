@@ -71,6 +71,7 @@ Version SVN trunk (?)
       scripts loaded.
     - Allow EffectChain::InsertEffect() as alternative to
       EffectChain::AppendEffect() (i.e. with index equal to current chain size).
+    - ConstCapacityArray class: Fixed bug in remove() method.
 
   * Real-time instrument scripts:
     - Added method ScriptVM::setExitResultEnabled() which allows to
