@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2020 Christian Schoenebeck
+ * Copyright (c) 2014 - 2021 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -42,6 +42,8 @@ namespace LinuxSampler {
                 if (!pEngine->EventByID(eventID)) firstDead = i;
             }
         }
+        if (firstDead >= 0)
+            remove(firstDead, size() - firstDead);
 
         append(eventID);
     }
