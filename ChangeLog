@@ -72,6 +72,8 @@ Version SVN trunk (?)
     - Allow EffectChain::InsertEffect() as alternative to
       EffectChain::AppendEffect() (i.e. with index equal to current chain size).
     - ConstCapacityArray class: Fixed bug in remove() method.
+    - Fixed crash on certain MIDI RPN and NRPN messages that occurred if no
+      real-time instrument script was loaded.
 
   * Real-time instrument scripts:
     - Added method ScriptVM::setExitResultEnabled() which allows to
