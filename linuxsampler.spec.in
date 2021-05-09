@@ -1,7 +1,7 @@
 
 %define name    @PACKAGE@
 %define version @VERSION@
-%define release 16
+%define release 17
 %define prefix  @prefix@
 
 Summary:	LinuxSampler - modular, streaming capable, realtime audio sampler
@@ -14,7 +14,7 @@ Group:		Sound
 Source0:	%{name}-%{version}.tar.bz2
 URL:		https://www.linuxsampler.org/
 BuildRoot:	/var/tmp/%{name}-%{version}-buildroot
-Requires:	libgig >= 4.2.0
+Requires:	libgig >= 4.3.0
 
 %description
 LinuxSampler is a free software audio sampler with professional grade
@@ -88,6 +88,8 @@ if [ -d $RPM_BUILD_ROOT ]; then rm -rf $RPM_BUILD_ROOT; fi
 %{prefix}/include/*
 
 %changelog
+* Sun May 09 2021 Christian Schoenebeck <cuse@users.sourceforge.net>
+- Going for linuxsampler 2.2.0 release.
 * Sat Jul 27 2019 Christian Schoenebeck <cuse@users.sourceforge.net>
 - Going for linuxsampler 2.1.1 bugfix release.
 * Wed Nov 25 2017 Christian Schoenebeck <cuse@users.sourceforge.net>

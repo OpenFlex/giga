@@ -1,3 +1,68 @@
+Version 2.2.0 (9 May 2021)
+
+  There are a load of changes in this release. Many new features, many fixes,
+  but also new requirements.
+
+  Starting with this release of LinuxSampler you now need at least a C++14
+  compliant compiler. Originally it was planned to only raise the minimum
+  compiler requirement to C++11 in this release, however during this development
+  cycle some C++14 features came across which helped to reduce code complexity
+  in the LinuxSampler code base tremendously.
+
+  The NKSP real-time instrument script engine has received tremendous new
+  features and improvements in this release. Instrument script variables of type
+  integer (e.g. $foo) are now all 64-bit internally, which prevents unexpected
+  side effects of script authors due to integer overflows that easily had
+  happened before when integer script variables were just 32-bit wide. On NKSP
+  language level there is now support for floating point variables; both scalar
+  types (e.g. ~foo = 3.93) and floating point arrays
+  (e.g. ?foo[] = ( 1.6, 4.7 ) ). Another huge new NKSP language feature is
+  support for standard measuring units like Hz (Hertz), dB (Decibel),
+  s (seconds), c (cents) in conjuction with arbitrary metric prefixes like kHz,
+  mdB, ms, mc, etc. The newly introduced "final" operator "!" in NKSP allows to
+  force a synthesis parameter like e.g. volume or pitch to a specific value that
+  should not be overridden by any other modulation source (e.g. neither from
+  patch level, nor LFOs, nor from EGs, ...). This is sometimes helpful for being
+  able to e.g. say in a script, "hey, the volume of this voice should be exactly
+  -3dB, period. I mean it!". Furthermore there are 23 new built-in NKSP script
+  functions and 6 new NKSP constants/variables. There also two new event handler
+  types for processing MIDI RPN events ("on rpn ... end on") and for MIDI NRPN
+  events ("on nrpn ... end on") in instrument scripts. And last but not least
+  there are now "patch" variables supported in instrument scripts which allow to
+  expose individual script variables to instrument editors for quick and easy
+  fine tuning of certain instrument script aspects on a per-instrument basis.
+
+  The Giga format engine adds various format extensions. For instance you now
+  have much more control over LFOs like selecting different LFO waveforms as
+  sine, triangle, saw or square. GigaStudio had this limited to sine only. The
+  default LFO wave form in LinuxSampler's gig engine has also changed to sine
+  for that reason (instead of triangle in previous LinuxSampler versions).
+  Additionally you can now also fine control the start phase of individual LFOs.
+  In the original gig format you were only able to flip the phase. Furthermore
+  there are now new audio filter types available for the Giga engine: new lowpass
+  1/2/4/6-pole, new highpass 1/2/4/6-pole, new bandpass 2-pole, and finally a
+  bandreject 2-pole filter. You might say that some of those filter types
+  existed before, and they still do and will continue to co-exist, but they
+  simply sound differently. Keep in mind that the audio filters for the Giga
+  engine were very carefully designed to accurateley replicate the sounds as if
+  being played with Tascam's GigaStudio, so that made and still makes sense.
+  However you might simply like the sound of some of the new filter types more
+  for certain reasons when creating your own gig instruments from scratch. And
+  as always there are various fixes for the gig engine in this release as well.
+
+  On SFZ format engine side there are corrections for the SFZ opcodes
+  loccN/hiccN and xfin_hivel.
+
+  There are various other fixes that apply to all sampler engines, please refer
+  to the ChangeLog for more details.
+
+  For package maintainers: the unit tests (which were broken before) have been
+  fixed in this release and work now as expected. It is recommend for them to be
+  run automatically to detect and prevent any OS issues that might cause
+  misbehaviours for users. Just keep in mind the test cases also test the LSCP
+  server which will listen on TCP port 8888 during the tests. So make sure this
+  port cannot be accessed from outside for security reasons.
+
 Version 2.1.1 (27 Jul 2019)
 
   This is a maintenance release with various fixes. There are only two

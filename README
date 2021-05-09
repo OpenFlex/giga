@@ -2,7 +2,7 @@ LinuxSampler - modular, streaming capable sampler
 
 Copyright (C) 2003, 2004 by Benno Senoner (benno@gardena.net)
               and Christian Schoenebeck (cuse@users.sourceforge.net)
-Copyright (C) 2005 - 2020 Christian Schoenebeck
+Copyright (C) 2005 - 2021 Christian Schoenebeck
 
 
 License
@@ -28,12 +28,13 @@ have to send commands manually to LinuxSampler, e.g. by connecting via
 'telnet' or by using 'netcat' or you might want to use a graphical user
 interface (frontend) like QSampler (C++/Qt based) or JSampler (Java based).
 
-For more informations visit http://www.linuxsampler.org/documentation.html
+For more information visit http://www.linuxsampler.org/documentation.html
 
 
 Requirements on Linux
 ---------------------
 
+    o At least a C++14 compliant compiler for building from source.
     o A low latency enabled kernel
       (see http://www.linuxsampler.org/faq.html#dropouts).
     o At least one supported MIDI input system (i.e. ALSA, JACK, CoreMIDI or
