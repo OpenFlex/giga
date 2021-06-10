@@ -4,7 +4,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2021 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -949,6 +949,10 @@ namespace LinuxSampler { namespace gig {
     ::gig::File* InstrumentResourceManager::GigResourceManager::Create(String Key, GigConsumer* pConsumer, void*& pArg) {
         dmsg(1,("Loading gig file \'%s\'...", Key.c_str()));
         ::RIFF::File* pRIFF = new ::RIFF::File(Key);
+        // due to the multi-threaded scenario use separate file I/O handles for
+        // each thread to avoid file I/O concurrency issues with .gig file
+        pRIFF->SetIOPerThread(true);
+
         ::gig::File* pGig   = new ::gig::File(pRIFF);
         pArg                = pRIFF;
         dmsg(1,("OK\n"));

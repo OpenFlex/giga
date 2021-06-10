@@ -3,9 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2009 Christian Schoenebeck                         *
- *   Copyright (C) 2009 Christian Schoenebeck and Grigor Iliev             *
- *   Copyright (C) 2016 Christian Schoenebeck                              *
+ *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
+ *   Copyright (C) 2009 Grigor Iliev                                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -96,6 +95,20 @@ namespace LinuxSampler { namespace gig {
         playbackState.position         = SampleOffset;
         playbackState.reverse          = false;
         playbackState.loop_cycles_left = pRgn->pSample->LoopPlayCount;
+
+        // assuming libgig's file-IO-per-thread feature is enabled: by default
+        // the file stream is closed for this thread, so open it for being able
+        // to read the .gig file (see libgig's RIFF::File::SetIOPerThread() for
+        // details)
+        ::gig::File* gig = (::gig::File*) pRgn->pSample->GetParent();
+        ::RIFF::File* riff = gig->GetRiffFile();
+        if (riff->GetMode() == ::RIFF::stream_mode_closed) {
+            try {
+                riff->SetMode(::RIFF::stream_mode_read);
+            } catch (...) {
+                dmsg(1,("Failed opening disk stream\n"));
+            }
+        }
 
         LinuxSampler::StreamBase< ::gig::DimensionRegion>::Launch (
             hStream, pExportReference, pRgn, info, playbackState, SampleOffset, DoLoop
