@@ -147,15 +147,16 @@ namespace LinuxSampler { namespace gig {
         // rebuild ActiveKeyGroups map with key groups of current
         // instrument and set the round robin pointers to use one
         // counter for each region
-        int region = 0;
-        for (::gig::Region* pRegion = newInstrument->GetFirstRegion(); pRegion; pRegion = newInstrument->GetNextRegion()) {
+        size_t region = 0;
+        for (::gig::Region* pRegion = newInstrument->GetRegionAt(region);
+             pRegion;       pRegion = newInstrument->GetRegionAt(++region))
+        {
             AddGroup(pRegion->KeyGroup);
 
             RoundRobinIndexes[region] = 0;
             for (int iKey = pRegion->KeyRange.low; iKey <= pRegion->KeyRange.high; iKey++) {
                 pMIDIKeyInfo[iKey].pRoundRobinIndex = &RoundRobinIndexes[region];
             }
-            region++;
         }
 
         InstrumentIdxName = newInstrument->pInfo->Name;

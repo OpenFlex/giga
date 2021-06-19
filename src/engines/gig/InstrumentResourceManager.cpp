@@ -154,8 +154,10 @@ namespace LinuxSampler { namespace gig {
 
             info.InstrumentName = pInstrument->pInfo->Name;
 
-            ::gig::Region* pRegion = pInstrument->GetFirstRegion();
-            while (pRegion) {
+            size_t iRgn = 0;
+            for (::gig::Region* pRegion = pInstrument->GetRegionAt(iRgn);
+                 pRegion;       pRegion = pInstrument->GetRegionAt(++iRgn))
+            {
                 int low = pRegion->KeyRange.low;
                 int high = pRegion->KeyRange.high;
                 if (low < 0 || low > 127 || high < 0 || high > 127 || low > high) {
@@ -163,17 +165,17 @@ namespace LinuxSampler { namespace gig {
                 } else {
                     for (int i = low; i <= high; i++) info.KeyBindings[i] = 1;
                 }
-
-                pRegion = pInstrument->GetNextRegion();
             }
 
             if (loaded) { // retrieve keyswitching only if the instrument is fully loaded.
 
                 // only return keyswitch range if keyswitching is used
                 bool hasKeyswitches = false;
-                for (::gig::Region* pRegion = pInstrument->GetFirstRegion() ;
+                size_t iRgn = 0;
+                for (::gig::Region* pRegion = pInstrument->GetRegionAt(iRgn);
                      pRegion && !hasKeyswitches ;
-                     pRegion = pInstrument->GetNextRegion()) {
+                     pRegion = pInstrument->GetRegionAt(++iRgn))
+                {
                     for (int i = 0 ; i < pRegion->Dimensions ; i++) {
                         if (pRegion->pDimensionDefinitions[i].dimension == ::gig::dimension_keyboard) {
                             hasKeyswitches = true;
@@ -597,9 +599,10 @@ namespace LinuxSampler { namespace gig {
 
         // cache initial samples points (for actually needed samples)
         dmsg(1,("Caching initial samples..."));
-        uint iRegion = 0; // just for progress calculation
-        ::gig::Region* pRgn = pInstrument->GetFirstRegion();
-        while (pRgn) {
+        size_t iRegion = 0;
+        for (::gig::Region* pRgn = pInstrument->GetRegionAt(iRegion); pRgn;
+                            pRgn = pInstrument->GetRegionAt(++iRegion))
+        {
             // we randomly schedule 90% for the .gig file loading and the remaining 10% now for sample caching
             const float localProgress = 0.9f + 0.1f * (float) iRegion / (float) pInstrument->Regions;
             DispatchResourceProgressEvent(Key, localProgress);
@@ -611,9 +614,6 @@ namespace LinuxSampler { namespace gig {
             for (uint i = 0; i < pRgn->DimensionRegions; i++) {
                 CacheInitialSamples(pRgn->pDimensionRegions[i]->pSample, maxSamplesPerCycle);
             }
-
-            pRgn = pInstrument->GetNextRegion();
-            iRegion++;
         }
         dmsg(1,("OK\n"));
         DispatchResourceProgressEvent(Key, 1.0f); // done; notify all consumers about progress 100%
@@ -862,9 +862,10 @@ namespace LinuxSampler { namespace gig {
      * @param pInstrument - instrument that might use that sample
      */
     bool InstrumentResourceManager::SampleReferencedByInstrument(::gig::Sample* pSample, ::gig::Instrument* pInstrument) {
+        size_t iRgn = 0;
         for (
-            ::gig::Region* pRegion = pInstrument->GetFirstRegion();
-            pRegion; pRegion = pInstrument->GetNextRegion()
+            ::gig::Region* pRegion = pInstrument->GetRegionAt(iRgn);
+            pRegion;       pRegion = pInstrument->GetRegionAt(++iRgn)
         ) {
             for (
                 int i = 0; i < pRegion->DimensionRegions &&
@@ -972,11 +973,9 @@ namespace LinuxSampler { namespace gig {
              instrument = nextInstrument) {
             nextInstrument = pResource->GetNextInstrument();
             bool deleteInstrument = true;
-            ::gig::Region* nextRegion;
-            for (::gig::Region *region = instrument->GetFirstRegion() ;
-                 region ;
-                 region = nextRegion) {
-                nextRegion = instrument->GetNextRegion();
+            ssize_t iRgn = instrument->CountRegions();
+            for (--iRgn; iRgn >= 0; --iRgn) {
+                ::gig::Region* region = instrument->GetRegionAt(iRgn);
                 bool deleteRegion = true;
                 for (int i = 0 ; i < region->DimensionRegions ; i++)
                 {

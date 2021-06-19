@@ -6,6 +6,9 @@ Version SVN trunk (?)
     - Use libgig's new method gig::File::GetSample() with method
       gig::File::CountSamples() instead of now deprecated
       gig::File::GetFirstSample() / gig::File::GetNextSample() pair.
+    - Use libgig's new method gig::Instrument::GetRegionAt() with method
+      gig::Instrument:CountRegions() instead of now deprecated
+      gig::Instrument::GetFirstRegion() / gig::Instrument::GetNextRegion() pair.
 
 Version 2.2.0 (9 May 2021)
 
