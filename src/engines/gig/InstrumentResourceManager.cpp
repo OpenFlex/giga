@@ -590,7 +590,7 @@ namespace LinuxSampler { namespace gig {
             msg << "There's no instrument with index " << Key.Index << ".";
             throw InstrumentManagerException(msg.str());
         }
-        pGig->GetFirstSample(); // just to force complete instrument loading
+        pGig->GetSample(0); // just to force complete instrument loading
         dmsg(1,("OK\n"));
 
         uint maxSamplesPerCycle = GetMaxSamplesPerCycle(pConsumer);
@@ -648,7 +648,7 @@ namespace LinuxSampler { namespace gig {
         ::RIFF::File* riff = static_cast< ::RIFF::File*>(pRegInfo->pArg);
         if (gig) {
             gig->DeleteSample(pSample);
-            if (!gig->GetFirstSample()) {
+            if (!gig->GetSample(0)) {
                 dmsg(2,("No more samples in use - freeing gig\n"));
                 delete gig;
                 delete riff;
@@ -998,11 +998,9 @@ namespace LinuxSampler { namespace gig {
             delete (::RIFF::File*) pArg;
         } else {
             dmsg(2,("keeping some samples that are in use..."));
-            ::gig::Sample* nextSample;
-            for (::gig::Sample* sample = pResource->GetFirstSample() ;
-                 sample ;
-                 sample = nextSample) {
-                nextSample = pResource->GetNextSample();
+            ssize_t i = pResource->CountSamples();
+            for (--i; i >= 0; --i) {
+                ::gig::Sample* sample = pResource->GetSample(i);
                 if (parent->SampleRefCount.find(sample) == parent->SampleRefCount.end()) {
                     pResource->DeleteSample(sample);
                 }

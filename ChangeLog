@@ -3,6 +3,9 @@ Version SVN trunk (?)
   * GigaStudio/Gigasampler format engine:
     - Use libgig's new IO-per-thread feature to avoid file I/O concurrency
       issues with .gig file.
+    - Use libgig's new method gig::File::GetSample() with method
+      gig::File::CountSamples() instead of now deprecated
+      gig::File::GetFirstSample() / gig::File::GetNextSample() pair.
 
 Version 2.2.0 (9 May 2021)
 
