@@ -967,11 +967,9 @@ namespace LinuxSampler { namespace gig {
         // dimension regions and samples may still be in use - these
         // will be deleted later by the HandBackDimReg function.
         bool deleteFile = true;
-        ::gig::Instrument* nextInstrument;
-        for (::gig::Instrument* instrument = pResource->GetFirstInstrument() ;
-             instrument ;
-             instrument = nextInstrument) {
-            nextInstrument = pResource->GetNextInstrument();
+        ssize_t iInstr = pResource->CountInstruments();
+        for (--iInstr; iInstr >= 0; --iInstr) {
+            ::gig::Instrument* instrument = pResource->GetInstrument(iInstr);
             bool deleteInstrument = true;
             ssize_t iRgn = instrument->CountRegions();
             for (--iRgn; iRgn >= 0; --iRgn) {

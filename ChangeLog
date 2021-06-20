@@ -9,6 +9,9 @@ Version SVN trunk (?)
     - Use libgig's new method gig::Instrument::GetRegionAt() with method
       gig::Instrument:CountRegions() instead of now deprecated
       gig::Instrument::GetFirstRegion() / gig::Instrument::GetNextRegion() pair.
+    - Use libgig's gig::File::GetInstrument() method with method
+      gig::File::CountInstruments() instead of now deprecated
+      gig::File::GetFirstInstrument() / gig::File::GetNextInstrument() pair.
 
 Version 2.2.0 (9 May 2021)
 
