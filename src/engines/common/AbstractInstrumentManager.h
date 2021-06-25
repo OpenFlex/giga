@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2021 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -19,31 +19,69 @@ namespace LinuxSampler {
 
     typedef ResourceConsumer<VMParserContext> InstrumentScriptConsumer;
 
-    /// Identifies uniquely a compiled script.
+    /**
+     * Identifies uniquely a compiled script.
+     *
+     * Note: every engine channel now has its own compiled script object
+     * (a.k.a. VMParserContext). Originally a compiled script was shared by
+     * multiple engine channels. This was wrong: we cannot share compiled
+     * script instances among multiple engine channels (parts), for two
+     * reasons:
+     *
+     * 1. VMParserContext not only encompasses the compiled tree
+     *    presentation of the requested script, but also global variables
+     *    and we don't want those global variables to be modified by
+     *    different sampler parts, as this would not be expected behaviour
+     *    by instrument script authors.
+     *
+     * 2. If there is more than one sampler engine instance (e.g. if there
+     *    are multiple audio output device instances) this would even crash,
+     *    because each sampler engine instance has its own ScriptVM
+     *    instance, and a (VM)ParserContext is always tied to exactly one
+     *    ScriptVM instance.
+     *
+     * We would not be buying much by sharing compiled scripts anyway, as a
+     * script usually compiles in couple microseconds and RAM usage is also
+     * neglectable.
+     */
     struct ScriptKey {
         String code; ///< Script's source code.
         std::map<String,String> patchVars; ///< Patch variables being overridden by instrument.
+        EngineChannel* engineChannel; ///< Unique owning engine channel on which the compiled script is/was loaded onto.
         bool wildcardPatchVars; ///< Seldom use: Allows lookup for consumers of a specific script by ignoring all (overridden) patch variables.
+        bool wildcardEngineChannel; ///< Seldom use: Allows lookup for consumers of a specific script by ignoring on which engine channel it was loaded.
 
         inline bool operator<(const ScriptKey& o) const {
-            if (wildcardPatchVars)
+            if (wildcardPatchVars && wildcardEngineChannel)
                 return code < o.code;
-            else
+            else if (wildcardPatchVars)
+                return code < o.code || (code == o.code && engineChannel < o.engineChannel);
+            else if (wildcardEngineChannel)
                 return code < o.code || (code == o.code && patchVars < o.patchVars);
+            else
+                return code < o.code || (code == o.code && (patchVars < o.patchVars || (patchVars == o.patchVars && engineChannel < o.engineChannel)));
         }
 
         inline bool operator>(const ScriptKey& o) const {
-            if (wildcardPatchVars)
+            if (wildcardPatchVars && wildcardEngineChannel)
                 return code > o.code;
-            else
+            else if (wildcardPatchVars)
+                return code > o.code || (code == o.code && engineChannel > o.engineChannel);
+            else if (wildcardEngineChannel)
                 return code > o.code || (code == o.code && patchVars > o.patchVars);
+            else
+                return code > o.code || (code == o.code && (patchVars > o.patchVars || (patchVars == o.patchVars && engineChannel > o.engineChannel)));
         }
 
         inline bool operator==(const ScriptKey& o) const {
-            if (wildcardPatchVars)
+            if (wildcardPatchVars && wildcardEngineChannel)
                 return code == o.code;
-            else
+            else if (wildcardPatchVars)
+                return code == o.code && engineChannel == o.engineChannel;
+            else if (wildcardEngineChannel)
                 return code == o.code && patchVars == o.patchVars;
+            else
+                return code == o.code && patchVars == o.patchVars && engineChannel == o.engineChannel;
         }
 
         inline bool operator!=(const ScriptKey& o) const {

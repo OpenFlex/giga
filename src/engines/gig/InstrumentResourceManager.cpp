@@ -757,7 +757,9 @@ namespace LinuxSampler { namespace gig {
         std::set<InstrumentScriptConsumer*> consumers = scripts.ConsumersOf({
             .code = code,
             .patchVars = std::map<String,String>(), // just required for GCC
-            .wildcardPatchVars = true
+            .engineChannel = NULL, // just required for GCC
+            .wildcardPatchVars = true,
+            .wildcardEngineChannel = true
         });
         std::set<InstrumentScriptConsumer*>::iterator iter = consumers.begin();
         std::set<InstrumentScriptConsumer*>::iterator end  = consumers.end();
