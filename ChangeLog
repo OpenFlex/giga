@@ -1,5 +1,9 @@
 Version SVN trunk (?)
 
+  * general changes:
+    - AbstractEngineChannel: fixed CCs not being forwarded to all
+      VirtualMIDIDevices.
+
   * Real-time instrument scripts:
     - Fix: Do not share compiled instrument scripts among multiple engine
       channels (sampler parts) as this can lead to crashes and would allow the
