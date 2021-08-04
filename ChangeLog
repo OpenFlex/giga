@@ -23,6 +23,7 @@ Version SVN trunk (?)
   * MIDI driver:
     - VirtualMidiDevice: added method Reset() which is e.g. intended to be used
       in "panic" / MIDI "all sound off" / MIDI "all note off" situations.
+    - VirtualMidiDevice: release all notes on MIDI CC #120 and CC #123.
 
 Version 2.2.0 (9 May 2021)
 

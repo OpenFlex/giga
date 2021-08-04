@@ -209,6 +209,9 @@ namespace LinuxSampler {
         atomic_set( &(p->pCCValue)[Controller], Value );
         atomic_inc( &(p->pCCChanged)[Controller] );
         atomic_inc( &p->ccsChanged );
+        if (Controller == 120 /* all sound off */ ||
+            Controller == 123 /* all notes off */)
+            p->resetNotes();
     }
 
     void VirtualMidiDevice::Reset() {
