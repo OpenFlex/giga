@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2008 - 2016 Christian Schoenebeck
+    Copyright (C) 2008 - 2021 Christian Schoenebeck
  */
 
 #ifndef LS_VIRTUALMIDIDEVICE_H
@@ -217,6 +217,22 @@ public:
      * have to be stopped before calling this method!
      */
     void SetMaxEvents(int n);
+
+    /**
+     * Intended to be called on "panic" / all notes off situations. Calling this
+     * method will reset all internal atomic flags, such that the state reflects
+     * that no note is currently active (its key pressed down).
+     *
+     * Only exception: this method currently does not reset the internal
+     * ring buffer which is used to transmit MIDI events to the sampler.
+     *
+     * Also note that this method is not fully concurrency safe. That means
+     * since only flags are reset, calling this method means no harm, but it
+     * might conflict with MIDI events etc and thus still cause hanging notes
+     * durcing such a specific concurrency conflict. Or in other words: the
+     * user might need to trigger the "panic" button multiple times.
+     */
+    void Reset();
 
     /**
      * Constructor

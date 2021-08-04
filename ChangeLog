@@ -20,6 +20,10 @@ Version SVN trunk (?)
       gig::File::CountInstruments() instead of now deprecated
       gig::File::GetFirstInstrument() / gig::File::GetNextInstrument() pair.
 
+  * MIDI driver:
+    - VirtualMidiDevice: added method Reset() which is e.g. intended to be used
+      in "panic" / MIDI "all sound off" / MIDI "all note off" situations.
+
 Version 2.2.0 (9 May 2021)
 
   * general changes:

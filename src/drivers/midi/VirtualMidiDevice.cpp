@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2008 - 2016 Christian Schoenebeck
+    Copyright (C) 2008 - 2021 Christian Schoenebeck
  */
 
 #include "VirtualMidiDevice.h"
@@ -15,6 +15,9 @@
 // by mouse (and the user not being Billy the Kid)
 #define MAX_EVENTS  12
 
+#define DEFAULT_CC_VALUE 0
+#define DEFAULT_VELOCITY 127
+
 namespace LinuxSampler {
 
     struct VirtualMidiDevice::private_data_t {
@@ -29,6 +32,30 @@ namespace LinuxSampler {
         RingBuffer<VirtualMidiDevice::event_t,false> events;
 
         private_data_t() : events(MAX_EVENTS, 0) {}
+
+        void resetNotes() {
+            for (int i = 0; i < MIDI_KEYS; i++) {
+                atomic_set( &pNoteOnVelocity[i], DEFAULT_VELOCITY );
+                atomic_set( &pNoteOffVelocity[i], DEFAULT_VELOCITY );
+                atomic_set( &pNoteIsActive[i], 0 );
+                // should be non zero, because we changed the state above, that
+                // way forcing the virtual MIDI device user (e.g. UI) to refresh
+                atomic_inc( &pNoteChanged[i] );
+            }
+            // this should also be non zero, for the same reason as above
+            atomic_inc( &notesChanged );
+        }
+
+        void resetCCs() {
+            for (int i = 0; i < MIDI_CONTROLLERS; i++) {
+                atomic_set( &pCCValue[i], DEFAULT_CC_VALUE );
+                // should be non zero, because we changed the state above, that
+                // way forcing the virtual MIDI device user (e.g. UI) to refresh
+                atomic_inc( &pCCChanged[i] );
+            }
+            // this should also be non zero, for the same reason as above
+            atomic_inc( &ccsChanged );
+        }
     };
 
     VirtualMidiDevice::VirtualMidiDevice() : p(new private_data_t) {
@@ -182,6 +209,11 @@ namespace LinuxSampler {
         atomic_set( &(p->pCCValue)[Controller], Value );
         atomic_inc( &(p->pCCChanged)[Controller] );
         atomic_inc( &p->ccsChanged );
+    }
+
+    void VirtualMidiDevice::Reset() {
+        p->resetNotes();
+        p->resetCCs();
     }
 
 } // namespace LinuxSampler
