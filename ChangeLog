@@ -3,6 +3,8 @@ Version SVN trunk (?)
   * general changes:
     - AbstractEngineChannel: fixed CCs not being forwarded to all
       VirtualMIDIDevices.
+    - Fix compiler error with release tarball if no Bison installed
+      (SVN version still requires Flex and Bison being installed).
 
   * Real-time instrument scripts:
     - Fix: Do not share compiled instrument scripts among multiple engine
