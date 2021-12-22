@@ -219,10 +219,17 @@ namespace LinuxSampler { namespace gig {
         // find instrument editors capable to handle given instrument
         std::vector<String> vEditors =
             InstrumentEditorFactory::MatchingEditors(sDataType, sDataVersion);
-        if (!vEditors.size())
+        if (!vEditors.size()) {
+            fprintf(stderr,
+                "ERROR: Did not find a matching editor for instrument "
+                "('%s', %d) having data structure ('%s','%s')\n",
+                ID.FileName.c_str(), ID.Index,
+                sDataType.c_str(), sDataVersion.c_str()
+            );
             throw InstrumentManagerException(
                 "There is no instrument editor capable to handle this instrument"
             );
+        }
         // simply use the first editor in the result set
         dmsg(1,("Found matching editor '%s' for instrument ('%s', %d) having data structure ('%s','%s')\n",
             vEditors[0].c_str(), ID.FileName.c_str(), ID.Index, sDataType.c_str(), sDataVersion.c_str()));
