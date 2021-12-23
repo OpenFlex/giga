@@ -220,14 +220,33 @@ namespace LinuxSampler { namespace gig {
         std::vector<String> vEditors =
             InstrumentEditorFactory::MatchingEditors(sDataType, sDataVersion);
         if (!vEditors.size()) {
+            if (InstrumentEditorFactory::AvailableEditors().empty()) {
+                fprintf(stderr,
+                    "ERROR: There is not any instrument editor registered to the sampler!\n"
+                    "[Cause: Make sure an instrument editor is installed to the sampler's plugin dir (%s)]\n",
+                    InstrumentEditorFactory::PluginDirsAsString().c_str()
+                );
+                throw InstrumentManagerException(
+                    "There is not any instrument editor installed and registered to the sampler"
+                );
+            }
             fprintf(stderr,
-                "ERROR: Did not find a matching editor for instrument "
-                "('%s', %d) having data structure ('%s','%s')\n",
+                "ERROR: Did not find a matching .gig editor for instrument "
+                "('%s', %d) having data structure ('%s','%s'); installed "
+                "and registered editor candidates were: %s\n"
+                "[Cause: Make sure a .gig instrument editor (e.g. Gigedit) "
+                "is installed to the sampler's plugin dir (%s) and that the "
+                "installed editor version is binary compatible to this "
+                "sampler's version (i.e. both must use the same libgig "
+                "version).]\n",
                 ID.FileName.c_str(), ID.Index,
-                sDataType.c_str(), sDataVersion.c_str()
+                sDataType.c_str(), sDataVersion.c_str(),
+                InstrumentEditorFactory::AvailableEditorsAsString().c_str(),
+                InstrumentEditorFactory::PluginDirsAsString().c_str()
             );
             throw InstrumentManagerException(
-                "There is no instrument editor capable to handle this instrument"
+                "There is no instrument editor installed and registered to "
+                "the sampler that would be capable to handle this .gig instrument"
             );
         }
         // simply use the first editor in the result set

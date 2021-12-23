@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2016 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2021 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -96,6 +96,41 @@ namespace LinuxSampler {
             InnerFactory* pInnerFactory = InnerFactories[pInstrumentEditor->Name()];
             return pInnerFactory->Destroy(pInstrumentEditor);
         } else throw Exception("unknown instrument editor");
+    }
+
+    std::vector<String> InstrumentEditorFactory::PluginDirs() {
+        std::vector<String> dirs;
+
+        // getenv() is available on POSIX and Windows
+        char* pcEnvPluginDir = getenv("LINUXSAMPLER_PLUGIN_DIR");
+        if (pcEnvPluginDir) {
+            String sEnvPluginDir = pcEnvPluginDir;
+            if (!sEnvPluginDir.empty())
+                dirs.push_back(sEnvPluginDir);
+        }
+
+        #if defined(WIN32)
+        if (dirs.empty()) {
+            String installDir = Sampler::GetInstallDir();
+            if (!installDir.empty())
+                dirs.push_back(installDir + "\\plugins");
+        }
+        #endif
+
+        if (dirs.empty())
+            dirs.push_back(CONFIG_PLUGIN_DIR);
+
+        return dirs;
+    }
+
+    String InstrumentEditorFactory::PluginDirsAsString() {
+        std::vector<String> dirs = PluginDirs();
+        String result;
+        for (const String& dir : dirs) {
+            if (!result.empty()) result += ", ";
+            result += "'" + dir + "'";
+        }
+        return result;
     }
 
     void InstrumentEditorFactory::LoadPlugins() {
