@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2009 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
@@ -221,8 +221,9 @@ namespace LinuxSampler { namespace sfz {
         q.key         = itNote->cause.Param.Note.Key; //itNoteOffEvent->Param.Note.Key; <- using note object instead, since note nr might been modified by script
 
         // MIDI note-on velocity is used instead of note-off velocity
-        q.vel         = itNote->cause.Param.Note.Velocity; //pChannel->pMIDIKeyInfo[q.key].Velocity; <- using note object instead, since velocity might been modified by script
+        q.vel         = pChannel->pMIDIKeyInfo[q.key].Velocity;
         itNoteOffEvent->Param.Note.Velocity = q.vel;
+        itNote->cause.Param.Note.Velocity = q.vel;
 
         q.bend        = pChannel->Pitch;
         q.bpm         = 0;

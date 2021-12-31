@@ -31,6 +31,11 @@ Version SVN trunk (?)
       make this case clear to the user; in both cases print the expected
       location for instrument editor plugins).
 
+  * SFZ format engine:
+    - Fixed wrong velocity of release triggered samples (most hardware
+      keybaords send note-off with velocyity zero, hence the previous note-on
+      velocity should be used for release triggered samples instead).
+
   * MIDI driver:
     - VirtualMidiDevice: added method Reset() which is e.g. intended to be used
       in "panic" / MIDI "all sound off" / MIDI "all note off" situations.
