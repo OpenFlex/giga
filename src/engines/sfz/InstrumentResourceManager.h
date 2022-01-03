@@ -3,8 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2008 Christian Schoenebeck                       *
- *   Copyright (C) 2009 - 2012 Christian Schoenebeck and Grigor Iliev      *
+ *   Copyright (C) 2005 - 2022 Christian Schoenebeck                       *
+ *   Copyright (C) 2009 - 2012 Grigor Iliev                                *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -80,13 +80,19 @@ namespace LinuxSampler { namespace sfz {
             virtual void               DeleteSampleIfNotUsed(Sample* pSample, region_info_t* pRegInfo);
         private:
             typedef ResourceConsumer< ::sfz::File> SfzConsumer;
+            typedef ResourceConsumer< ::sfz::Instrument> SfzInstrConsumer;
 
-            class SfzResourceManager : public ResourceManager<String, ::sfz::File> {
+            class SfzResourceManager : public ResourceManager<String, ::sfz::File>, public SfzConsumer {
                 protected:
                     // implementation of derived abstract methods from 'ResourceManager'
                     virtual ::sfz::File* Create(String Key, SfzConsumer* pConsumer, void*& pArg);
                     virtual void         Destroy(::sfz::File* pResource, void* pArg);
                     virtual void         OnBorrow(::sfz::File* pResource, SfzConsumer* pConsumer, void*& pArg) {} // ignore
+
+                     // implementation of derived abstract methods from 'ResourceConsumer'
+                     virtual void ResourceToBeUpdated(::sfz::File* pResource, void*& pUpdateArg) OVERRIDE;
+                     virtual void ResourceUpdated(::sfz::File* pOldResource, ::sfz::File* pNewResource, void* pUpdateArg) OVERRIDE;
+                     virtual void OnResourceProgress(float fProgress) OVERRIDE {} // ignore
                 public:
                     SfzResourceManager(InstrumentResourceManager* parent) : parent(parent) {}
                     virtual ~SfzResourceManager() {}

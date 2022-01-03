@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2022 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -22,6 +22,11 @@
 
 #include "../common/global_private.h"
 #include "EngineChannelFactory.h"
+
+// how often periodic jobs for external components shall be executed
+// (every 200ms)
+#define PERIODIC_JOBS_SEC   0
+#define PERIODIC_JOBS_NSEC  (200 * 1000 * 1000)
 
 namespace LinuxSampler {
 
@@ -152,18 +157,86 @@ namespace LinuxSampler {
                 }
             }
 
+            // perform periodic, custom jobs on behalf of external components
+            {
+                LockGuard lock(periodicJobsMutex);
+                for (ext_job_t job : periodicJobs) {
+                    job.fn();
+                }
+            }
+
             // now allow thread being cancelled again
             // (since all mutexes are now unlocked)
             popCancelable();
 
             // nothing left to do, sleep until new jobs arrive
-            conditionJobsLeft.WaitIf(false);
+            const bool timedOut =
+                (AnyPeriodicJobs()) ?
+                    // do wait, but with a maximum timeout value
+                    conditionJobsLeft.WaitIf(false, PERIODIC_JOBS_SEC, PERIODIC_JOBS_NSEC) :
+                    // wait indefinitely
+                    conditionJobsLeft.WaitIf(false);
             // reset flag
-            conditionJobsLeft.Set(false);
-            // unlock condition object so it can be turned again by other thread
-            conditionJobsLeft.Unlock();
+            if (!timedOut) {
+                conditionJobsLeft.Set(false);
+                // unlock condition object so it can be turned again by other thread
+                conditionJobsLeft.Unlock();
+            }
         }
         return 0;
+    }
+
+    /**
+     * Schedule a job to be executed by instrument manager thread periodically.
+     *
+     * This method is intended to be used by external components to execute
+     * instrument files related tasks periodically. Currently this is hard
+     * coded to happen approximately every 200ms, however if the instrument
+     * manager thread is currently blocked by executing other tasks (e.g.
+     * loading some instrument) then this might also be significantly delayed
+     * accordingly.
+     *
+     * The scheduled task will continue to be executed indefinitely until
+     * @c RemovePeriodicJob() is called.
+     *
+     * Currently this method is only used by the SFZ engine for its auto
+     * reload feature (i.e. on modifications of .sfz files by external apps).
+     *
+     * @param name - arbitrary but unique ID for the task
+     * @param fn - actual callback for the task to be executed
+     */
+    void InstrumentManagerThread::AddPeriodicJob(String name, std::function<void()> fn) {
+        LockGuard lock(periodicJobsMutex);
+        RemovePeriodicJobWithoutLock(name);
+        periodicJobs.push_back({
+            .name = name,
+            .fn = fn
+        });
+    }
+
+    /**
+     * Unschedule a periodic task previously scheduled by @c AddPeriodicJob().
+     *
+     * @param name - unique ID of the previously scheduled periodic task
+     */
+    void InstrumentManagerThread::RemovePeriodicJob(String name) {
+        LockGuard lock(periodicJobsMutex);
+        RemovePeriodicJobWithoutLock(name);
+    }
+
+    void InstrumentManagerThread::RemovePeriodicJobWithoutLock(String name) {
+        for (size_t i = 0; i < periodicJobs.size(); ++i) {
+            if (periodicJobs[i].name == name) {
+                periodicJobs.erase( periodicJobs.begin() + i );
+                return;
+            }
+        }
+    }
+
+    bool InstrumentManagerThread::AnyPeriodicJobs() {
+        // would probably be OK without a lock, but strictly it would be undefined behaviour
+        LockGuard lock(periodicJobsMutex);
+        return !periodicJobs.empty();
     }
 
     void InstrumentManagerThread::EventHandler::ChannelToBeRemoved(SamplerChannel* pChannel) {

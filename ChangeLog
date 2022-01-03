@@ -39,6 +39,8 @@ Version SVN trunk (?)
     - sfz.h: Added File::checkFileModified() method allowing to detect file
       changes (e.g. by other apps).
     - sfz.h: Added Instrument::GetFile() method.
+    - Automatically reload .sfz files on file changes (e.g. by some external
+      text editor).
 
   * MIDI driver:
     - VirtualMidiDevice: added method Reset() which is e.g. intended to be used

@@ -3,8 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2008 Christian Schoenebeck                       *
- *   Copyright (C) 2009 - 2012 Christian Schoenebeck and Grigor Iliev      *
+ *   Copyright (C) 2005 - 2022 Christian Schoenebeck                       *
+ *   Copyright (C) 2009 - 2012 Grigor Iliev                                *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -93,7 +93,7 @@ namespace LinuxSampler { namespace sfz {
 
     ::sfz::Instrument* InstrumentResourceManager::Create(instrument_id_t Key, InstrumentConsumer* pConsumer, void*& pArg) {
         // get sfz file from internal sfz file manager
-        ::sfz::File* pSfz = Sfzs.Borrow(Key.FileName, reinterpret_cast<SfzConsumer*>(Key.Index)); // conversion kinda hackish :/
+        ::sfz::File* pSfz = Sfzs.Borrow(Key.FileName, &Sfzs);
 
         dmsg(1,("Loading sfz instrument ('%s',%d)...",Key.FileName.c_str(),Key.Index));
         if (Key.Index) {
@@ -166,11 +166,29 @@ namespace LinuxSampler { namespace sfz {
         dmsg(1,("Loading sfz file \'%s\'...", Key.c_str()));
         ::sfz::File* pSfz = new ::sfz::File(Key, &sampleManager);
         dmsg(1,("OK\n"));
+        InstrumentManagerThread* thread = parent->GetInstrumentManagerThread();
+        // let this code be executed periodically by instrument manager thread
+        // in order to automatically reload this .sfz file whenever it was
+        // modified, e.g. by some external text editor application
+        thread->AddPeriodicJob("autoreload_sfz:" + Key, [this,Key,pSfz]{
+            if (pSfz->checkFileModified()) {
+                dmsg(1,("Sfz file was modified: auto reloading '%s'\n", Key.c_str()));
+                // passing NULL as consumer here instead of 'this' to ensure
+                // that the ResourceToBeUpdated() and ResourceUpdated() method
+                // pair below is executed
+                Update(pSfz, NULL);
+            }
+        });
         return pSfz;
     }
 
     void InstrumentResourceManager::SfzResourceManager::Destroy(::sfz::File* pResource, void* pArg) {
         dmsg(1,("Freeing sfz file from memory..."));
+
+        // stop periodic job previously scheduled above before freeing sfz file
+        const String key = pResource->filename();
+        InstrumentManagerThread* thread = parent->GetInstrumentManagerThread();
+        thread->RemovePeriodicJob("autoreload_sfz:" + key);
 
         // Delete as much as possible of the sfz file. Some of the
         // regions and samples may still be in use - these
@@ -190,10 +208,39 @@ namespace LinuxSampler { namespace sfz {
             }
         }
 
+        // free sfz file
         if (deleteInstrument) delete pResource;
         else dmsg(2,("keeping some samples that are in use..."));
 
         dmsg(1,("OK\n"));
+    }
+
+    void InstrumentResourceManager::SfzResourceManager::ResourceToBeUpdated(::sfz::File* pResource, void*& pUpdateArg) {
+        // Since the respective sfz::Instrument objects will already be
+        // invalidated when ResourceUpdated() will be called subsequently, we
+        // must assemble a list of the current sfz::Instrument objects being
+        // subject of the .sfz file changed already here.
+        std::set<::sfz::Instrument*>* pInstruments = new std::set<::sfz::Instrument*>();
+        {
+            std::vector<::sfz::Instrument*> instrumentsInUse = parent->Resources(false);
+            for (size_t i = 0; i < instrumentsInUse.size(); i++) {
+                ::sfz::File* f = instrumentsInUse[i]->GetFile();
+                if (f == pResource) pInstruments->insert(instrumentsInUse[i]);
+            }
+        }
+        pUpdateArg = pInstruments;
+    }
+
+    void InstrumentResourceManager::SfzResourceManager::ResourceUpdated(::sfz::File* pOldResource, ::sfz::File* pNewResource, void* pUpdateArg) {
+        // force reload sfz::Instrument objects on engine channels that used that sfz file
+        std::set<::sfz::Instrument*>* pInstruments = (std::set<::sfz::Instrument*>*)pUpdateArg;
+        std::set<::sfz::Instrument*>::const_iterator it  = pInstruments->begin();
+        std::set<::sfz::Instrument*>::const_iterator end = pInstruments->end();
+        for (; it != end; ++it) {
+            ::sfz::Instrument* instrument = *it;
+            parent->Update(instrument, reinterpret_cast<SfzInstrConsumer*>(this));
+        }
+        delete pInstruments;
     }
 
 }} // namespace LinuxSampler::sfz
