@@ -632,11 +632,12 @@ namespace sfz
     class Instrument : public SampleManager
     {
     public:
-        Instrument(std::string name = "Unknown", SampleManager* pSampleManager = NULL);
+        Instrument(File* file, std::string name = "Unknown", SampleManager* pSampleManager = NULL);
         virtual ~Instrument();
 
         std::string GetName() { return name; }
         SampleManager* GetSampleManager() { return pSampleManager; }
+        File* GetFile() { return file; }
 
         bool DestroyRegion(Region* pRegion);
         bool HasKeyBinding(uint8_t key);
@@ -652,6 +653,7 @@ namespace sfz
         friend class Query;
 
     private:
+        File* file;
         std::string name;
         std::vector<bool> KeyBindings;
         std::vector<bool> KeySwitchBindings;

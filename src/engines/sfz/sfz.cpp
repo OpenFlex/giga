@@ -219,8 +219,9 @@ namespace sfz
     /////////////////////////////////////////////////////////////
     // class Instrument
 
-    Instrument::Instrument(std::string name, SampleManager* pSampleManager) : KeyBindings(128, false), KeySwitchBindings(128, false)
+    Instrument::Instrument(File* file, std::string name, SampleManager* pSampleManager) : KeyBindings(128, false), KeySwitchBindings(128, false)
     {
+        this->file = file;
         this->name = name;
         this->pSampleManager = pSampleManager ? pSampleManager : this;
         pLookupTable = 0;
@@ -904,7 +905,7 @@ namespace sfz
         octave_offset(0),
         note_offset(0)
     {
-        _instrument = new Instrument(LinuxSampler::Path::getBaseName(file), pSampleManager);
+        _instrument = new Instrument(this, LinuxSampler::Path::getBaseName(file), pSampleManager);
         ContainerDefinition* defaultGlobalContainer = new ContainerDefinition(ContainerDefinition::GLOBAL);
         _current_containers.push(defaultGlobalContainer);
         pCurDef = defaultGlobalContainer;
