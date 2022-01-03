@@ -28,6 +28,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <sys/stat.h>
 
 #include "../../common/File.h"
 #include "../../common/Path.h"
@@ -1103,6 +1104,9 @@ namespace sfz
         std::string line;
         currentLine = 0;
 
+        // remember latest modification time of file
+        checkFileModified(file);
+
         while (std::getline(fs, line))
         {
             currentLine++;
@@ -1290,6 +1294,42 @@ namespace sfz
                 token_string.erase();
             }
         }
+    }
+
+    optional<File::Time> File::getModTimeOfFile(std::string filename) {
+        struct stat st;
+
+        if (stat(filename.c_str(), &st))
+            return optional<File::Time>::nothing;
+
+        return (Time) {
+            #if defined(WIN32)
+            .sec = (intmax_t) st.st_mtime,
+            .nsec = (uint32_t) 0
+            #elif defined(__APPLE__)
+            .sec = (intmax_t) st.st_mtimespec.tv_sec,
+            .nsec = (uint32_t) st.st_mtimespec.tv_nsec
+            #else
+            .sec = (intmax_t) st.st_mtim.tv_sec,
+            .nsec = (uint32_t) st.st_mtim.tv_nsec
+            #endif
+        };
+    }
+
+    bool File::checkFileModified(std::string filename) {
+        if (filename.empty()) {
+            bool res = false;
+            for (const auto& mod_time : mod_times) {
+                res |= checkFileModified(mod_time.first);
+            }
+            return res;
+        }
+        optional<Time> mod_time = getModTimeOfFile(filename);
+        if (!mod_time) return false;
+        Time& prevTime = mod_times[filename];
+        const bool res = *mod_time != prevTime;
+        prevTime = *mod_time; // remember changed mtime
+        return res;
     }
 
     File::~File()

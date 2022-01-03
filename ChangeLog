@@ -36,6 +36,8 @@ Version SVN trunk (?)
       keybaords send note-off with velocyity zero, hence the previous note-on
       velocity should be used for release triggered samples instead).
     - sfz.h: Added File::filename() method.
+    - sfz.h: Added File::checkFileModified() method allowing to detect file
+      changes (e.g. by other apps).
 
   * MIDI driver:
     - VirtualMidiDevice: added method Reset() which is e.g. intended to be used
