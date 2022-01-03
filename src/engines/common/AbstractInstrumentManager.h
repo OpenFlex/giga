@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2021 Christian Schoenebeck
+ * Copyright (c) 2014-2022 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -14,6 +14,7 @@
 #include "../../common/ResourceManager.h"
 #include "../../common/global_private.h"
 #include "InstrumentScriptVM.h"
+#include "../InstrumentManagerThread.h"
 
 namespace LinuxSampler {
 
@@ -92,6 +93,7 @@ namespace LinuxSampler {
     class AbstractInstrumentManager : public InstrumentManager {
     public:
         AbstractInstrumentManager() { }
+        InstrumentManagerThread* GetInstrumentManagerThread();
         virtual ~AbstractInstrumentManager() { }
 
         /**
