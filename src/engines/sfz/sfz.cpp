@@ -896,6 +896,7 @@ namespace sfz
     const std::string File::MACRO_VALUE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_. /\\";
 
     File::File(std::string file, SampleManager* pSampleManager) :
+        rootFile(file),
         _current_section(GLOBAL),
         id(0),
         default_path(""),
@@ -1299,6 +1300,10 @@ namespace sfz
             _current_containers.pop();
         }
         delete _instrument;
+    }
+
+    std::string File::filename() const {
+        return rootFile;
     }
 
     Instrument*

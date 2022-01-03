@@ -696,6 +696,7 @@ namespace sfz
         /// Load an existing SFZ file
         File(std::string file, SampleManager* pSampleManager = NULL);
         void parseFile(std::string file, SampleManager* pSampleManager);
+        std::string filename() const;
         virtual ~File();
 
         /// Returns a pointer to the instrument object
@@ -712,6 +713,7 @@ namespace sfz
         int   ToInt(const std::string& s) throw(LinuxSampler::Exception);
         float ToFloat(const std::string& s) throw(LinuxSampler::Exception);
 
+        std::string rootFile;
         int currentLine;
         std::string currentDir;
         /// Pointer to the Instrument belonging to this file

@@ -35,6 +35,7 @@ Version SVN trunk (?)
     - Fixed wrong velocity of release triggered samples (most hardware
       keybaords send note-off with velocyity zero, hence the previous note-on
       velocity should be used for release triggered samples instead).
+    - sfz.h: Added File::filename() method.
 
   * MIDI driver:
     - VirtualMidiDevice: added method Reset() which is e.g. intended to be used
