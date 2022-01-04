@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2022 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
@@ -216,13 +216,18 @@ namespace LinuxSampler { namespace sfz {
             return;
         }
         EngineChannel* pChannel = static_cast<EngineChannel*>(pEngineChannel);
+        MidiKey* pKey = &pChannel->pMIDIKeyInfo[itNote->cause.Param.Note.Key];
+
         ::sfz::Query q;
         q.chan        = itNoteOffEvent->Param.Note.Channel + 1;
         q.key         = itNote->cause.Param.Note.Key; //itNoteOffEvent->Param.Note.Key; <- using note object instead, since note nr might been modified by script
 
         // MIDI note-on velocity is used instead of note-off velocity
-        q.vel         = pChannel->pMIDIKeyInfo[q.key].Velocity;
-        itNoteOffEvent->Param.Note.Velocity = q.vel;
+        // if note-off velocity is exactly zero (which means missing sensors
+        // in keyboard), otherwise if note-off velocity is non-zero then use
+        // note object instead of MIDI note-off event, since note-off velocity
+        // might have been modified by RT instrument script
+        q.vel = (itNote->cause.Param.Note.Velocity) ?: pKey->Velocity;
         itNote->cause.Param.Note.Velocity = q.vel;
 
         q.bend        = pChannel->Pitch;

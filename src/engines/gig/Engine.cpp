@@ -3,8 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2008 Christian Schoenebeck                         *
- *   Copyright (C) 2009-2010 Christian Schoenebeck and Grigor Iliev        *
+ *   Copyright (C) 2005-2022 Christian Schoenebeck                         *
+ *   Copyright (C) 2009-2010 Grigor Iliev                                  *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -178,7 +178,7 @@ namespace LinuxSampler { namespace gig {
         }
 
         EngineChannel* pChannel = static_cast<EngineChannel*>(pEngineChannel);
-        MidiKey* pKey = &pChannel->pMIDIKeyInfo[itNoteOffEvent->Param.Note.Key];
+        MidiKey* pKey = &pChannel->pMIDIKeyInfo[itNote->cause.Param.Note.Key];
         // first, get total amount of required voices (dependant on amount of layers)
         // (using the note's MIDI note number instead of the MIDI event's one,
         //  because an instrument script might have modified the note number)
@@ -190,7 +190,12 @@ namespace LinuxSampler { namespace gig {
             return;
 
         // MIDI note-on velocity is used instead of note-off velocity
-        itNoteOffEvent->Param.Note.Velocity = pKey->Velocity;
+        // if note-off velocity is exactly zero (which means missing sensors
+        // in keyboard), otherwise if note-off velocity is non-zero then use
+        // note object instead of MIDI note-off event, since note-off velocity
+        // might have been modified by RT instrument script
+        const uint8_t vel = itNote->cause.Param.Note.Velocity ?: pKey->Velocity;
+        itNote->cause.Param.Note.Velocity = vel;
 
         // now launch the required amount of voices
         for (int i = 0; i < voicesRequired; i++) {

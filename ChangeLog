@@ -30,11 +30,16 @@ Version SVN trunk (?)
       say so, if there is one but not capable to handle the instrument, then
       make this case clear to the user; in both cases print the expected
       location for instrument editor plugins).
+    - Fixed wrong velocity for release triggered samples: if and only if
+      note-off velocity is exactly zero (which means MIDI keyboard does not have
+      release velocity sensors) then use previous note-on velocity as note-off
+      velocity for release triggered samples instead.
 
   * SFZ format engine:
-    - Fixed wrong velocity of release triggered samples (most hardware
-      keybaords send note-off with velocyity zero, hence the previous note-on
-      velocity should be used for release triggered samples instead).
+    - Fixed wrong velocity for release triggered samples: if and only if
+      note-off velocity is exactly zero (which means MIDI keyboard does not have
+      release velocity sensors) then use previous note-on velocity as note-off
+      velocity for release triggered samples instead.
     - sfz.h: Added File::filename() method.
     - sfz.h: Added File::checkFileModified() method allowing to detect file
       changes (e.g. by other apps).
