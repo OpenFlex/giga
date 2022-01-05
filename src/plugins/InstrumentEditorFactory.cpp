@@ -290,11 +290,21 @@ namespace LinuxSampler {
         return true;
     }
 
+    //NOTE: method currently not used at all, see FIXME comment below why
     void InstrumentEditorFactory::ClosePlugins() {
         if (LoadedDLLs.size()) {
             dmsg(1,("Unloading instrument editor plugins..."));
             // free all inner factories
             {
+                //FIXME: potential race with 'InnerFactoryRegistrator'
+                // destructor, the latter is executed deferred when the DLL is
+                // eventually unloaded by the OS, and that in turn seems to have
+                // created a race when this method was called in the past on
+                // LSCP "RESET" command, leading to the situation that plugins
+                // were not available as bPluginsLoaded ended up true due to
+                // LoadPlugins() call while the subsequent deferred destructor
+                // removed the plugin instances without resetting bPluginsLoaded
+                // https://sourceforge.net/p/linuxsampler/mailman/message/37411956/
                 std::map<String, InnerFactory*>::iterator iter = InnerFactories.begin();
                 for (; iter != InnerFactories.end(); iter++) delete iter->second;
                 InnerFactories.clear();

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2016 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2022 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -857,7 +857,12 @@ namespace LinuxSampler {
         }
 
         // unload all instrument editor DLLs
+/* FIXME: disabled for now as it caused an LSCP "RESET" command to unload the
+ *        editor DLLs and (probably due to a race) prevented them from reloading
+ *        subsequently (see comments in ClosePlugins())
+ *        https://sourceforge.net/p/linuxsampler/mailman/message/37411956/
         InstrumentEditorFactory::ClosePlugins();
+ */
     }
 
     bool Sampler::EnableDenormalsAreZeroMode() {

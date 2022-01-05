@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2021 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2022 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -34,6 +34,11 @@
     createInstrumentEditorInnerFactory() { \
         return new LinuxSampler::InstrumentEditorFactory::InnerFactoryTemplate<PluginClass>(); \
     }
+    //FIXME: missing a destruction function for Windows
+
+    //NOTE: using Windows' DllMain() API callback function is probably not a
+    // viable alternative, as that callback is too limited of what is allowed
+    // to do (e.g. Windows prohibits any thread synchronization mechanisms)
 #else
 # define REGISTER_INSTRUMENT_EDITOR(PluginClass) \
     LinuxSampler::InstrumentEditorFactory::InnerFactoryRegistrator<PluginClass> \
@@ -80,6 +85,8 @@ namespace LinuxSampler {
             }
 
            ~InnerFactoryRegistrator() {
+                //FIXME: potential race with ClosePlugins()
+                // (see comments in the latter for details)
                 InnerFactoryTemplate<PluginClass_T> innerFactory;
                 InstrumentEditor* pEditor = innerFactory.Create();
                 if (InnerFactories.count(pEditor->Name())) {
