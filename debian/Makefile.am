@@ -7,15 +7,15 @@ EXTRA_DIST = changelog \
              copyright \
              dirs \
              docs \
+             files \
              liblinuxsampler-dev.doc-base \
              liblinuxsampler-dev.docs \
              liblinuxsampler-dev.install \
              liblinuxsampler.docs \
              liblinuxsampler.install \
+             linuxsampler.dirs \
              linuxsampler.docs \
              linuxsampler.install \
-             linuxsampler.1 \
-             linuxsampler.sgml \
              postinst \
              postrm \
              rules \
