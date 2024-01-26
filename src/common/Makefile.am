@@ -30,6 +30,7 @@ liblinuxsamplercommon_la_SOURCES = \
 	Pool.h \
 	ResourceManager.h \
 	RingBuffer.h \
+	RTAVLTree.h \
 	RTMath.cpp RTMath.h \
 	stacktrace.c stacktrace.h \
 	Thread.cpp Thread.h \
@@ -39,6 +40,9 @@ liblinuxsamplercommon_la_SOURCES = \
 	ladspa.h \
 	Ref.h Ref.cpp \
 	ChangeFlagRelaxed.h
+
+EXTRA_DIST = \
+	RTAVLTreeTest.cpp
 
 # create the plugins directory (i.e. /usr/lib/linuxsampler/plugins)
 install-exec-hook:

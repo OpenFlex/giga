@@ -9,8 +9,13 @@ pkgconfig_DATA = linuxsampler.pc
 EXTRA_DIST = Doxyfile.in \
              linuxsampler.pc.in \
              linuxsampler.kdevelop \
+             Makefile.svn \
              benchmarks/gigsynth.cpp \
+             benchmarks/lfobench.h \
              benchmarks/Makefile \
+             benchmarks/saw.cpp \
+             benchmarks/sine.cpp \
+             benchmarks/square.cpp \
              benchmarks/triang.cpp
 
 # let GCC auto detect whether it (sh/c)ould output its messages in color

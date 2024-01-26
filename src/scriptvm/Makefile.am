@@ -18,6 +18,7 @@ noinst_LTLIBRARIES = liblinuxsamplerscriptvm.la
 liblinuxsamplerscriptvm_la_SOURCES = \
 	common.h common.cpp \
 	scanner.cpp \
+	parser_shared.h \
 	parser.h parser.cpp \
 	tree.h tree.cpp \
 	CoreVMFunctions.h CoreVMFunctions.cpp \
@@ -27,7 +28,7 @@ liblinuxsamplerscriptvm_la_SOURCES = \
 
 yacc_sources = parser.y
 
-EXTRA_DIST = $(yacc_sources) scanner.l
+EXTRA_DIST = $(yacc_sources) scanner.l examples tests
 
 # automatically (re)generate scanner.cpp with flex / lex if the
 # lex source file(s) have been changed
