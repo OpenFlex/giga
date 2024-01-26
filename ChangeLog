@@ -1,4 +1,4 @@
-Version SVN trunk (?)
+Version 2.3.0 (26 Jan 2024)
 
   * general changes:
     - AbstractEngineChannel: fixed CCs not being forwarded to all

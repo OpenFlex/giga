@@ -1,3 +1,15 @@
+Version 2.3.0 (26 Jan 2024)
+
+  This is a maintenance release with various fixes.
+
+  Most of the changes in this release are adoptions of API changes introduced on
+  libgig 4.4.0 side which in turn are fixing a bunch of misbehaviours people
+  were facing in the past, foremost multi-threading issues.
+
+  This release also addresses an issue with release-triggered samples.
+
+  Refer to ChangeLog file for more fixes.
+
 Version 2.2.0 (9 May 2021)
 
   There are a load of changes in this release. Many new features, many fixes,
