@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -1201,7 +1201,7 @@ public:
     inline bool operator>=(const ScalarNmbrVal& s) const {
         return getProdValue() >= s.getProdValue();
     }
-    inline operator ScalarNmbrVal() {
+    inline operator ScalarNmbrVal() const {
         return {
             .primValue = getPrimValue() ,
             .unitFactor = getUnitFactor()
@@ -1251,7 +1251,7 @@ public:
         this->m_array = ref.m_array;
         this->m_index = ref.m_index;
     }
-    inline ArrElemRef operator*() {
+    inline ArrElemRef operator*() const {
         return ArrElemRef(this->m_array, this->m_index);
     }
     inline ArrExprIter& operator++() { // prefix increment
