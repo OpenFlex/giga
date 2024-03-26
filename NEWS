@@ -1,3 +1,9 @@
+Version 2.3.1 (26 Mar 2024)
+
+  Maintenance release.
+
+  Fixes build errors with certain C++ stdlib versions. No behaviour change.
+
 Version 2.3.0 (26 Jan 2024)
 
   This is a maintenance release with various fixes.

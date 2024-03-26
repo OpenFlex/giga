@@ -3,7 +3,7 @@
 
 m4_define(linuxsampler_release_major, 2)
 m4_define(linuxsampler_release_minor, 3)
-m4_define(linuxsampler_release_build, 0.svn1)
+m4_define(linuxsampler_release_build, 1)
 
 AC_INIT([linuxsampler],[linuxsampler_release_major.linuxsampler_release_minor.linuxsampler_release_build])
 AC_CONFIG_SRCDIR([configure.ac])
@@ -705,7 +705,7 @@ fi
 # Checks for various DLL libraries
 
 # Check presence of libgig
-libgig_version="4.4.0"
+libgig_version="4.4.1"
 PKG_CHECK_MODULES(GIG, gig >= $libgig_version, HAVE_GIG=true, HAVE_GIG=false)
 if test "$HAVE_GIG" = "false"; then
     echo "Required libgig version not found!"

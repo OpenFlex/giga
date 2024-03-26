@@ -1,4 +1,4 @@
-Version SVN trunk (?)
+Version 2.3.1 (26 Mar 2024)
 
   * general changes:
     - CoreVMFunctions.cpp: Fixed compiler error with certain C++ stdlib
