@@ -1,3 +1,9 @@
+Version SVN trunk (?)
+
+  * Real-time instrument scripts:
+    - Fix potential buffer overflow (VM stack) on NOOP statements.
+    - Fix hang-up of scripts on NOOP statements.
+
 Version 2.3.1 (26 Mar 2024)
 
   * general changes:

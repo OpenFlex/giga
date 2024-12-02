@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2020 Christian Schoenebeck
+ * Copyright (c) 2014 - 2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -131,7 +131,11 @@ namespace LinuxSampler {
             }
 
             case STMT_NOOP:
-                break; // no operation like the name suggests
+                #if DEBUG_SCRIPTVM_CORE
+                _printIndents(depth);
+                printf("-> STMT_NOOP\n");
+                #endif
+                return 1;
         }
 
         return 1; // actually just to avoid compiler warning
@@ -662,7 +666,12 @@ namespace LinuxSampler {
                 }
 
                 case STMT_NOOP:
-                    break; // no operation like the name suggests
+                    #if DEBUG_SCRIPTVM_CORE
+                    _printIndents(frameIdx);
+                    printf("-> STMT_NOOP\n");
+                    #endif
+                    ctx->popStack();
+                    break;
             }
 
             if (flags & STMT_RETURN_SIGNALLED) {
