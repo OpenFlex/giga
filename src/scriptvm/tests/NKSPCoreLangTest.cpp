@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 - 2020 Christian Schoenebeck
+ * Copyright (c) 2019 - 2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -293,6 +293,37 @@ on init
 end on
 )NKSP_CODE",
         .expectIntExitResult = 99
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $foo
+on init
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $foo
+on init
+  $foo := 38
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 38
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $foo := 39
+on init
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 39
     });
 
     // string tests ...

@@ -96,7 +96,7 @@
 %type <nEventHandlers> script sections
 %type <nEventHandler> section eventhandler
 %type <nStatements> statements opt_statements userfunctioncall
-%type <nStatement> statement assignment
+%type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_arr_assignment
 %type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr
@@ -124,7 +124,15 @@ sections:
     }
 
 section:
-    function_declaration  {
+    variable_declaration  {
+        if (!isNoOperation($1)) {
+            if (!context->globalStatements)
+                context->globalStatements = new Statements();
+            context->globalStatements->add($1);
+        }
+        $$ = EventHandlerRef();
+    }
+    | function_declaration  {
         $$ = EventHandlerRef();
     }
     | eventhandler  {
@@ -141,7 +149,10 @@ eventhandler:
     | ON INIT opt_statements END ON  {
         if (context->onInit)
             PARSE_ERR(@2, "Redeclaration of 'init' event handler.");
-        context->onInit = new OnInit($3);
+        context->onInit =
+            (context->globalStatements) ?
+                new OnInit(context->globalStatements, $3) :
+                new OnInit($3);
         $$ = context->onInit;
     }
     | ON RELEASE opt_statements END ON  {
@@ -212,7 +223,99 @@ statement:
     | userfunctioncall  {
         $$ = $1;
     }
-    | DECLARE opt_qualifiers VARIABLE opt_assignment  {
+    | variable_declaration  {
+        $$ = $1;
+    }
+    | assignment  {
+        $$ = $1;
+    }
+    | WHILE '(' expr ')' opt_statements END WHILE  {
+        if ($3->exprType() == INT_EXPR) {
+            IntExprRef expr = $3;
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
+                PARSE_WRN(@3, "Condition for 'while' loops contains a unit.");
+            else if (expr->isFinal() && expr->isConstExpr())
+                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+            $$ = new While(expr, $5);
+        } else {
+            PARSE_ERR(@3, "Condition for 'while' loops must be integer expression.");
+            $$ = new While(new IntLiteral({ .value = 0 }), $5);
+        }
+    }
+    | SYNCHRONIZED opt_statements END SYNCHRONIZED  {
+        $$ = new SyncBlock($2);
+    }
+    | IF '(' expr ')' opt_statements ELSE opt_statements END IF  {
+        if ($3->exprType() == INT_EXPR) {
+            IntExprRef expr = $3;
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
+                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
+            else if (expr->isFinal() && expr->isConstExpr())
+                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+            $$ = new If($3, $5, $7);
+        } else {
+            PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
+            $$ = new If(new IntLiteral({ .value = 0 }), $5, $7);
+        }
+    }
+    | IF '(' expr ')' opt_statements END IF  {
+        if ($3->exprType() == INT_EXPR) {
+            IntExprRef expr = $3;
+            if (expr->asNumber()->unitType() ||
+                expr->asNumber()->hasUnitFactorEver())
+                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
+            else if (expr->isFinal() && expr->isConstExpr())
+                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+            $$ = new If($3, $5);
+        } else {
+            PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
+            $$ = new If(new IntLiteral({ .value = 0 }), $5);
+        }
+    }
+    | SELECT expr caseclauses END SELECT  {
+        if ($2->exprType() == INT_EXPR) {
+            IntExprRef expr = $2;
+            if (expr->unitType() || expr->hasUnitFactorEver()) {
+                PARSE_ERR(@2, "Units are not allowed here.");
+                $$ = new SelectCase(new IntLiteral({ .value = 0 }), $3);
+            } else {
+                if (expr->isFinal() && expr->isConstExpr())
+                    PARSE_WRN(@2, "Final operator '!' is meaningless here.");
+                $$ = new SelectCase(expr, $3);
+            }
+        } else {
+            PARSE_ERR(@2, "Statement 'select' can only by applied to integer expressions.");
+            $$ = new SelectCase(new IntLiteral({ .value = 0 }), $3);
+        }
+    }
+
+caseclauses:
+    caseclause  {
+        $$ = CaseBranches();
+        $$.push_back($1);
+    }
+    | caseclauses caseclause  {
+        $$ = $1;
+        $$.push_back($2);
+    }
+
+caseclause:
+    CASE INTEGER opt_statements  {
+        $$ = CaseBranch();
+        $$.from = new IntLiteral({ .value = $2 });
+        $$.statements = $3;
+    }
+    | CASE INTEGER TO INTEGER opt_statements  {
+        $$ = CaseBranch();
+        $$.from = new IntLiteral({ .value = $2 });
+        $$.to   = new IntLiteral({ .value = $4 });
+        $$.statements = $5;
+    }
+
+variable_declaration:
+    DECLARE opt_qualifiers VARIABLE opt_assignment  {
         $$ = new NoOperation; // just as default result value
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
@@ -499,93 +602,6 @@ statement:
                 }
             }
         }
-    }
-    | assignment  {
-        $$ = $1;
-    }
-    | WHILE '(' expr ')' opt_statements END WHILE  {
-        if ($3->exprType() == INT_EXPR) {
-            IntExprRef expr = $3;
-            if (expr->asNumber()->unitType() ||
-                expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'while' loops contains a unit.");
-            else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-            $$ = new While(expr, $5);
-        } else {
-            PARSE_ERR(@3, "Condition for 'while' loops must be integer expression.");
-            $$ = new While(new IntLiteral({ .value = 0 }), $5);
-        }
-    }
-    | SYNCHRONIZED opt_statements END SYNCHRONIZED  {
-        $$ = new SyncBlock($2);
-    }
-    | IF '(' expr ')' opt_statements ELSE opt_statements END IF  {
-        if ($3->exprType() == INT_EXPR) {
-            IntExprRef expr = $3;
-            if (expr->asNumber()->unitType() ||
-                expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
-            else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-            $$ = new If($3, $5, $7);
-        } else {
-            PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
-            $$ = new If(new IntLiteral({ .value = 0 }), $5, $7);
-        }
-    }
-    | IF '(' expr ')' opt_statements END IF  {
-        if ($3->exprType() == INT_EXPR) {
-            IntExprRef expr = $3;
-            if (expr->asNumber()->unitType() ||
-                expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
-            else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
-            $$ = new If($3, $5);
-        } else {
-            PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
-            $$ = new If(new IntLiteral({ .value = 0 }), $5);
-        }
-    }
-    | SELECT expr caseclauses END SELECT  {
-        if ($2->exprType() == INT_EXPR) {
-            IntExprRef expr = $2;
-            if (expr->unitType() || expr->hasUnitFactorEver()) {
-                PARSE_ERR(@2, "Units are not allowed here.");
-                $$ = new SelectCase(new IntLiteral({ .value = 0 }), $3);
-            } else {
-                if (expr->isFinal() && expr->isConstExpr())
-                    PARSE_WRN(@2, "Final operator '!' is meaningless here.");
-                $$ = new SelectCase(expr, $3);
-            }
-        } else {
-            PARSE_ERR(@2, "Statement 'select' can only by applied to integer expressions.");
-            $$ = new SelectCase(new IntLiteral({ .value = 0 }), $3);
-        }
-    }
-
-caseclauses:
-    caseclause  {
-        $$ = CaseBranches();
-        $$.push_back($1);
-    }
-    | caseclauses caseclause  {
-        $$ = $1;
-        $$.push_back($2);
-    }
-
-caseclause:
-    CASE INTEGER opt_statements  {
-        $$ = CaseBranch();
-        $$.from = new IntLiteral({ .value = $2 });
-        $$.statements = $3;
-    }
-    | CASE INTEGER TO INTEGER opt_statements  {
-        $$ = CaseBranch();
-        $$.from = new IntLiteral({ .value = $2 });
-        $$.to   = new IntLiteral({ .value = $4 });
-        $$.statements = $5;
     }
 
 userfunctioncall:

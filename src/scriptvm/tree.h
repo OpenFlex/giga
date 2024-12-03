@@ -593,12 +593,15 @@ public:
 typedef Ref<LeafStatement,Node> LeafStatementRef;
 
 class Statements : public Statement {
-    std::vector<StatementRef> args;
+    std::vector<StatementRef> stmts;
 public:
-    void add(StatementRef arg) { args.push_back(arg); }
+    Statements() {}
+    Statements(Ref<Statements,Node> arg) { stmts = arg->stmts; }
+    void add(StatementRef arg) { stmts.push_back(arg); }
+    void add(Ref<Statements,Node> arg);
     void dump(int level = 0) OVERRIDE;
     StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
-    virtual Statement* statement(uint i);
+    Statement* statement(uint i);
     bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<Statements,Node> StatementsRef;
@@ -670,10 +673,8 @@ public:
 typedef Ref<NoFunctionCall,Node> NoFunctionCallRef;
 
 class Subroutine : public Statements {
-    StatementsRef statements;
 public:
-    Subroutine(StatementsRef statements);
-    Statement* statement(uint i) OVERRIDE { return statements->statement(i); }
+    Subroutine(StatementsRef statements) : Statements(statements) {};
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<Subroutine,Node> SubroutineRef;
@@ -703,7 +704,8 @@ typedef Ref<OnNote,Node> OnNoteRef;
 
 class OnInit FINAL : public EventHandler {
 public:
-    OnInit(StatementsRef statements) : EventHandler(statements) {}
+    OnInit(StatementsRef statements);
+    OnInit(StatementsRef globalStatements, StatementsRef statements);
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_INIT; }
     String eventHandlerName() const OVERRIDE { return "init"; }
 };
@@ -987,6 +989,7 @@ public:
     vmint polyphonicRealVarCount;
     vmint polyphonicUnitFactorCount;
 
+    StatementsRef globalStatements;
     EventHandlersRef handlers;
 
     OnInitRef onInit;

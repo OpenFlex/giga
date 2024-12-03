@@ -10,6 +10,7 @@ Version 2.3.1 (26 Mar 2024)
     - CoreVMFunctions.cpp: Fixed compiler error with certain C++ stdlib
       versions (due to const-ness differences with STL's std::sort()
       implementations).
+    - NKSP language: allow variable declaration at global scope.
 
 Version 2.3.0 (26 Jan 2024)
 

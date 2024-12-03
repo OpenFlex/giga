@@ -501,14 +501,10 @@ StmtFlags_t Assignment::exec() {
     return STMT_SUCCESS;
 }
 
-Subroutine::Subroutine(StatementsRef statements) {
-    this->statements = statements;
-}
-
 void Subroutine::dump(int level) {
     printIndents(level);
     printf("Subroutine {\n");
-    statements->dump(level+1);
+    Statements::dump(level+1);
     printIndents(level);
     printf("}\n");
 }
@@ -532,10 +528,25 @@ void EventHandler::dump(int level) {
     printf("}\n");
 }
 
+OnInit::OnInit(StatementsRef statements) : EventHandler(statements) {
+}
+
+OnInit::OnInit(StatementsRef globalStatements, StatementsRef statements)
+    : EventHandler(globalStatements)
+{
+    add(statements);
+}
+
+void Statements::add(Ref<Statements,Node> arg) {
+    this->stmts.reserve(this->stmts.size() + arg->stmts.size());
+    for (const auto& stmt : arg->stmts)
+        this->stmts.push_back(stmt);
+}
+
 void Statements::dump(int level) {
     printIndents(level);
     printf("Statements {\n");
-    for (std::vector<StatementRef>::iterator it = args.begin() ; it != args.end() ; ++it) {
+    for (std::vector<StatementRef>::iterator it = stmts.begin() ; it != stmts.end() ; ++it) {
         (*it)->dump(level+1);
     }
     printIndents(level);
@@ -543,13 +554,13 @@ void Statements::dump(int level) {
 }
 
 Statement* Statements::statement(uint i) {
-    if (i >= args.size()) return NULL;
-    return &*args.at(i);
+    if (i >= stmts.size()) return NULL;
+    return &*stmts.at(i);
 }
 
 bool Statements::isPolyphonic() const {
-    for (vmint i = 0; i < args.size(); ++i)
-        if (args[i]->isPolyphonic())
+    for (vmint i = 0; i < stmts.size(); ++i)
+        if (stmts[i]->isPolyphonic())
             return true;
     return false;
 }
