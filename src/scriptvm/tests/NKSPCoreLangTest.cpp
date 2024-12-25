@@ -7587,6 +7587,58 @@ end on
     #endif
 }
 
+static void testUserFunctions() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $foo
+
+function doFoo
+  $foo := 8
+end function
+
+on init
+  call doFoo
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function doFoo
+    call doFoo
+end function
+
+on init
+  call doFoo
+end on
+)NKSP_CODE",
+        .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function doBar
+    call doFoo
+end function
+
+function doFoo
+    call doBar
+end function
+
+on init
+  call doFoo
+end on
+)NKSP_CODE",
+        .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
+    });
+}
+
 static void testBuiltInMaxFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in max() function\n";
@@ -12002,6 +12054,7 @@ int main() {
     testRealVarDeclaration();
     testRealArrayVarDeclaration();
     testStringVarDeclaration();
+    testUserFunctions();
     testBuiltInMinFunction();
     testBuiltInMaxFunction();
     testBuiltInAbsFunction();

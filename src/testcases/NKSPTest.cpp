@@ -118,6 +118,10 @@ void NKSPTest::testNKSPStringVarDeclaration() {
     testStringVarDeclaration();
 }
 
+void NKSPTest::testNKSPUserFunctions() {
+    testUserFunctions();
+}
+
 void NKSPTest::testNKSPBuiltInMinFunction() {
     testBuiltInMinFunction();
 }
