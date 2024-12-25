@@ -1058,11 +1058,6 @@ public:
     struct StackFrame {
         Statement* statement;
         int subindex;
-
-        StackFrame() {
-            statement = NULL;
-            subindex  = -1;
-        }
     };
 
     ArrayList<vmint> polyphonicIntMemory;

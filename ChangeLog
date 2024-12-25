@@ -4,6 +4,7 @@ Version SVN trunk (?)
     - Fix potential buffer overflow (VM stack) on NOOP statements.
     - Fix hang-up of scripts on NOOP statements.
     - NKSP language: allow variable declaration at global scope.
+    - ExecContext::StackFrame: drop constructor.
 
 Version 2.3.1 (26 Mar 2024)
 
