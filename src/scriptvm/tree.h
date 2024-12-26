@@ -1253,7 +1253,7 @@ public:
     }
 
     inline DataStackFrame* dataStackFrame(int framePtr) {
-        assert(framePtr >= 0 && framePtr < dataStack.size());
+        assert(framePtr >= 0 && framePtr + offsetof(DataStackFrame, data) <= dataStack.size());
         return (DataStackFrame*) &dataStack[framePtr];
     }
 
