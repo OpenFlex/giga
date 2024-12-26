@@ -7637,6 +7637,386 @@ end on
 )NKSP_CODE",
         .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
     });
+
+    // user-functions with int return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+  $res := 9
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+  $res := call myFn
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+  $res := 10
+end function
+
+on init
+  declare $foo := call myFn
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 10
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 11
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 11
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := call fnB
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 12
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+function fnC -> $res
+  $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 13
+end function
+
+on init
+  exit(call fnA + call fnA)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 26
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 14
+end function
+
+on init
+  declare $foo
+  $foo := call fnA
+  $foo := $foo + call fnA
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 28
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 15
+end function
+
+on init
+  declare $foo
+  $foo := call fnA
+  inc($foo)
+  $foo := $foo + call fnA
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 31
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 15
+end function
+
+on init
+  declare $foo
+  $foo := call fnA
+  inc($foo)
+  $foo := $foo + call fnA
+  inc($foo)
+  exit($foo)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 32
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 16
+end function
+
+function fnB -> $res
+  $res := call fnA
+  inc($res)
+  $res := $res + call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 33
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i
+
+function fnA -> $res
+  inc($i)
+  $res := $i
+end function
+
+function fnB -> $res
+  $res := call fnA
+  $res := $res + call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i := 10
+
+function fnA -> $res
+  inc($i)
+  $res := $i
+end function
+
+function fnB -> $res
+  $res := call fnA
+  $res := $res + call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 11 + 12
+    });
+
+    // user-functions with real return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> ~res
+  ~res := 1.2
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> ~res
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 1.3
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 1.4
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+end function
+
+function fnC -> ~res
+  ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function fnA -> ~res
+  ~a := ~a + 1.3
+  ~res := ~a
+end function
+
+on init
+  call fnA
+  exit(call fnA)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.6
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function fnA -> ~res
+  ~a := ~a + 1.3
+  ~res := ~a
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+end function
+
+on init
+  call fnB
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.6
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function fnA -> ~res
+  ~a := ~a + 1.3
+  ~res := ~a
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+  ~res := ~res + call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.9
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function fnA -> ~res
+  ~a := ~a + 1.3
+  ~res := ~a
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+  ~res := ~res + 1.0
+  ~res := ~res + call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.9 + 1.0
+    });
 }
 
 static void testBuiltInMaxFunction() {

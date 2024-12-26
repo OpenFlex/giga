@@ -67,16 +67,41 @@ namespace LinuxSampler {
     }
     #endif
 
-    static vmint _requiredMaxStackSizeFor(Statement* statement, vmint depth = 0) {
-        if (!statement) return 1;
+    struct StackSizeReq {
+        vmint opStackSize;
+        vmint dataStackSize;
+
+        void maxUp(const StackSizeReq& o) {
+            if (o.opStackSize > opStackSize)
+                opStackSize = o.opStackSize;
+            if (o.dataStackSize > dataStackSize)
+                dataStackSize = o.dataStackSize;
+        }
+    };
+
+    static StackSizeReq _requiredMaxStackSizeFor(Statement* statement, vmint depth = 0) {
+        if (!statement) return {
+            .opStackSize = 1,
+            .dataStackSize = 0
+        };
 
         switch (statement->statementType()) {
-            case STMT_LEAF:
+            case STMT_LEAF: {
                 #if DEBUG_SCRIPTVM_CORE
                 _printIndents(depth);
                 printf("-> STMT_LEAF\n");
                 #endif
-                return 1;
+                LeafStatement* leafStmt = (LeafStatement*) statement;
+                StackSizeReq max = {};
+                if (leafStmt->hasDependencyStatement()) {
+                    for (int i = 0; leafStmt->dependencyStatement(i); ++i) {
+                        StackSizeReq size = _requiredMaxStackSizeFor( leafStmt->dependencyStatement(i), depth+1 );
+                        max.maxUp(size);
+                    }
+                }
+                max.opStackSize++;
+                return max;
+            }
 
             case STMT_LIST: {
                 #if DEBUG_SCRIPTVM_CORE
@@ -84,12 +109,15 @@ namespace LinuxSampler {
                 printf("-> STMT_LIST\n");
                 #endif
                 Statements* stmts = (Statements*) statement;
-                vmint max = 0;
+                StackSizeReq max = {};
                 for (int i = 0; stmts->statement(i); ++i) {
-                    vmint size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
-                    if (max < size) max = size;
+                    StackSizeReq size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
+                    max.maxUp(size);
                 }
-                return max + 1;
+                max.opStackSize++;
+                if (stmts->needsNewDataStackFrame())
+                    max.dataStackSize += stmts->dataStackFrameSize();
+                return max;
             }
 
             case STMT_BRANCH: {
@@ -98,12 +126,19 @@ namespace LinuxSampler {
                 printf("-> STMT_BRANCH\n");
                 #endif
                 BranchStatement* branchStmt = (BranchStatement*) statement;
-                vmint max = 0;
-                for (int i = 0; branchStmt->branch(i); ++i) {
-                    vmint size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
-                    if (max < size) max = size;
+                StackSizeReq max = {};
+                if (branchStmt->hasDependencyStatement()) {
+                    for (int i = 0; branchStmt->dependencyStatement(i); ++i) {
+                        StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->dependencyStatement(i), depth+1 );
+                        max.maxUp(size);
+                    }
                 }
-                return max + 1;
+                for (int i = 0; branchStmt->branch(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
+                    max.maxUp(size);
+                }
+                max.opStackSize++;
+                return max;
             }
 
             case STMT_LOOP: {
@@ -112,10 +147,19 @@ namespace LinuxSampler {
                 printf("-> STMT_LOOP\n");
                 #endif
                 While* whileStmt = (While*) statement;
-                if (whileStmt->statements())
-                    return _requiredMaxStackSizeFor( whileStmt->statements() ) + 1;
-                else
-                    return 1;
+                StackSizeReq max = {};
+                if (whileStmt->hasDependencyStatement()) {
+                    for (int i = 0; whileStmt->dependencyStatement(i); ++i) {
+                        StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->dependencyStatement(i), depth+1 );
+                        max.maxUp(size);
+                    }
+                }
+                if (whileStmt->statements()) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->statements() );
+                    max.maxUp(size);
+                }
+                max.opStackSize++;
+                return max;
             }
 
             case STMT_SYNC: {
@@ -124,10 +168,16 @@ namespace LinuxSampler {
                 printf("-> STMT_SYNC\n");
                 #endif
                 SyncBlock* syncStmt = (SyncBlock*) statement;
-                if (syncStmt->statements())
-                    return _requiredMaxStackSizeFor( syncStmt->statements() ) + 1;
-                else
-                    return 1;
+                if (syncStmt->statements()) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( syncStmt->statements() );
+                    size.opStackSize++;
+                    return size;
+                } else {
+                    return {
+                        .opStackSize = 1,
+                        .dataStackSize = 0
+                    };
+                }
             }
 
             case STMT_NOOP:
@@ -135,17 +185,27 @@ namespace LinuxSampler {
                 _printIndents(depth);
                 printf("-> STMT_NOOP\n");
                 #endif
-                return 1;
+                return {
+                    .opStackSize = 1,
+                    .dataStackSize = 0
+                };
         }
 
-        return 1; // actually just to avoid compiler warning
+        // actually just to avoid compiler warning
+        return {
+            .opStackSize = 1,
+            .dataStackSize = 0
+        };
     }
 
-    static vmint _requiredMaxStackSizeFor(EventHandlers* handlers) {
-        vmint max = 1;
+    static StackSizeReq _requiredMaxStackSizeFor(EventHandlers* handlers) {
+        StackSizeReq max = {
+            .opStackSize = 1,
+            .dataStackSize = 0
+        };
         for (int i = 0; i < handlers->size(); ++i) {
-            vmint size = _requiredMaxStackSizeFor(handlers->eventHandler(i));
-            if (max < size) max = size;
+            StackSizeReq size = _requiredMaxStackSizeFor(handlers->eventHandler(i));
+            max.maxUp(size);
         }
         return max;
     }
@@ -362,14 +422,18 @@ namespace LinuxSampler {
     VMExecContext* ScriptVM::createExecContext(VMParserContext* parserContext) {
         ParserContext* parserCtx = dynamic_cast<ParserContext*>(parserContext);
         ExecContext* execCtx = new ExecContext();
-        
+        StackSizeReq requiredStackSize = {};
         if (parserCtx->requiredMaxStackSize < 0) {
-             parserCtx->requiredMaxStackSize =
-                _requiredMaxStackSizeFor(&*parserCtx->handlers);
+            requiredStackSize = _requiredMaxStackSizeFor(&*parserCtx->handlers);
+            parserCtx->requiredMaxStackSize = requiredStackSize.opStackSize;
+            parserCtx->requiredMaxDataStackSize = requiredStackSize.dataStackSize;
         }
         execCtx->stack.resize(parserCtx->requiredMaxStackSize);
-        dmsg(2,("Created VM exec context with %" PRId64 " bytes VM stack size.\n",
+        execCtx->dataStack.resize(parserCtx->requiredMaxDataStackSize);
+        dmsg(2,("Created VM exec context with %" PRId64 " bytes op stack.\n",
                 int64_t(parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame))));
+        dmsg(2,("Allocated %" PRId64 " bytes data stack.\n",
+                int64_t(parserCtx->requiredMaxDataStackSize)));
         //printf("execCtx=0x%lx\n", (uint64_t)execCtx);
         const vmint polyIntSize = parserCtx->polyphonicIntVarCount;
         execCtx->polyphonicIntMemory.resize(polyIntSize);
@@ -563,6 +627,7 @@ namespace LinuxSampler {
         int& frameIdx = ctx->stackFrame;
         if (frameIdx < 0) { // start condition ...
             frameIdx = -1;
+            ctx->dataStackPtr = -1;
             ctx->pushStack(h);
         }
 
@@ -581,8 +646,20 @@ namespace LinuxSampler {
                     printf("-> STMT_LEAF\n");
                     #endif
                     LeafStatement* leaf = (LeafStatement*) frame.statement;
-                    flags = leaf->exec();
-                    ctx->popStack();
+                    if (!frame.state) {
+                        if (!leaf->hasDependencyStatement() || !leaf->dependencyStatement(frame.subindex)) {
+                            frame.subindex = 0;
+                            frame.state = 1;
+                            goto leaf_state_1;
+                        }
+                        ctx->pushStack(
+                            leaf->dependencyStatement(frame.subindex++)
+                        );
+                    } else {
+                        leaf_state_1:
+                        flags = leaf->exec();
+                        ctx->popStack();
+                    }
                     break;
                 }
 
@@ -592,6 +669,11 @@ namespace LinuxSampler {
                     printf("-> STMT_LIST subidx=%d\n", frame.subindex);
                     #endif
                     Statements* stmts = (Statements*) frame.statement;
+                    if (!frame.subindex) {
+                        if (stmts->needsNewDataStackFrame())
+                            ctx->pushDataStack(stmts);
+                        stmts->constructLocalData();
+                    }
                     if (stmts->statement(frame.subindex)) {
                         ctx->pushStack(
                             stmts->statement(frame.subindex++)
@@ -601,6 +683,9 @@ namespace LinuxSampler {
                         _printIndents(frameIdx);
                         printf("[END OF LIST] subidx=%d\n", frame.subindex);
                         #endif
+                        stmts->destructLocalData();
+                        if (stmts->needsNewDataStackFrame())
+                            ctx->popDataStack(stmts);
                         ctx->popStack();
                     }
                     break;
@@ -614,15 +699,27 @@ namespace LinuxSampler {
                     if (frame.subindex < 0) ctx->popStack();
                     else {
                         BranchStatement* branchStmt = (BranchStatement*) frame.statement;
-                        frame.subindex =
-                            (decltype(frame.subindex))
-                                branchStmt->evalBranch();
-                        if (frame.subindex >= 0) {
+                        if (!frame.state) {
+                            if (!branchStmt->hasDependencyStatement() || !branchStmt->dependencyStatement(frame.subindex)) {
+                                frame.subindex = 0;
+                                frame.state = 1;
+                                goto branch_state_1;
+                            }
                             ctx->pushStack(
-                                branchStmt->branch(frame.subindex)
+                                branchStmt->dependencyStatement(frame.subindex++)
                             );
-                            frame.subindex = -1;
-                        } else ctx->popStack();
+                        } else {
+                            branch_state_1:
+                            frame.subindex =
+                                (decltype(frame.subindex))
+                                    branchStmt->evalBranch();
+                            if (frame.subindex >= 0) {
+                                ctx->pushStack(
+                                    branchStmt->branch(frame.subindex)
+                                );
+                                frame.subindex = -1;
+                            } else ctx->popStack();
+                        }
                     }
                     break;
                 }
@@ -633,17 +730,31 @@ namespace LinuxSampler {
                     printf("-> STMT_LOOP\n");
                     #endif
                     While* whileStmt = (While*) frame.statement;
-                    if (whileStmt->evalLoopStartCondition() && whileStmt->statements()) {
-                        ctx->pushStack(
-                            whileStmt->statements()
-                        );
-                        if (flags == STMT_SUCCESS && !synced &&
-                            instructionsCounter > SCRIPTVM_MAX_INSTR_PER_CYCLE_SOFT)
-                        {
-                            flags = StmtFlags_t(STMT_SUSPEND_SIGNALLED);
-                            ctx->suspendMicroseconds = SCRIPT_VM_FORCE_SUSPENSION_MICROSECONDS;
+                    if (!frame.state) {
+                        if (!whileStmt->hasDependencyStatement() || !whileStmt->dependencyStatement(frame.subindex)) {
+                            frame.subindex = 0;
+                            frame.state = 1;
+                            goto while_state_1;
                         }
-                    } else ctx->popStack();
+                        ctx->pushStack(
+                            whileStmt->dependencyStatement(frame.subindex++)
+                        );
+                    } else {
+                        while_state_1:
+                        if (whileStmt->evalLoopStartCondition() && whileStmt->statements()) {
+                            ctx->pushStack(
+                                whileStmt->statements()
+                            );
+                            if (flags == STMT_SUCCESS && !synced &&
+                                instructionsCounter > SCRIPTVM_MAX_INSTR_PER_CYCLE_SOFT)
+                            {
+                                flags = StmtFlags_t(STMT_SUSPEND_SIGNALLED);
+                                ctx->suspendMicroseconds = SCRIPT_VM_FORCE_SUSPENSION_MICROSECONDS;
+                            }
+                            frame.subindex = 0;
+                            frame.state = 0;
+                        } else ctx->popStack();
+                    }
                     break;
                 }
 
@@ -678,11 +789,18 @@ namespace LinuxSampler {
                 flags = StmtFlags_t(flags & ~STMT_RETURN_SIGNALLED);
                 for (; frameIdx >= 0; ctx->popStack()) {
                     frame = ctx->stack[frameIdx];
-                    if (frame.statement->statementType() == STMT_SYNC) {
+                    StmtType_t stmtType = frame.statement->statementType();
+                    if (stmtType == STMT_SYNC) {
                         --synced;
-                    } else if (dynamic_cast<Subroutine*>(frame.statement)) {
-                        ctx->popStack();
-                        break; // stop here
+                    } else if (stmtType == STMT_LIST) {
+                        Statements* stmts = (Statements*) frame.statement;
+                        stmts->destructLocalData();
+                        if (stmts->needsNewDataStackFrame())
+                            ctx->popDataStack(stmts);
+                        if (dynamic_cast<UserFunctionCall*>(stmts)) {
+                            ctx->popStack();
+                            break; // stop here
+                        }
                     }
                 }
             }

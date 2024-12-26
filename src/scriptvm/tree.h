@@ -1,6 +1,7 @@
 /*                                                              -*- c++ -*-
  *
  * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
+ * Copyright (c) 2020 - 2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -52,6 +53,11 @@ enum Qualifier_t {
 struct PatchVarBlock {
     CodeBlock nameBlock;
     optional<CodeBlock> exprBlock;
+};
+
+enum class StackCtx_t : char {
+    CURRENT,
+    PREVIOUS
 };
 
 /**
@@ -110,7 +116,24 @@ public:
 };
 typedef Ref<Node> NodeRef;
 
-class Expression : virtual public VMExpr, virtual public Node {
+class Statement;
+class Expression;
+
+class InnerExpr : virtual public Node {
+    std::vector< Ref<Statement,Node> > preEvalStmts;
+public:
+    bool hasPreEvalStatement() const { return !preEvalStmts.empty(); }
+    Statement* preEvalStatement(uint i);
+protected:
+    void addPreEvalStatement(Ref<Statement,Node> stmt);
+    void addPreEvalStatement(Statement* stmt) = delete;
+    void addInnerExpr(Ref<Expression,Node> exp);
+    void addInnerExpr(Expression* exp) = delete;
+    void addInnerExpr(Ref<Expression,Node> exp1, Ref<Expression,Node> exp2);
+    void addInnerExpr(Expression* exp1, Expression* exp2) = delete;
+};
+
+class Expression : public InnerExpr, virtual public VMExpr {
 public:
     virtual ExprType_t exprType() const = 0;
     virtual bool isConstExpr() const = 0;
@@ -232,10 +255,11 @@ public:
 };
 typedef Ref<StringLiteral,Node> StringLiteralRef;
 
-class Args FINAL : virtual public VMFnArgs, virtual public Node {
+class Args FINAL : public InnerExpr, virtual public VMFnArgs {
 public:
     std::vector<ExpressionRef> args;
-    void add(ExpressionRef arg) { args.push_back(arg); }
+
+    void add(ExpressionRef arg) { args.push_back(arg); addInnerExpr(arg); }
     void dump(int level = 0) OVERRIDE;
     vmint argsCount() const OVERRIDE { return (vmint) args.size(); }
     VMExpr* arg(vmint i) OVERRIDE { return (i >= 0 && i < argsCount()) ? &*args.at(i) : NULL; }
@@ -247,11 +271,18 @@ struct VariableDecl {
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
+    bool isLocal;
+    bool acquireLocalMemPos = true;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
     bool isFinal;
+};
+
+struct LocalVarLoc {
+    int valueOffset = -1;
+    int unitFactorOffset = -1;
 };
 
 class Variable : virtual public VMVariable, virtual public Expression {
@@ -260,12 +291,18 @@ public:
     bool isAssignable() const OVERRIDE { return !bConst; }
     virtual void assign(Expression* expr) = 0;
     void assignExpr(VMExpr* expr) OVERRIDE { Expression* e = dynamic_cast<Expression*>(expr); if (e) assign(e); }
+    bool isLocalVar() const { return bLocal; }
+    virtual void initLocalVar() {}
+    virtual LocalVarLoc acquireLocalVarLoc() = 0;
+    virtual void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) = 0;
 protected:
     Variable(const VariableDecl& decl);
 
     ParserContext* context;
     vmint memPos;
     bool bConst;
+    bool bLocal;
+    StackCtx_t dataStackCtx;
 };
 typedef Ref<Variable,Node> VariableRef;
 
@@ -278,6 +315,8 @@ public:
     bool isPolyphonic() const OVERRIDE { return polyphonic; }
     bool isFinal() const OVERRIDE { return finalVal; }
     vmfloat unitFactor() const OVERRIDE;
+    vmfloat unitFactor(StackCtx_t ctx, LocalVarLoc loc) const;
+    void initLocalVar() OVERRIDE;
 protected:
     NumberVariable(const VariableDecl& decl);
 };
@@ -289,6 +328,9 @@ public:
     void assign(Expression* expr) OVERRIDE;
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE;
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    vmint evalInt(StackCtx_t ctx, LocalVarLoc loc) const;
 };
 typedef Ref<IntVariable,Node> IntVariableRef;
 
@@ -297,7 +339,10 @@ public:
     RealVariable(const VariableDecl& decl);
     void assign(Expression* expr) OVERRIDE;
     vmfloat evalReal() OVERRIDE;
+    vmfloat evalReal(StackCtx_t ctx, LocalVarLoc loc) const;
     void dump(int level = 0) OVERRIDE;
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE;
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<RealVariable,Node> RealVariableRef;
 
@@ -309,6 +354,8 @@ struct IntVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-li
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
+    bool isLocal;
+    bool acquireLocalMemPos = true;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
@@ -336,6 +383,8 @@ struct RealVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-l
     ParserContext* ctx;
     bool isPolyphonic;
     bool isConst;
+    bool isLocal;
+    bool acquireLocalMemPos = true;
     vmint elements = 1;
     vmint memPos;
     vmint unitFactorMemPos;
@@ -397,6 +446,8 @@ public:
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
     IntArrayVariable(ParserContext* ctx, bool bConst);
 };
@@ -417,6 +468,8 @@ public:
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
     RealArrayVariable(ParserContext* ctx, bool bConst);
 };
@@ -470,6 +523,8 @@ public:
     String evalStr() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
     StringVariable(ParserContext* ctx, bool bConst);
 };
@@ -490,7 +545,7 @@ protected:
     ExpressionRef lhs;
     ExpressionRef rhs;
 public:
-    BinaryOp(ExpressionRef lhs, ExpressionRef rhs) : lhs(lhs), rhs(rhs) { }
+    BinaryOp(ExpressionRef lhs, ExpressionRef rhs) : lhs(lhs), rhs(rhs) { Expression::addInnerExpr(lhs, rhs); }
     bool isConstExpr() const OVERRIDE { return lhs->isConstExpr() && rhs->isConstExpr(); }
     bool isPolyphonic() const OVERRIDE { return lhs->isPolyphonic() || rhs->isPolyphonic(); }
 };
@@ -569,6 +624,8 @@ typedef Ref<Mod,Node> ModRef;
 class Statement : virtual public Node {
 public:
     virtual StmtType_t statementType() const = 0;
+    virtual bool hasDependencyStatement() const = 0;
+    virtual Statement* dependencyStatement(uint i) = 0;
 };
 typedef Ref<Statement,Node> StatementRef;
 
@@ -580,6 +637,8 @@ public:
     StmtType_t statementType() const OVERRIDE { return STMT_NOOP; }
     void dump(int level = 0) OVERRIDE {}
     bool isPolyphonic() const OVERRIDE { return false; }
+    bool hasDependencyStatement() const OVERRIDE { return false; }
+    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
 };
 typedef Ref<NoOperation,Node> NoOperationRef;
 
@@ -601,8 +660,15 @@ public:
     void add(Ref<Statements,Node> arg);
     void dump(int level = 0) OVERRIDE;
     StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
-    Statement* statement(uint i);
+    virtual Statement* statement(uint i);
+    bool hasDependencyStatement() const OVERRIDE { return false; }
+    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
     bool isPolyphonic() const OVERRIDE;
+    virtual uint localDataSize() const { return 0; }
+    virtual bool needsNewDataStackFrame() const { return localDataSize(); }
+    uint dataStackFrameSize() const;
+    virtual void constructLocalData() {}
+    virtual void destructLocalData() {}
 };
 typedef Ref<Statements,Node> StatementsRef;
 
@@ -635,6 +701,8 @@ public:
     void dump(int level = 0) OVERRIDE;
     vmfloat unitFactor() const OVERRIDE { return VM_NO_FACTOR; }
     bool isFinal() const OVERRIDE { return false; }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 };
 typedef Ref<DynamicVariableCall,Node> DynamicVariableCallRef;
 
@@ -660,6 +728,8 @@ public:
     bool isPolyphonic() const OVERRIDE { return args->isPolyphonic(); }
     vmfloat unitFactor() const OVERRIDE;
     bool isFinal() const OVERRIDE;
+    bool hasDependencyStatement() const OVERRIDE { return args->hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return args->preEvalStatement(i); }
 protected:
     VMFnResult* execVMFn();
 };
@@ -673,30 +743,65 @@ public:
 typedef Ref<NoFunctionCall,Node> NoFunctionCallRef;
 
 class Subroutine : public Statements {
+    uint localDataSz;
 public:
-    Subroutine(StatementsRef statements) : Statements(statements) {};
+    Subroutine(ParserContext* ctx, StatementsRef statements);
     void dump(int level = 0) OVERRIDE;
+    uint localDataSize() const OVERRIDE { return localDataSz; }
 };
 typedef Ref<Subroutine,Node> SubroutineRef;
 
 class UserFunction : public Subroutine {
+    VariableRef resVar;
 public:
-    UserFunction(StatementsRef statements);
+    UserFunction(ParserContext* ctx, StatementsRef statements);
+    void assignResultVar(VariableRef var) { resVar = var; }
+    Variable* resultVar() { return resVar ? &*resVar : NULL; }
+    void constructLocalData() OVERRIDE;
+    bool hasDependencyStatement() const OVERRIDE { return false; }
+    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
 };
 typedef Ref<UserFunction,Node> UserFunctionRef;
+
+class UserFunctionCall FINAL : virtual public Statements, virtual public IntExpr, virtual public RealExpr {
+    String functionName;
+    UserFunctionRef fn;
+    LocalVarLoc resultVarLoc;
+public:
+    UserFunctionCall(const char* function, UserFunctionRef fn);
+    //FIXME: needs a Ref<> object to register itself to Expression subclass, so this can't be done directly in the constructor unfortunately
+    void initUserFunctionCall(Ref<UserFunctionCall,Node> self);
+    void initUserFunctionCall(UserFunctionCall* self) = delete;
+    void dump(int level = 0) OVERRIDE;
+    uint localDataSize() const OVERRIDE { return fn->localDataSize(); }
+    Statement* statement(uint i) OVERRIDE { return fn->statement(i); }
+    bool hasDependencyStatement() const OVERRIDE { return hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
+    vmint evalInt() OVERRIDE;
+    vmfloat evalReal() OVERRIDE;
+    bool isConstExpr() const OVERRIDE { return false; }
+    ExprType_t exprType() const OVERRIDE;
+    String evalCastToStr() OVERRIDE;
+    bool isPolyphonic() const OVERRIDE;
+    vmfloat unitFactor() const OVERRIDE;
+    bool isFinal() const OVERRIDE;
+    void constructLocalData() OVERRIDE;
+    void destructLocalData() OVERRIDE;
+};
+typedef Ref<UserFunctionCall,Node> UserFunctionCallRef;
 
 class EventHandler : public Subroutine, virtual public VMEventHandler {
     bool usingPolyphonics;
 public:
     void dump(int level = 0) OVERRIDE;
-    EventHandler(StatementsRef statements);
+    EventHandler(ParserContext* ctx, StatementsRef statements);
     bool isPolyphonic() const OVERRIDE { return usingPolyphonics; }
 };
 typedef Ref<EventHandler,Node> EventHandlerRef;
 
 class OnNote FINAL : public EventHandler {
 public:
-    OnNote(StatementsRef statements) : EventHandler(statements) {}
+    OnNote(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {}
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_NOTE; }
     String eventHandlerName() const OVERRIDE { return "note"; }
 };
@@ -704,8 +809,8 @@ typedef Ref<OnNote,Node> OnNoteRef;
 
 class OnInit FINAL : public EventHandler {
 public:
-    OnInit(StatementsRef statements);
-    OnInit(StatementsRef globalStatements, StatementsRef statements);
+    OnInit(ParserContext* ctx, StatementsRef statements);
+    OnInit(ParserContext* ctx, StatementsRef globalStatements, StatementsRef statements);
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_INIT; }
     String eventHandlerName() const OVERRIDE { return "init"; }
 };
@@ -713,7 +818,7 @@ typedef Ref<OnInit,Node> OnInitRef;
 
 class OnRelease FINAL : public EventHandler {
 public:
-    OnRelease(StatementsRef statements) : EventHandler(statements) {}
+    OnRelease(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {}
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_RELEASE; }
     String eventHandlerName() const OVERRIDE { return "release"; }
 };
@@ -721,7 +826,7 @@ typedef Ref<OnRelease,Node> OnReleaseRef;
 
 class OnController FINAL : public EventHandler {
 public:
-    OnController(StatementsRef statements) : EventHandler(statements) {}
+    OnController(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {}
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_CONTROLLER; }
     String eventHandlerName() const OVERRIDE { return "controller"; }
 };
@@ -729,7 +834,7 @@ typedef Ref<OnController,Node> OnControllerRef;
 
 class OnRpn FINAL : public EventHandler {
 public:
-    OnRpn(StatementsRef statements) : EventHandler(statements) {}
+    OnRpn(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {}
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_RPN; }
     String eventHandlerName() const OVERRIDE { return "rpn"; }
 };
@@ -737,7 +842,7 @@ typedef Ref<OnRpn,Node> OnRpnRef;
 
 class OnNrpn FINAL : public EventHandler {
 public:
-    OnNrpn(StatementsRef statements) : EventHandler(statements) {}
+    OnNrpn(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {}
     VMEventHandlerType_t eventHandlerType() const OVERRIDE { return VM_EVENT_HANDLER_NRPN; }
     String eventHandlerName() const OVERRIDE { return "nrpn"; }
 };
@@ -766,6 +871,8 @@ public:
     void dump(int level = 0) OVERRIDE;
     StmtFlags_t exec() OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return (variable && variable->isPolyphonic()) || (value && value->isPolyphonic()); }
+    bool hasDependencyStatement() const OVERRIDE { return value->hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return value->preEvalStatement(i); }
 };
 typedef Ref<Assignment,Node> AssignmentRef;
 
@@ -782,6 +889,8 @@ public:
     vmint evalBranch() OVERRIDE;
     Statements* branch(vmuint i) const OVERRIDE;
     bool isPolyphonic() const OVERRIDE;
+    bool hasDependencyStatement() const OVERRIDE { return condition->hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return condition->preEvalStatement(i); }
 };
 typedef Ref<If,Node> IfRef;
 
@@ -792,29 +901,33 @@ struct CaseBranch FINAL {
 };
 typedef std::vector<CaseBranch> CaseBranches;
 
-class SelectCase FINAL : public BranchStatement {
+class SelectCase FINAL : public BranchStatement, public InnerExpr {
     IntExprRef select;
     CaseBranches branches;
 public:
-    SelectCase(IntExprRef select, const CaseBranches& branches) : select(select), branches(branches) { }
+    SelectCase(IntExprRef select, const CaseBranches& branches);
     void dump(int level = 0) OVERRIDE;
     vmint evalBranch() OVERRIDE;
     Statements* branch(vmuint i) const OVERRIDE;
     bool isPolyphonic() const OVERRIDE;
+    bool hasDependencyStatement() const OVERRIDE { return hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
 };
 typedef Ref<SelectCase,Node> SelectCaseRef;
 
-class While FINAL : public Statement {
+class While FINAL : public Statement, public InnerExpr {
     IntExprRef m_condition;
     StatementsRef m_statements;
 public:
     While(IntExprRef condition, StatementsRef statements) :
-        m_condition(condition), m_statements(statements) {}
+        m_condition(condition), m_statements(statements) { addInnerExpr(condition); }
     StmtType_t statementType() const OVERRIDE { return STMT_LOOP; }
     void dump(int level = 0) OVERRIDE;
     bool evalLoopStartCondition();
     Statements* statements() const;
     bool isPolyphonic() const OVERRIDE { return m_condition->isPolyphonic() || m_statements->isPolyphonic(); }
+    bool hasDependencyStatement() const OVERRIDE { return hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
 };
 
 class SyncBlock FINAL : public Statement {
@@ -825,6 +938,8 @@ public:
     void dump(int level = 0) OVERRIDE;
     Statements* statements() const;
     bool isPolyphonic() const OVERRIDE { return m_statements->isPolyphonic(); }
+    bool hasDependencyStatement() const OVERRIDE { return false; }
+    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
 };
 typedef Ref<SyncBlock,Node> SyncBlockRef;
 
@@ -980,6 +1095,7 @@ public:
     std::set<String> userPreprocessorConditions;
 
     std::map<String,VariableRef> vartable;
+    std::map<String,VariableRef> localVarTable;
     std::map<String,UserFunctionRef> userFnTable;
     vmint globalIntVarCount;
     vmint globalRealVarCount;
@@ -988,6 +1104,7 @@ public:
     vmint polyphonicIntVarCount;
     vmint polyphonicRealVarCount;
     vmint polyphonicUnitFactorCount;
+    uint localDataSize;
 
     StatementsRef globalStatements;
     EventHandlersRef handlers;
@@ -1004,6 +1121,7 @@ public:
     ArrayList<String>* globalStrMemory;
     ArrayList<vmfloat>* globalUnitFactorMemory;
     vmint requiredMaxStackSize;
+    vmint requiredMaxDataStackSize;
 
     VMFunctionProvider* functionProvider;
 
@@ -1014,20 +1132,24 @@ public:
         globalIntVarCount(0), globalRealVarCount(0), globalStrVarCount(0),
         globalUnitFactorCount(0),
         polyphonicIntVarCount(0), polyphonicRealVarCount(0),
-        polyphonicUnitFactorCount(0),
+        polyphonicUnitFactorCount(0), localDataSize(0),
         globalIntMemory(NULL), globalRealMemory(NULL), globalStrMemory(NULL),
         globalUnitFactorMemory(NULL),
-        requiredMaxStackSize(-1),
+        requiredMaxStackSize(-1), requiredMaxDataStackSize(-1),
         functionProvider(parent), execContext(NULL)
     {
     }
     virtual ~ParserContext();
+    VariableRef localVar(const String& name);
     VariableRef globalVar(const String& name);
     IntVariableRef globalIntVar(const String& name);
     RealVariableRef globalRealVar(const String& name);
     StringVariableRef globalStrVar(const String& name);
     VariableRef variableByName(const String& name);
     UserFunctionRef userFunctionByName(const String& name);
+    static uint localDataSizePadded(uint size);
+    uint localDataSizePadded() const;
+    void dropLocalVariables();
     void addErr(int firstLine, int lastLine, int firstColumn, int lastColumn,
                 int firstByte, int lengthBytes, const char* txt);
     void addWrn(int firstLine, int lastLine, int firstColumn, int lastColumn,
@@ -1051,13 +1173,37 @@ public:
     void registerBuiltInIntVariables(const std::map<String,VMIntPtr*>& vars);
     void registerBuiltInIntArrayVariables(const std::map<String,VMInt8Array*>& vars);
     void registerBuiltInDynVariables(const std::map<String,VMDynVar*>& vars);
+
+    template<typename T>
+    int acquireLocalMemPos() {
+        int pos = localDataSize;
+        if (pos % alignof(T))
+            pos += alignof(T) - pos % alignof(T);
+        localDataSize = pos + sizeof(T);
+        return pos;
+    }
 };
+
+static_assert(
+    __STDCPP_DEFAULT_NEW_ALIGNMENT__ >= alignof(vmint) &&
+    __STDCPP_DEFAULT_NEW_ALIGNMENT__ >= alignof(vmfloat) &&
+    __STDCPP_DEFAULT_NEW_ALIGNMENT__ >= alignof(void*),
+    "Compiler doesn't guarentee required alignment for VM's data stack"
+);
+
+#define VM_ALIGN alignas(vmint) alignas(vmfloat) alignas(void*)
 
 class ExecContext FINAL : public VMExecContext {
 public:
     struct StackFrame {
         Statement* statement;
         int subindex;
+        int state;
+    };
+    struct DataStackFrame {
+        int previousFrame;
+        uint dataSize;
+        VM_ALIGN char data[];
     };
 
     ArrayList<vmint> polyphonicIntMemory;
@@ -1066,7 +1212,9 @@ public:
     VMExecStatus_t status;
     StmtFlags_t flags;
     ArrayList<StackFrame> stack;
+    ArrayList<char> dataStack;
     int stackFrame;
+    int dataStackPtr;
     vmint suspendMicroseconds;
     size_t instructionsCount;
     struct ExitRes {
@@ -1089,19 +1237,75 @@ public:
         if (stackFrame >= stack.size()) return;
         stack[stackFrame].statement = stmt;
         stack[stackFrame].subindex  = 0;
+        stack[stackFrame].state  = 0;
     }
 
     inline void popStack() {
         stack[stackFrame].statement = NULL;
         stack[stackFrame].subindex  = -1;
+        stack[stackFrame].state     = -1;
         stackFrame--;
         //printf("popStack() -> %d\n", stackFrame);
+    }
+
+    inline DataStackFrame* dataStackFrame(int framePtr) {
+        assert(framePtr >= 0 && framePtr < dataStack.size());
+        return (DataStackFrame*) &dataStack[framePtr];
+    }
+
+    inline DataStackFrame* dataStackFrame(StackCtx_t context) {
+        DataStackFrame* frame = dataStackFrame(
+            (context == StackCtx_t::PREVIOUS) ?
+                dataStackFrame(dataStackPtr)->previousFrame : dataStackPtr
+        );
+        assert(((char*)frame) + sizeof(DataStackFrame) <= &dataStack[0] + dataStack.size());
+        assert(((char*)frame) + sizeof(DataStackFrame) + frame->dataSize <= &dataStack[0] + dataStack.size());
+        return frame;
+    }
+
+    inline DataStackFrame* dataStackFrame() {
+        return dataStackFrame(dataStackPtr);
+    }
+
+    template<typename T>
+    T& dataStackVar(StackCtx_t ctx, vmint memPos) {
+        DataStackFrame* frame = dataStackFrame(ctx);
+        assert(memPos >= 0 && memPos + sizeof(T) <= frame->dataSize);
+        char* ptr = &frame->data[memPos];
+        assert(ptr + sizeof(T) <= &dataStack[0] + dataStack.size());
+        return *(T*)ptr;
+    }
+
+    inline void pushDataStack(Statements* stmts) {
+        //printf("push datastack\n");
+        const int oldFramePtr = dataStackPtr;
+        if (dataStackPtr == -1) {
+            dataStackPtr = 0;
+        } else {
+            DataStackFrame* oldFrame = dataStackFrame();
+            dataStackPtr += offsetof(DataStackFrame, data) + oldFrame->dataSize;
+        }
+        DataStackFrame* newFrame = dataStackFrame();
+        const uint dataSize = stmts->localDataSize();
+        //printf("stackptr=%d datasize=%d totalsize=%d\n", dataStackPtr, dataSize, sizeof(DataStackFrame) + dataSize);
+        assert(&newFrame->data[0] + dataSize <= &dataStack[0] + dataStack.size());
+        newFrame->previousFrame = oldFramePtr;
+        newFrame->dataSize = dataSize;
+        memset(&newFrame->data[0], 0, dataSize);
+    }
+
+    inline void popDataStack(Statements* stmts) {
+        //printf("pop datastack\n");
+        DataStackFrame* frame = dataStackFrame();
+        dataStackPtr = frame->previousFrame;
     }
 
     inline void reset() {
         stack[0].statement = NULL;
         stack[0].subindex  = -1;
+        stack[0].state     = -1;
         stackFrame = -1;
+        dataStackPtr = -1;
         flags = STMT_SUCCESS;
     }
 

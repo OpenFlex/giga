@@ -5,6 +5,8 @@ Version SVN trunk (?)
     - Fix hang-up of scripts on NOOP statements.
     - NKSP language: allow variable declaration at global scope.
     - ExecContext::StackFrame: drop constructor.
+    - NKSP language: add support for user function return value (either integer
+      scalar or real scalar value).
 
 Version 2.3.1 (26 Mar 2024)
 

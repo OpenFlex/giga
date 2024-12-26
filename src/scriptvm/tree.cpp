@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
+ * Copyright (c) 2020 - 2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -16,7 +17,7 @@
 #include "CoreVMFunctions.h" // for VMIntResult, VMRealResult
 
 namespace LinuxSampler {
-    
+
 bool isNoOperation(StatementRef statement) {
     return statement->statementType() == STMT_NOOP;
 }
@@ -57,7 +58,7 @@ String acceptedArgTypesStr(VMFunction* fn, vmint iArg) {
         return s;
     }
 }
-    
+
 Node::Node() {
 }
 
@@ -67,6 +68,38 @@ Node::~Node() {
 void Node::printIndents(int n) {
     for (int i = 0; i < n; ++i) printf("  ");
     fflush(stdout);
+}
+
+Statement* InnerExpr::preEvalStatement(uint i) {
+    return (i < preEvalStmts.size()) ? &*preEvalStmts[i] : NULL;
+}
+
+void InnerExpr::addPreEvalStatement(StatementRef stmt) {
+    assert(stmt);
+    preEvalStmts.push_back(stmt);
+}
+
+void InnerExpr::addInnerExpr(Ref<Expression,Node> exp) {
+    assert(exp);
+    this->preEvalStmts.reserve(
+        this->preEvalStmts.size() + exp->preEvalStmts.size()
+    );
+    for (const auto& stmt : exp->preEvalStmts)
+        this->preEvalStmts.push_back(stmt);
+}
+
+void InnerExpr::addInnerExpr(Ref<Expression,Node> exp1,
+                              Ref<Expression,Node> exp2)
+{
+    assert(exp1 && exp2);
+    this->preEvalStmts.reserve(
+        this->preEvalStmts.size() +
+        exp1->preEvalStmts.size() + exp2->preEvalStmts.size()
+    );
+    for (const auto& stmt : exp1->preEvalStmts)
+        this->preEvalStmts.push_back(stmt);
+    for (const auto& stmt : exp2->preEvalStmts)
+        this->preEvalStmts.push_back(stmt);
 }
 
 vmint Unit::convIntToUnitFactor(vmint iValue, VMUnit* srcUnit, VMUnit* dstUnit) {
@@ -501,6 +534,13 @@ StmtFlags_t Assignment::exec() {
     return STMT_SUCCESS;
 }
 
+Subroutine::Subroutine(ParserContext* ctx, StatementsRef statements) :
+    Statements(statements), localDataSz(ctx->localDataSizePadded())
+{
+    // localDataSz must always be padded, as callers of localDataSize() assume return value being padded already
+    assert(!(localDataSz % alignof(ExecContext::DataStackFrame)));
+}
+
 void Subroutine::dump(int level) {
     printIndents(level);
     printf("Subroutine {\n");
@@ -509,13 +549,18 @@ void Subroutine::dump(int level) {
     printf("}\n");
 }
 
-UserFunction::UserFunction(StatementsRef statements)
-    : Subroutine(statements)
+UserFunction::UserFunction(ParserContext* ctx, StatementsRef statements)
+    : Subroutine(ctx, statements)
 {
 }
 
-EventHandler::EventHandler(StatementsRef statements)
-    : Subroutine(statements)
+void UserFunction::constructLocalData() {
+    if (resVar)
+        resVar->initLocalVar();
+}
+
+EventHandler::EventHandler(ParserContext* ctx, StatementsRef statements)
+    : Subroutine(ctx, statements)
 {
     usingPolyphonics = statements->isPolyphonic();
 }
@@ -528,11 +573,11 @@ void EventHandler::dump(int level) {
     printf("}\n");
 }
 
-OnInit::OnInit(StatementsRef statements) : EventHandler(statements) {
+OnInit::OnInit(ParserContext* ctx, StatementsRef statements) : EventHandler(ctx, statements) {
 }
 
-OnInit::OnInit(StatementsRef globalStatements, StatementsRef statements)
-    : EventHandler(globalStatements)
+OnInit::OnInit(ParserContext* ctx, StatementsRef globalStatements, StatementsRef statements)
+    : EventHandler(ctx, globalStatements)
 {
     add(statements);
 }
@@ -563,6 +608,11 @@ bool Statements::isPolyphonic() const {
         if (stmts[i]->isPolyphonic())
             return true;
     return false;
+}
+
+uint Statements::dataStackFrameSize() const {
+    // localDataSize() assumed to be already padded
+    return offsetof(ExecContext::DataStackFrame, data) + localDataSize();
 }
 
 DynamicVariableCall::DynamicVariableCall(const String& name, ParserContext* ctx, VMDynVar* v) :
@@ -776,8 +826,82 @@ String FunctionCall::evalCastToStr() {
     }
 }
 
+UserFunctionCall::UserFunctionCall(const char* function, UserFunctionRef _fn) :
+    Unit(
+         (_fn->resultVar() && dynamic_cast<NumberVariable*>(_fn->resultVar())) ?
+            dynamic_cast<NumberVariable*>(_fn->resultVar())->unitType() : VM_NO_UNIT
+    ),
+    functionName(function), fn(_fn)
+{
+    if (fn->resultVar())
+        resultVarLoc = fn->resultVar()->acquireLocalVarLoc();
+}
+
+void UserFunctionCall::initUserFunctionCall(Ref<UserFunctionCall,Node> self) {
+    assert(this == &*self);
+    addPreEvalStatement(self);
+}
+
+void UserFunctionCall::dump(int level) {
+    printIndents(level);
+    printf("UserFunctionCall '%s'\n", functionName.c_str());
+}
+
+vmint UserFunctionCall::evalInt() {
+    IntVariable* intVar = dynamic_cast<IntVariable*>(fn->resultVar());
+    return intVar->evalInt(StackCtx_t::CURRENT, resultVarLoc);
+}
+
+vmfloat UserFunctionCall::evalReal() {
+    RealVariable* realVar = dynamic_cast<RealVariable*>(fn->resultVar());
+    return realVar->evalReal(StackCtx_t::CURRENT, resultVarLoc);
+}
+
+ExprType_t UserFunctionCall::exprType() const {
+    UserFunctionCall* self = const_cast<UserFunctionCall*>(this);
+    return self->fn->resultVar() ? self->fn->resultVar()->exprType() : EMPTY_EXPR;
+}
+
+String UserFunctionCall::evalCastToStr() {
+    const ExprType_t resultType = exprType();
+    if (resultType == REAL_EXPR) {
+        return ToString(evalReal()) + _unitToStr(this);
+    } else if (resultType == INT_EXPR) {
+        return ToString(evalInt()) + _unitToStr(this);
+    } else {
+        return "";
+    }
+}
+
+bool UserFunctionCall::isPolyphonic() const {
+    return fn->isPolyphonic();
+}
+
+vmfloat UserFunctionCall::unitFactor() const {
+    UserFunctionCall* self = const_cast<UserFunctionCall*>(this);
+    NumberVariable* numVar = dynamic_cast<NumberVariable*>(self->fn->resultVar());
+    return numVar->unitFactor(StackCtx_t::CURRENT, resultVarLoc);
+}
+
+bool UserFunctionCall::isFinal() const {
+    UserFunctionCall* self = const_cast<UserFunctionCall*>(this);
+    NumberVariable* resultVar = dynamic_cast<NumberVariable*>(self->fn->resultVar());
+    return resultVar->isFinal();
+}
+
+void UserFunctionCall::constructLocalData() {
+    fn->constructLocalData();
+}
+
+void UserFunctionCall::destructLocalData() {
+    if (fn->resultVar())
+        fn->resultVar()->copyToVarLoc(StackCtx_t::PREVIOUS, resultVarLoc);
+    fn->destructLocalData();
+}
+
 Variable::Variable(const VariableDecl& decl) :
-    context(decl.ctx), memPos(decl.memPos), bConst(decl.isConst)
+    context(decl.ctx), memPos(decl.memPos), bConst(decl.isConst),
+    bLocal(decl.isLocal), dataStackCtx(StackCtx_t::CURRENT)
 {
 }
 
@@ -790,10 +914,22 @@ NumberVariable::NumberVariable(const VariableDecl& decl) :
 }
 
 vmfloat NumberVariable::unitFactor() const {
+    if (isLocalVar()) {
+        return context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos);
+    }
     if (isPolyphonic()) {
         return context->execContext->polyphonicUnitFactorMemory[unitFactorMemPos];
     }
     return (*context->globalUnitFactorMemory)[unitFactorMemPos];
+}
+
+vmfloat NumberVariable::unitFactor(StackCtx_t ctx, LocalVarLoc loc) const {
+    return context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset);
+}
+
+void NumberVariable::initLocalVar() {
+    assert(isLocalVar());
+    context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos) = VM_NO_FACTOR;
 }
 
 inline static vmint postfixInc(vmint& object, vmint incBy) {
@@ -807,15 +943,23 @@ IntVariable::IntVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
+        .isLocal = decl.isLocal,
+        .acquireLocalMemPos = decl.acquireLocalMemPos,
         .elements = decl.elements,
         .memPos = (
             (!decl.ctx) ? 0 :
+                (decl.isLocal) ?
+                   (decl.acquireLocalMemPos) ?
+                        decl.ctx->acquireLocalMemPos<vmint>() : -1 :
                 (decl.isPolyphonic) ?
                     postfixInc(decl.ctx->polyphonicIntVarCount, decl.elements) :
                     postfixInc(decl.ctx->globalIntVarCount, decl.elements)
         ),
         .unitFactorMemPos = (
             (!decl.ctx) ? 0 :
+                (decl.isLocal) ?
+                    (decl.acquireLocalMemPos) ?
+                        decl.ctx->acquireLocalMemPos<vmfloat>() : -1 :
                 (decl.isPolyphonic) ?
                     postfixInc(decl.ctx->polyphonicUnitFactorCount, decl.elements) :
                     postfixInc(decl.ctx->globalUnitFactorCount, decl.elements)
@@ -829,11 +973,28 @@ IntVariable::IntVariable(const VariableDecl& decl) :
     assert(!decl.isPolyphonic || decl.ctx);
 }
 
+LocalVarLoc IntVariable::acquireLocalVarLoc() {
+    return (LocalVarLoc) {
+        .valueOffset      = context->acquireLocalMemPos<vmint>(),
+        .unitFactorOffset = context->acquireLocalMemPos<vmfloat>()
+    };
+}
+
+void IntVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+    vmint value = evalInt();
+    vmfloat ufactor = unitFactor();
+    context->execContext->dataStackVar<vmint>(ctx, loc.valueOffset) = value;
+    context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset) = ufactor;
+}
+
 void IntVariable::assign(Expression* expr) {
     IntExpr* intExpr = dynamic_cast<IntExpr*>(expr);
     if (intExpr) {
         //NOTE: sequence matters! evalInt() must be called before getting unitFactor() !
-        if (isPolyphonic()) {
+        if (isLocalVar()) {
+            context->execContext->dataStackVar<vmint>(dataStackCtx, memPos) = intExpr->evalInt();
+            context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos) = intExpr->unitFactor();
+        } else if (isPolyphonic()) {
             context->execContext->polyphonicIntMemory[memPos] = intExpr->evalInt();
             context->execContext->polyphonicUnitFactorMemory[unitFactorMemPos] = intExpr->unitFactor();
         } else {
@@ -845,11 +1006,18 @@ void IntVariable::assign(Expression* expr) {
 
 vmint IntVariable::evalInt() {
     //printf("IntVariable::eval pos=%d\n", memPos);
+    if (isLocalVar()) {
+        return context->execContext->dataStackVar<vmint>(dataStackCtx, memPos);
+    }
     if (isPolyphonic()) {
         //printf("evalInt() poly memPos=%d execCtx=0x%lx\n", memPos, (uint64_t)context->execContext);
         return context->execContext->polyphonicIntMemory[memPos];
     }
     return (*context->globalIntMemory)[memPos];
+}
+
+vmint IntVariable::evalInt(StackCtx_t ctx, LocalVarLoc loc) const {
+    return context->execContext->dataStackVar<vmint>(ctx, loc.valueOffset);
 }
 
 void IntVariable::dump(int level) {
@@ -863,15 +1031,22 @@ RealVariable::RealVariable(const VariableDecl& decl) :
         .ctx = decl.ctx,
         .isPolyphonic = decl.isPolyphonic,
         .isConst = decl.isConst,
+        .isLocal = decl.isLocal,
         .elements = decl.elements,
         .memPos = (
             (!decl.ctx) ? 0 :
+                (decl.isLocal) ?
+                    (decl.acquireLocalMemPos) ?
+                        decl.ctx->acquireLocalMemPos<vmfloat>() : -1 :
                 (decl.isPolyphonic) ?
                     postfixInc(decl.ctx->polyphonicRealVarCount, decl.elements) :
                     postfixInc(decl.ctx->globalRealVarCount, decl.elements)
         ),
         .unitFactorMemPos = (
             (!decl.ctx) ? 0 :
+                (decl.isLocal) ?
+                    (decl.acquireLocalMemPos) ?
+                        decl.ctx->acquireLocalMemPos<vmfloat>() : -1 :
                 (decl.isPolyphonic) ?
                     postfixInc(decl.ctx->polyphonicUnitFactorCount, decl.elements) :
                     postfixInc(decl.ctx->globalUnitFactorCount, decl.elements)
@@ -885,11 +1060,26 @@ RealVariable::RealVariable(const VariableDecl& decl) :
     assert(!decl.isPolyphonic || decl.ctx);
 }
 
+LocalVarLoc RealVariable::acquireLocalVarLoc() {
+    return (LocalVarLoc) {
+        .valueOffset      = context->acquireLocalMemPos<vmfloat>(),
+        .unitFactorOffset = context->acquireLocalMemPos<vmfloat>()
+    };
+}
+
+void RealVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+    context->execContext->dataStackVar<vmfloat>(ctx, loc.valueOffset) = evalReal();
+    context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset) = unitFactor();
+}
+
 void RealVariable::assign(Expression* expr) {
     RealExpr* realExpr = dynamic_cast<RealExpr*>(expr);
     if (realExpr) {
         //NOTE: sequence matters! evalReal() must be called before getting unitFactor() !
-        if (isPolyphonic()) {
+        if (isLocalVar()) {
+            context->execContext->dataStackVar<vmfloat>(dataStackCtx, memPos) = realExpr->evalReal();
+            context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos) = realExpr->unitFactor();
+        } else if (isPolyphonic()) {
             context->execContext->polyphonicRealMemory[memPos] = realExpr->evalReal();
             context->execContext->polyphonicUnitFactorMemory[unitFactorMemPos] = realExpr->unitFactor();
         } else {
@@ -901,11 +1091,18 @@ void RealVariable::assign(Expression* expr) {
 
 vmfloat RealVariable::evalReal() {
     //printf("RealVariable::eval pos=%d\n", memPos);
+    if (isLocalVar()) {
+        return context->execContext->dataStackVar<vmfloat>(dataStackCtx, memPos);
+    }
     if (isPolyphonic()) {
         //printf("evalReal() poly memPos=%d execCtx=0x%lx\n", memPos, (uint64_t)context->execContext);
         return context->execContext->polyphonicRealMemory[memPos];
     }
     return (*context->globalRealMemory)[memPos];
+}
+
+vmfloat RealVariable::evalReal(StackCtx_t ctx, LocalVarLoc loc) const {
+    return context->execContext->dataStackVar<vmfloat>(ctx, loc.valueOffset);
 }
 
 void RealVariable::dump(int level) {
@@ -1467,6 +1664,16 @@ bool If::isPolyphonic() const {
     return elseStatements ? elseStatements->isPolyphonic() : false;
 }
 
+SelectCase::SelectCase(IntExprRef select, const CaseBranches& branches) :
+    select(select), branches(branches)
+{
+    addInnerExpr(select);
+    for (const auto& branch : branches) {
+        addInnerExpr(branch.from);
+        addInnerExpr(branch.to);
+    }
+}
+
 void SelectCase::dump(int level) {
     printIndents(level);
     if (select)
@@ -1870,10 +2077,18 @@ UserFunctionRef ParserContext::userFunctionByName(const String& name) {
 }
 
 VariableRef ParserContext::variableByName(const String& name) {
-    if (!vartable.count(name)) {
+    if (localVarTable.count(name))
+        return localVarTable.find(name)->second;
+    if (vartable.count(name))
+        return vartable.find(name)->second;
+    return VariableRef();
+}
+
+VariableRef ParserContext::localVar(const String& name) {
+    if (!localVarTable.count(name)) {
         return VariableRef();
     }
-    return vartable.find(name)->second;
+    return localVarTable.find(name)->second;
 }
 
 VariableRef ParserContext::globalVar(const String& name) {
@@ -1896,6 +2111,23 @@ RealVariableRef ParserContext::globalRealVar(const String& name) {
 
 StringVariableRef ParserContext::globalStrVar(const String& name) {
     return globalVar(name);
+}
+
+uint ParserContext::localDataSizePadded(uint size) {
+    if (!size) return size;
+    const uint alignment = alignof(ExecContext::DataStackFrame);
+    if (size % alignment)
+        size += alignment - size % alignment;
+    return size;
+}
+
+uint ParserContext::localDataSizePadded() const {
+    return localDataSizePadded(localDataSize);
+}
+
+void ParserContext::dropLocalVariables() {
+    localVarTable.clear();
+    localDataSize = 0;
 }
 
 ParserContext::~ParserContext() {
@@ -2081,7 +2313,9 @@ void ExecContext::forkTo(VMExecContext* ectx) const {
     child->status = VM_EXEC_SUSPENDED;
     child->flags = STMT_SUCCESS;
     child->stack.copyFlatFrom(stack);
+    child->dataStack.copyFlatFrom(dataStack);
     child->stackFrame = stackFrame;
+    child->dataStackPtr = dataStackPtr;
     child->suspendMicroseconds = 0;
     child->instructionsCount = 0;
 }

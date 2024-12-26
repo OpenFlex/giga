@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014-2017 Christian Schoenebeck and Andreas Persson
+ * Copyright (c) 2018-2024 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -95,14 +96,15 @@
 
 %type <nEventHandlers> script sections
 %type <nEventHandler> section eventhandler
-%type <nStatements> statements opt_statements userfunctioncall
+%type <nStatements> statements opt_statements
 %type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_arr_assignment
-%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr
+%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr userfunctioncall
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
 %type <varQualifier> opt_qualifiers qualifiers qualifier
+%type <sValue> opt_result
 
 %start script
 
@@ -134,16 +136,18 @@ section:
     }
     | function_declaration  {
         $$ = EventHandlerRef();
+        context->dropLocalVariables();
     }
     | eventhandler  {
         $$ = $1;
+        context->dropLocalVariables();
     }
 
 eventhandler:
     ON NOTE opt_statements END ON  {
         if (context->onNote)
             PARSE_ERR(@2, "Redeclaration of 'note' event handler.");
-        context->onNote = new OnNote($3);
+        context->onNote = new OnNote(context, $3);
         $$ = context->onNote;
     }
     | ON INIT opt_statements END ON  {
@@ -151,44 +155,81 @@ eventhandler:
             PARSE_ERR(@2, "Redeclaration of 'init' event handler.");
         context->onInit =
             (context->globalStatements) ?
-                new OnInit(context->globalStatements, $3) :
-                new OnInit($3);
+                new OnInit(context, context->globalStatements, $3) :
+                new OnInit(context, $3);
         $$ = context->onInit;
     }
     | ON RELEASE opt_statements END ON  {
         if (context->onRelease)
             PARSE_ERR(@2, "Redeclaration of 'release' event handler.");
-        context->onRelease = new OnRelease($3);
+        context->onRelease = new OnRelease(context, $3);
         $$ = context->onRelease;
     }
     | ON CONTROLLER opt_statements END ON  {
         if (context->onController)
             PARSE_ERR(@2, "Redeclaration of 'controller' event handler.");
-        context->onController = new OnController($3);
+        context->onController = new OnController(context, $3);
         $$ = context->onController;
     }
     | ON RPN opt_statements END ON  {
         if (context->onRpn)
             PARSE_ERR(@2, "Redeclaration of 'rpn' event handler.");
-        context->onRpn = new OnRpn($3);
+        context->onRpn = new OnRpn(context, $3);
         $$ = context->onRpn;
     }
     | ON NRPN opt_statements END ON  {
         if (context->onNrpn)
             PARSE_ERR(@2, "Redeclaration of 'nrpn' event handler.");
-        context->onNrpn = new OnNrpn($3);
+        context->onNrpn = new OnNrpn(context, $3);
         $$ = context->onNrpn;
     }
 
 function_declaration:
-    FUNCTION IDENTIFIER opt_statements END FUNCTION  {
+    FUNCTION IDENTIFIER opt_result opt_statements END FUNCTION  {
         const char* name = $2;
+        const char* resultName = $3;
         if (context->functionProvider->functionByName(name)) {
             PARSE_ERR(@2, (String("There is already a built-in function with name '") + name + "'.").c_str());
         } else if (context->userFunctionByName(name)) {
             PARSE_ERR(@2, (String("There is already a user defined function with name '") + name + "'.").c_str());
         } else {
-            context->userFnTable[name] = new UserFunction($3);
+            UserFunctionRef fn = new UserFunction(context, $4);
+            context->userFnTable[name] = fn;
+            if (resultName) {
+                VariableRef resultVar = context->localVar(resultName);
+                assert(resultVar);
+                fn->assignResultVar(resultVar);
+            }
+        }
+    }
+
+opt_result:
+    /* epsilon (empty argument) */  {
+        $$ = NULL;
+    }
+    | '-' '>' VARIABLE  {
+        $$ = NULL; // just as default result value
+        const char* name = $3;
+        if (name[0] == '@') {
+            PARSE_ERR(@3, "String type is not supported as function result variable.");
+        } else if (name[0] == '~') {
+            context->localVarTable[name] = new RealVariable({
+                .ctx = context,
+                .isLocal = true
+            });
+            $$ = $3;
+        } else if (name[0] == '$') {
+            context->localVarTable[name] = new IntVariable({
+                .ctx = context,
+                .isLocal = true
+            });
+            $$ = $3;
+        } else if (name[0] == '?') {
+            PARSE_ERR(@3, "Real array type is not supported as function result variable.");
+        } else if (name[0] == '%') {
+            PARSE_ERR(@3, "Integer array type is not supported as function result variable.");
+        } else {
+            PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
         }
     }
 
@@ -610,12 +651,15 @@ userfunctioncall:
         UserFunctionRef fn = context->userFunctionByName(name);
         if (context->functionProvider->functionByName(name)) {
             PARSE_ERR(@1, (String("Keyword 'call' must only be used for user defined functions, not for any built-in function like '") + name + "'.").c_str());
-            $$ = StatementsRef();
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()));
         } else if (!fn) {
             PARSE_ERR(@2, (String("No user defined function with name '") + name + "'.").c_str());
-            $$ = StatementsRef();
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()));
         } else {
-            $$ = fn;
+            UserFunctionCallRef fnCall = new UserFunctionCall(name, fn);
+            //FIXME: get rid of this initUserFunctionCall() call
+            fnCall->initUserFunctionCall(fnCall);
+            $$ = fnCall;
         }
     }
 
@@ -921,6 +965,9 @@ unary_expr:
         $$ = $2;
     }
     | functioncall  {
+        $$ = $1;
+    }
+    | userfunctioncall  {
         $$ = $1;
     }
     | '+' unary_expr  {
