@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2019 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2024 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -183,6 +183,19 @@ namespace LinuxSampler {
              */
             void copyFlatFrom(const ArrayList& list) {
                 const ssize_t n = (size() < list.size()) ? size() : list.size();
+                memcpy(pData, list.pData, n * sizeof(T));
+            }
+
+            /**
+             * Same as copyFlatFrom() above, but limits the copy operation to
+             * the first @a n elements.
+             */
+            void copyFlatFrom(const ArrayList& list, ssize_t n) {
+                if (n <= 0) return;
+                if (size() < n)
+                    n = size();
+                if (list.size() < n)
+                    n = list.size();
                 memcpy(pData, list.pData, n * sizeof(T));
             }
 

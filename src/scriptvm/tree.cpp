@@ -2312,8 +2312,13 @@ void ExecContext::forkTo(VMExecContext* ectx) const {
     child->polyphonicRealMemory.copyFlatFrom(polyphonicRealMemory);
     child->status = VM_EXEC_SUSPENDED;
     child->flags = STMT_SUCCESS;
-    child->stack.copyFlatFrom(stack);
-    child->dataStack.copyFlatFrom(dataStack);
+    child->stack.copyFlatFrom(stack, stackFrame + 1);
+    child->dataStack.copyFlatFrom(
+        dataStack,
+        (dataStackPtr < 0) ? 0 :
+            (dataStackPtr + offsetof(DataStackFrame, data) >= dataStack.size()) ? dataStack.size() :
+                dataStackPtr + offsetof(DataStackFrame, data) + dataStackFrame()->dataSize
+    );
     child->stackFrame = stackFrame;
     child->dataStackPtr = dataStackPtr;
     child->suspendMicroseconds = 0;

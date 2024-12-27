@@ -1271,6 +1271,11 @@ public:
         return dataStackFrame(dataStackPtr);
     }
 
+    inline const DataStackFrame* dataStackFrame() const {
+        ExecContext* self = const_cast<ExecContext*>(this);
+        return self->dataStackFrame(dataStackPtr);
+    }
+
     template<typename T>
     T& dataStackVar(StackCtx_t ctx, vmint memPos) {
         DataStackFrame* frame = dataStackFrame(ctx);

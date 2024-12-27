@@ -7,6 +7,9 @@ Version SVN trunk (?)
     - ExecContext::StackFrame: drop constructor.
     - NKSP language: add support for user function return value (either integer
       scalar or real scalar value).
+    - VM optimization: when forking a script, only copy as much as really
+      needed of op stack and data stack instead of the entire pre-allocated
+      stack size.
 
 Version 2.3.1 (26 Mar 2024)
 
