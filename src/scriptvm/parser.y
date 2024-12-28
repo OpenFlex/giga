@@ -643,16 +643,16 @@ variable_declaration:
                             if (declType == REAL_EXPR)
                                 context->vartable[name] = new RealArrayVariable({
                                     .ctx = context,
+                                    .isConst = qConst,
                                     .elements = size,
                                     .values = args,
-                                    .isConst = qConst
                                 });
                             else
                                 context->vartable[name] = new IntArrayVariable({
                                     .ctx = context,
+                                    .isConst = qConst,
                                     .elements = size,
                                     .values = args,
-                                    .isConst = qConst
                                 });
                         }
                     }
