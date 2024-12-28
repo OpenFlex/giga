@@ -552,9 +552,15 @@ variable_declaration:
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
                 if (!args) {
                     if (name[0] == '?') {
-                        context->vartable[name] = new RealArrayVariable(context, size);
+                        context->vartable[name] = new RealArrayVariable({
+                            .ctx = context,
+                            .elements = size
+                        });
                     } else if (name[0] == '%') {
-                        context->vartable[name] = new IntArrayVariable(context, size);
+                        context->vartable[name] = new IntArrayVariable({
+                            .ctx = context,
+                            .elements = size
+                        });
                     } else {
                         PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
                     }
@@ -635,9 +641,19 @@ variable_declaration:
                         }
                         if (argsOK) {
                             if (declType == REAL_EXPR)
-                                context->vartable[name] = new RealArrayVariable(context, size, args, qConst);
+                                context->vartable[name] = new RealArrayVariable({
+                                    .ctx = context,
+                                    .elements = size,
+                                    .values = args,
+                                    .isConst = qConst
+                                });
                             else
-                                context->vartable[name] = new IntArrayVariable(context, size, args, qConst);
+                                context->vartable[name] = new IntArrayVariable({
+                                    .ctx = context,
+                                    .elements = size,
+                                    .values = args,
+                                    .isConst = qConst
+                                });
                         }
                     }
                 }

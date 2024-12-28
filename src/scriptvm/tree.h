@@ -347,7 +347,7 @@ public:
 typedef Ref<RealVariable,Node> RealVariableRef;
 
 struct IntVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
-    // additions for RealVarDef
+    // additions for IntVarDef
     vmint value = 0; //NOTE: sequence matters! Since this is usually initialized with VMIntExpr::evalInt() it should be before member unitFactor, since the latter is usually initialized with VMIntExpr::unitFactor() which does not evaluate the expression.
     vmfloat unitFactor = VM_NO_FACTOR;
     // copied from VariableDecl
@@ -431,12 +431,27 @@ public:
 };
 typedef Ref<PolyphonicRealVariable,Node> PolyphonicRealVariableRef;
 
+struct IntArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
+    // additions for IntArrayVarDef
+    ArgsRef values;
+    // copied from VariableDecl
+    ParserContext* ctx;
+    bool isPolyphonic;
+    bool isConst;
+    bool isLocal;
+    bool acquireLocalMemPos = true;
+    vmint elements = 1;
+    vmint memPos;
+    vmint unitFactorMemPos;
+    StdUnit_t unitType = VM_NO_UNIT;
+    bool isFinal;
+};
+
 class IntArrayVariable : public Variable, virtual public IntArrayExpr {
     ArrayList<vmint> values;
     ArrayList<vmfloat> unitFactors;
 public:
-    IntArrayVariable(ParserContext* ctx, vmint size);
-    IntArrayVariable(ParserContext* ctx, vmint size, ArgsRef values, bool _bConst = false);
+    IntArrayVariable(const IntArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     virtual vmint arraySize() const OVERRIDE { return values.size(); }
@@ -448,17 +463,16 @@ public:
     bool isPolyphonic() const OVERRIDE { return false; }
     LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
     void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
-protected:
-    IntArrayVariable(ParserContext* ctx, bool bConst);
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
+
+typedef IntArrayVarDef RealArrayVarDef;
 
 class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
     ArrayList<vmfloat> unitFactors;
 public:
-    RealArrayVariable(ParserContext* ctx, vmint size);
-    RealArrayVariable(ParserContext* ctx, vmint size, ArgsRef values, bool _bConst = false);
+    RealArrayVariable(const RealArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     virtual vmint arraySize() const OVERRIDE { return values.size(); }
@@ -470,8 +484,6 @@ public:
     bool isPolyphonic() const OVERRIDE { return false; }
     LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
     void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
-protected:
-    RealArrayVariable(ParserContext* ctx, bool bConst);
 };
 typedef Ref<RealArrayVariable,Node> RealArrayVariableRef;
 

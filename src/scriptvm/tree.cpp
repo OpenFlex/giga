@@ -1247,11 +1247,11 @@ void PolyphonicRealVariable::dump(int level) {
     printf("PolyphonicRealVariable\n");
 }
 
-IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size) :
+IntArrayVariable::IntArrayVariable(const IntArrayVarDef& decl) :
     Variable({
-        .ctx = ctx,
+        .ctx = decl.ctx,
         .isPolyphonic = false,
-        .isConst = false,
+        .isConst = decl.isConst,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
@@ -1259,29 +1259,20 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size) :
         .isFinal = false,
     })
 {
-    values.resize(size);
-    memset(&values[0], 0, size * sizeof(vmint));
+    const vmint size = decl.elements;
+    if (!size) return;
 
-    unitFactors.resize(size);
-    for (size_t i = 0; i < size; ++i)
-        unitFactors[i] = VM_NO_FACTOR;
-}
-
-IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size,
-                                   ArgsRef values, bool _bConst) :
-    Variable({
-        .ctx = ctx,
-        .isPolyphonic = false,
-        .isConst = _bConst,
-        .elements = 0,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT,
-        .isFinal = false,
-    })
-{
     this->values.resize(size);
     this->unitFactors.resize(size);
+
+    if (!decl.values) {
+        memset(&values[0], 0, size * sizeof(vmint));
+        for (size_t i = 0; i < size; ++i)
+            unitFactors[i] = VM_NO_FACTOR;
+        return;
+    }
+
+    ArgsRef& values = const_cast<ArgsRef&>(decl.values);
     for (vmint i = 0; i < values->argsCount(); ++i) {
         VMIntExpr* expr = dynamic_cast<VMIntExpr*>(values->arg(i));
         if (expr) {
@@ -1296,20 +1287,6 @@ IntArrayVariable::IntArrayVariable(ParserContext* ctx, vmint size,
         this->values[i] = 0;
         this->unitFactors[i] = VM_NO_FACTOR;
     }
-}
-
-IntArrayVariable::IntArrayVariable(ParserContext* ctx, bool bConst) :
-    Variable({
-        .ctx = ctx,
-        .isPolyphonic = false,
-        .isConst = bConst,
-        .elements = 0,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT,
-        .isFinal = false,
-    })
-{
 }
 
 vmint IntArrayVariable::evalIntElement(vmuint i) {
@@ -1346,11 +1323,11 @@ void IntArrayVariable::dump(int level) {
     printf(")\n");
 }
 
-RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size) :
+RealArrayVariable::RealArrayVariable(const RealArrayVarDef& decl) :
     Variable({
-        .ctx = ctx,
+        .ctx = decl.ctx,
         .isPolyphonic = false,
-        .isConst = false,
+        .isConst = decl.isConst,
         .elements = 0,
         .memPos = 0,
         .unitFactorMemPos = 0,
@@ -1358,29 +1335,20 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size) :
         .isFinal = false,
     })
 {
-    values.resize(size);
-    memset(&values[0], 0, size * sizeof(vmfloat));
+    const vmint size = decl.elements;
+    if (!size) return;
 
-    unitFactors.resize(size);
-    for (size_t i = 0; i < size; ++i)
-        unitFactors[i] = VM_NO_FACTOR;
-}
-
-RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size,
-                                     ArgsRef values, bool _bConst) :
-    Variable({
-        .ctx = ctx,
-        .isPolyphonic = false,
-        .isConst = _bConst,
-        .elements = 0,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT,
-        .isFinal = false,
-    })
-{
     this->values.resize(size);
     this->unitFactors.resize(size);
+
+    if (!decl.values) {
+        memset(&values[0], 0, size * sizeof(vmfloat));
+        for (size_t i = 0; i < size; ++i)
+            unitFactors[i] = VM_NO_FACTOR;
+        return;
+    }
+
+    ArgsRef& values = const_cast<ArgsRef&>(decl.values);
     for (vmint i = 0; i < values->argsCount(); ++i) {
         VMRealExpr* expr = dynamic_cast<VMRealExpr*>(values->arg(i));
         if (expr) {
@@ -1395,20 +1363,6 @@ RealArrayVariable::RealArrayVariable(ParserContext* ctx, vmint size,
         this->values[i] = (vmfloat) 0;
         this->unitFactors[i] = VM_NO_FACTOR;
     }
-}
-
-RealArrayVariable::RealArrayVariable(ParserContext* ctx, bool bConst) :
-    Variable({
-        .ctx = ctx,
-        .isPolyphonic = false,
-        .isConst = bConst,
-        .elements = 0,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = VM_NO_UNIT,
-        .isFinal = false,
-    })
-{
 }
 
 vmfloat RealArrayVariable::evalRealElement(vmuint i) {
@@ -1447,7 +1401,7 @@ void RealArrayVariable::dump(int level) {
 
 BuiltInIntArrayVariable::BuiltInIntArrayVariable(const String& name,
                                                  VMInt8Array* array) :
-    IntArrayVariable(NULL, false),
+    IntArrayVariable({ .ctx = NULL, .isConst = false }),
     name(name), array(array)
 {
 }
