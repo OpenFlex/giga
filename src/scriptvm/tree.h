@@ -457,9 +457,9 @@ public:
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
-    virtual vmint evalIntElement(vmuint i) OVERRIDE;
+    vmint evalIntElement(vmuint i) OVERRIDE;
     vmint evalIntElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
-    virtual void assignIntElement(vmuint i, vmint value) OVERRIDE;
+    void assignIntElement(vmuint i, vmint value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
@@ -482,9 +482,9 @@ public:
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
-    virtual vmfloat evalRealElement(vmuint i) OVERRIDE;
+    vmfloat evalRealElement(vmuint i) OVERRIDE;
     vmfloat evalRealElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
-    virtual void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
+    void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
