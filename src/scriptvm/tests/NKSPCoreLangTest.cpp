@@ -8100,6 +8100,63 @@ end on
         .expectIntExitResult = 21 + 22 + 23
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 21
+end function
+
+function fnB -> %res[1]
+  %res[0] := call fnA[0]
+end function
+
+on init
+  exit(call fnB[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[2]
+  %res[0] := 21
+  %res[1] := 22
+end function
+
+function fnB -> %res[2]
+  %res[0] := call fnA[0]
+  %res[1] := call fnA[1]
+end function
+
+on init
+  exit(call fnB[0] + call fnB[1])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21 + 22
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3]
+  %res[0] := 21
+  %res[1] := 22
+  %res[2] := 23
+end function
+
+function fnB -> %res[3]
+  %res[0] := call fnA[0]
+  %res[1] := call fnA[1]
+  %res[2] := call fnA[2]
+end function
+
+on init
+  exit(call fnB[0] + call fnB[1] + call fnB[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21 + 22 + 23
+    });
+
     // user-functions with real array return value ...
 
     runScript({
@@ -8142,6 +8199,63 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = 24.1 + 24.2 + 24.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1]
+  ?res[0] := 1.1
+end function
+
+function fnB -> ?res[1]
+  ?res[0] := call fnA[0]
+end function
+
+on init
+  exit(call fnB[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[2]
+  ?res[0] := 1.1
+  ?res[1] := 1.2
+end function
+
+function fnB -> ?res[2]
+  ?res[0] := call fnA[0]
+  ?res[1] := call fnA[1]
+end function
+
+on init
+  exit(call fnB[0] + call fnB[1])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.1 + 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3]
+  ?res[0] := 1.1
+  ?res[1] := 1.2
+  ?res[2] := 1.3
+end function
+
+function fnB -> ?res[3]
+  ?res[0] := call fnA[0]
+  ?res[1] := call fnA[1]
+  ?res[2] := call fnA[2]
+end function
+
+on init
+  exit(call fnB[0] + call fnB[1] + call fnB[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.1 + 1.2 + 1.3
     });
 }
 
