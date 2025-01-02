@@ -1,7 +1,7 @@
 /*                                                              -*- c++ -*-
  *
  * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2020 - 2024 Christian Schoenebeck
+ * Copyright (c) 2020 - 2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -450,19 +450,23 @@ struct IntArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializ
 class IntArrayVariable : public Variable, virtual public IntArrayExpr {
     ArrayList<vmint> values;
     ArrayList<vmfloat> unitFactors;
+    vmint nElements;
+    vmint unitFactorMemPos;
 public:
     IntArrayVariable(const IntArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
-    virtual vmint arraySize() const OVERRIDE { return values.size(); }
+    vmint arraySize() const OVERRIDE;
     virtual vmint evalIntElement(vmuint i) OVERRIDE;
+    vmint evalIntElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     virtual void assignIntElement(vmuint i, vmint value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
+    vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
-    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE;
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
@@ -471,19 +475,23 @@ typedef IntArrayVarDef RealArrayVarDef;
 class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
     ArrayList<vmfloat> unitFactors;
+    vmint nElements;
+    vmint unitFactorMemPos;
 public:
     RealArrayVariable(const RealArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
-    virtual vmint arraySize() const OVERRIDE { return values.size(); }
+    vmint arraySize() const OVERRIDE;
     virtual vmfloat evalRealElement(vmuint i) OVERRIDE;
+    vmfloat evalRealElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     virtual void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
+    vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
-    LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE;
+    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<RealArrayVariable,Node> RealArrayVariableRef;
 
@@ -775,8 +783,8 @@ public:
 };
 typedef Ref<UserFunction,Node> UserFunctionRef;
 
-class UserFunctionCall FINAL : virtual public Statements, virtual public IntExpr, virtual public RealExpr {
-    String functionName;
+class UserFunctionCall FINAL : virtual public Statements, virtual public IntExpr, virtual public RealExpr, virtual public IntArrayExpr, virtual public RealArrayExpr {
+    String fnName;
     UserFunctionRef fn;
     LocalVarLoc resultVarLoc;
 public:
@@ -784,6 +792,7 @@ public:
     //FIXME: needs a Ref<> object to register itself to Expression subclass, so this can't be done directly in the constructor unfortunately
     void initUserFunctionCall(Ref<UserFunctionCall,Node> self);
     void initUserFunctionCall(UserFunctionCall* self) = delete;
+    String functionName() const { return fnName; }
     void dump(int level = 0) OVERRIDE;
     uint localDataSize() const OVERRIDE { return fn->localDataSize(); }
     Statement* statement(uint i) OVERRIDE { return fn->statement(i); }
@@ -791,6 +800,15 @@ public:
     Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
+
+    vmint arraySize() const OVERRIDE;
+    vmint evalIntElement(vmuint i) OVERRIDE;
+    void assignIntElement(vmuint i, vmint value) OVERRIDE;
+    vmfloat evalRealElement(vmuint i) OVERRIDE;
+    void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
+    vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
+    void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
+
     bool isConstExpr() const OVERRIDE { return false; }
     ExprType_t exprType() const OVERRIDE;
     String evalCastToStr() OVERRIDE;
@@ -1187,11 +1205,11 @@ public:
     void registerBuiltInDynVariables(const std::map<String,VMDynVar*>& vars);
 
     template<typename T>
-    int acquireLocalMemPos() {
+    int acquireLocalMemPos(vmint n = 1) {
         int pos = localDataSize;
         if (pos % alignof(T))
             pos += alignof(T) - pos % alignof(T);
-        localDataSize = pos + sizeof(T);
+        localDataSize = pos + n * sizeof(T);
         return pos;
     }
 };
@@ -1289,16 +1307,16 @@ public:
     }
 
     template<typename T>
-    T& dataStackVar(StackCtx_t ctx, vmint memPos) {
+    T& dataStackVar(StackCtx_t ctx, vmint memPos, vmint n = 1) {
         DataStackFrame* frame = dataStackFrame(ctx);
-        assert(memPos >= 0 && memPos + sizeof(T) <= frame->dataSize);
+        assert(memPos >= 0 && memPos + n * sizeof(T) <= frame->dataSize);
         char* ptr = &frame->data[memPos];
-        assert(ptr + sizeof(T) <= &dataStack[0] + dataStack.size());
+        assert(ptr + n * sizeof(T) <= &dataStack[0] + dataStack.size());
         return *(T*)ptr;
     }
 
     inline void pushDataStack(Statements* stmts) {
-        //printf("push datastack\n");
+        //printf("push datastack (from %d)\n", dataStackPtr);
         const int oldFramePtr = dataStackPtr;
         if (dataStackPtr == -1) {
             dataStackPtr = 0;
@@ -1308,7 +1326,7 @@ public:
         }
         DataStackFrame* newFrame = dataStackFrame();
         const uint dataSize = stmts->localDataSize();
-        //printf("stackptr=%d datasize=%d totalsize=%d\n", dataStackPtr, dataSize, sizeof(DataStackFrame) + dataSize);
+        //printf("stackptr=%d datasize=%d totalsize=%lu\n", dataStackPtr, dataSize, sizeof(DataStackFrame) + dataSize);
         assert(&newFrame->data[0] + dataSize <= &dataStack[0] + dataStack.size());
         newFrame->previousFrame = oldFramePtr;
         newFrame->dataSize = dataSize;
@@ -1318,6 +1336,7 @@ public:
     inline void popDataStack(Statements* stmts) {
         //printf("pop datastack\n");
         DataStackFrame* frame = dataStackFrame();
+        //printf("stackptr %d -> %d\n", dataStackPtr, frame->previousFrame);
         dataStackPtr = frame->previousFrame;
     }
 

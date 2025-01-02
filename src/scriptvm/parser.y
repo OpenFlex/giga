@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2017 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2018-2024 Christian Schoenebeck
+ * Copyright (c) 2018-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -100,7 +100,7 @@
 %type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_arr_assignment
-%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr userfunctioncall
+%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr userfunctioncall opt_arr_size
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
 %type <varQualifier> opt_qualifiers qualifiers qualifier
@@ -207,10 +207,26 @@ opt_result:
     /* epsilon (empty argument) */  {
         $$ = NULL;
     }
-    | '-' '>' VARIABLE  {
+    | '-' '>' VARIABLE opt_arr_size  {
         $$ = NULL; // just as default result value
         const char* name = $3;
-        if (name[0] == '@') {
+        IntExprRef sizeExpr = $4;
+        vmint size =
+            (sizeExpr && sizeExpr->isConstExpr() && sizeExpr->exprType() == INT_EXPR) ?
+                sizeExpr->evalInt() : 0;
+        if (sizeExpr && sizeExpr->isFinal())
+            PARSE_WRN(@4, "Final operator '!' is meaningless here.");
+        if (sizeExpr && !sizeExpr->isConstExpr()) {
+            PARSE_ERR(@4, (String("Function result array variable '") + name + "' must be declared with constant array size.").c_str());
+        } else if (sizeExpr && sizeExpr->exprType() != INT_EXPR) {
+            PARSE_ERR(@4, (String("Size of result array variable '") + name + "' declared with non integer expression.").c_str());
+        } else if (size == 0 && isArray(exprTypeOfVarName(name))) {
+            PARSE_ERR(@4, (String("Function result array variable '") + name + "' declared with zero array size.").c_str());
+        } else if (size < 0) {
+            PARSE_ERR(@4, (String("Function result array variable '") + name + "' must not be declared with negative array size.").c_str());
+        } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
+            PARSE_ERR(@4, "Units are not allowed as array size.");
+        } else if (name[0] == '@') {
             PARSE_ERR(@3, "String type is not supported as function result variable.");
         } else if (name[0] == '~') {
             context->localVarTable[name] = new RealVariable({
@@ -225,12 +241,30 @@ opt_result:
             });
             $$ = $3;
         } else if (name[0] == '?') {
-            PARSE_ERR(@3, "Real array type is not supported as function result variable.");
+            context->localVarTable[name] = new RealArrayVariable({
+                .ctx = context,
+                .isLocal = true,
+                .elements = size
+            });
+            $$ = $3;
         } else if (name[0] == '%') {
-            PARSE_ERR(@3, "Integer array type is not supported as function result variable.");
+            context->localVarTable[name] = new IntArrayVariable({
+                .ctx = context,
+                .isLocal = true,
+                .elements = size
+            });
+            $$ = $3;
         } else {
             PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
         }
+    }
+
+opt_arr_size:
+    /* epsilon (empty argument) */  {
+        $$ = NULL;
+    }
+    | '[' opt_expr ']'  {
+        $$ = $2;
     }
 
 opt_statements:
@@ -985,6 +1019,31 @@ unary_expr:
     }
     | userfunctioncall  {
         $$ = $1;
+    }
+    | userfunctioncall '[' expr ']'  {
+        UserFunctionCallRef fn = $1;
+        if (!isArray(fn->exprType())) {
+            PARSE_ERR(@2, ("User function '" + fn->functionName() + "' does not return an array.").c_str());
+            $$ = new IntLiteral({ .value = 0 });
+        } else if ($3->exprType() != INT_EXPR) {
+            PARSE_ERR(@3, ("Array result of user function '" + fn->functionName() + "' accessed with non integer expression.").c_str());
+            $$ = new IntLiteral({ .value = 0 });
+        } else if ($3->asInt()->unitType() || $3->asInt()->hasUnitFactorEver()) {
+            PARSE_ERR(@3, "Units are not allowed as array index.");
+            $$ = new IntLiteral({ .value = 0 });
+        } else {
+            if ($3->isConstExpr() &&
+                $3->asInt()->evalInt() >= fn->arraySize())
+                PARSE_WRN(@3, ("Index " + ToString($3->asInt()->evalInt()) +
+                               " exceeds size of result of user function '" + fn->functionName() +
+                               "' which was declared to return an array of size " +
+                               ToString(fn->arraySize()) + ".").c_str());
+            if (fn->exprType() == REAL_ARR_EXPR) {
+                $$ = new RealArrayElement(fn, $3);
+            } else {
+                $$ = new IntArrayElement(fn, $3);
+            }
+        }
     }
     | '+' unary_expr  {
         if (isNumber($2->exprType())) {

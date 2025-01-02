@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 - 2024 Christian Schoenebeck
+ * Copyright (c) 2019 - 2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -8016,6 +8016,132 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = 3.9 + 1.0
+    });
+
+    // user-functions with int array return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // function does not return an array
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> %res[1]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[1.0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // array index must be integer
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> %res[1]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[0s])
+end on
+)NKSP_CODE",
+        .expectParseError = true // units not allowed as array index
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> %res[1]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> %res[2]
+  %res[0] := 21
+  %res[1] := 22
+end function
+
+on init
+  exit(call myFn[0] + call myFn[1])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21 + 22
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> %res[3]
+  %res[0] := 21
+  %res[1] := 22
+  %res[2] := 23
+end function
+
+on init
+  exit(call myFn[0] + call myFn[1] + call myFn[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21 + 22 + 23
+    });
+
+    // user-functions with real array return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> ?res[1]
+  ?res[0] := 24.1
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 24.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> ?res[2]
+  ?res[0] := 24.1
+  ?res[1] := 24.2
+end function
+
+on init
+  exit(call myFn[0] + call myFn[1])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 24.1 + 24.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> ?res[3]
+  ?res[0] := 24.1
+  ?res[1] := 24.2
+  ?res[2] := 24.3
+end function
+
+on init
+  exit(call myFn[0] + call myFn[1] + call myFn[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 24.1 + 24.2 + 24.3
     });
 }
 
