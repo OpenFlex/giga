@@ -431,7 +431,7 @@ namespace LinuxSampler {
         execCtx->opStack.resize(parserCtx->requiredMaxStackSize);
         execCtx->dataStack.resize(parserCtx->requiredMaxDataStackSize);
         dmsg(2,("Created VM exec context with %" PRId64 " bytes op stack.\n",
-                int64_t(parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame))));
+                int64_t(parserCtx->requiredMaxStackSize * sizeof(ExecContext::OpStackFrame))));
         dmsg(2,("Allocated %" PRId64 " bytes data stack.\n",
                 int64_t(parserCtx->requiredMaxDataStackSize)));
         //printf("execCtx=0x%lx\n", (uint64_t)execCtx);
@@ -638,7 +638,7 @@ namespace LinuxSampler {
                 break;
             }
 
-            ExecContext::StackFrame& frame = ctx->opStack[frameIdx];
+            ExecContext::OpStackFrame& frame = ctx->opStack[frameIdx];
             switch (frame.statement->statementType()) {
                 case STMT_LEAF: {
                     #if DEBUG_SCRIPTVM_CORE

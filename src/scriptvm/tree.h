@@ -1227,7 +1227,7 @@ static_assert(
 
 class ExecContext FINAL : public VMExecContext {
 public:
-    struct StackFrame {
+    struct OpStackFrame {
         Statement* statement;
         int subindex;
         int state;
@@ -1243,7 +1243,7 @@ public:
     ArrayList<vmfloat> polyphonicUnitFactorMemory;
     VMExecStatus_t status;
     StmtFlags_t flags;
-    ArrayList<StackFrame> opStack;
+    ArrayList<OpStackFrame> opStack;
     ArrayList<char> dataStack;
     int stackFrame;
     int dataStackPtr;
