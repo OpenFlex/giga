@@ -1243,7 +1243,7 @@ public:
     ArrayList<vmfloat> polyphonicUnitFactorMemory;
     VMExecStatus_t status;
     StmtFlags_t flags;
-    ArrayList<StackFrame> stack;
+    ArrayList<StackFrame> opStack;
     ArrayList<char> dataStack;
     int stackFrame;
     int dataStackPtr;
@@ -1266,16 +1266,16 @@ public:
     inline void pushOpStack(Statement* stmt) {
         stackFrame++;
         //printf("pushOpStack() -> %d\n", stackFrame);
-        if (stackFrame >= stack.size()) return;
-        stack[stackFrame].statement = stmt;
-        stack[stackFrame].subindex  = 0;
-        stack[stackFrame].state  = 0;
+        if (stackFrame >= opStack.size()) return;
+        opStack[stackFrame].statement = stmt;
+        opStack[stackFrame].subindex  = 0;
+        opStack[stackFrame].state  = 0;
     }
 
     inline void popOpStack() {
-        stack[stackFrame].statement = NULL;
-        stack[stackFrame].subindex  = -1;
-        stack[stackFrame].state     = -1;
+        opStack[stackFrame].statement = NULL;
+        opStack[stackFrame].subindex  = -1;
+        opStack[stackFrame].state     = -1;
         stackFrame--;
         //printf("popOpStack() -> %d\n", stackFrame);
     }
@@ -1339,9 +1339,9 @@ public:
     }
 
     inline void reset() {
-        stack[0].statement = NULL;
-        stack[0].subindex  = -1;
-        stack[0].state     = -1;
+        opStack[0].statement = NULL;
+        opStack[0].subindex  = -1;
+        opStack[0].state     = -1;
         stackFrame = -1;
         dataStackPtr = -1;
         flags = STMT_SUCCESS;

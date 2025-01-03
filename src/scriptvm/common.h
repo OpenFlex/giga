@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2021 Christian Schoenebeck
+ * Copyright (c) 2014-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -85,7 +85,7 @@ namespace LinuxSampler {
        STMT_ABORT_SIGNALLED = 1, ///< VM should stop the current callback execution (usually because of an error, but might also be without an error reason, i.e. when the built-in script function exit() was called).
        STMT_SUSPEND_SIGNALLED = (1<<1), ///< VM supended execution, either because the script called the built-in wait() script function or because the script consumed too much execution time and was forced by the VM to be suspended for some time
        STMT_ERROR_OCCURRED = (1<<2), ///< VM stopped execution due to some script runtime error that occurred
-       STMT_RETURN_SIGNALLED = (1<<3), ///< VM should unwind stack and return to previous, calling subroutine (i.e. user function or event handler).
+       STMT_RETURN_SIGNALLED = (1<<3), ///< VM should unwind op stack and data stack and return to previous, calling subroutine (i.e. user function or event handler).
     };
 
     /** @brief Virtual machine execution status.

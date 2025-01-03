@@ -428,7 +428,7 @@ namespace LinuxSampler {
             parserCtx->requiredMaxStackSize = requiredStackSize.opStackSize;
             parserCtx->requiredMaxDataStackSize = requiredStackSize.dataStackSize;
         }
-        execCtx->stack.resize(parserCtx->requiredMaxStackSize);
+        execCtx->opStack.resize(parserCtx->requiredMaxStackSize);
         execCtx->dataStack.resize(parserCtx->requiredMaxDataStackSize);
         dmsg(2,("Created VM exec context with %" PRId64 " bytes op stack.\n",
                 int64_t(parserCtx->requiredMaxStackSize * sizeof(ExecContext::StackFrame))));
@@ -632,13 +632,13 @@ namespace LinuxSampler {
         }
 
         while (flags == STMT_SUCCESS && frameIdx >= 0) {
-            if (frameIdx >= ctx->stack.size()) { // should never happen, otherwise it's a bug ...
-                std::cerr << "CRITICAL: VM stack overflow! (" << frameIdx << ")\n";
+            if (frameIdx >= ctx->opStack.size()) { // should never happen, otherwise it's a bug ...
+                std::cerr << "CRITICAL: VM op stack overflow! (" << frameIdx << ")\n";
                 flags = StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
                 break;
             }
 
-            ExecContext::StackFrame& frame = ctx->stack[frameIdx];
+            ExecContext::StackFrame& frame = ctx->opStack[frameIdx];
             switch (frame.statement->statementType()) {
                 case STMT_LEAF: {
                     #if DEBUG_SCRIPTVM_CORE
@@ -788,7 +788,7 @@ namespace LinuxSampler {
             if (flags & STMT_RETURN_SIGNALLED) {
                 flags = StmtFlags_t(flags & ~STMT_RETURN_SIGNALLED);
                 for (; frameIdx >= 0; ctx->popOpStack()) {
-                    frame = ctx->stack[frameIdx];
+                    frame = ctx->opStack[frameIdx];
                     StmtType_t stmtType = frame.statement->statementType();
                     if (stmtType == STMT_SYNC) {
                         --synced;

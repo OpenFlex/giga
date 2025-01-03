@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2021 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -434,7 +434,7 @@ namespace LinuxSampler {
         Event cause; ///< Copy of original external @c Event that triggered this script event (i.e. MIDI note on event, MIDI CC event, etc.).
         pool_element_id_t id; ///< Native representation of built-in script variable $EVENT_ID. For scripts' "note" event handler this will reflect the unique ID of the @c Note object, for all other event handlers the unique ID of the original external @c Event object that triggered this script event.
         VMEventHandler** handlers; ///< The script's event handlers (callbacks) to be processed (NULL terminated list).
-        VMExecContext* execCtx; ///< Script's current execution state (polyphonic variables and execution stack).
+        VMExecContext* execCtx; ///< Script's current execution state (polyphonic variables, operation stack and data stack).
         int currentHandler; ///< Current index in 'handlers' list above.
         int executionSlices; ///< Amount of times this script event has been executed by the ScriptVM runner class.
         bool ignoreAllWaitCalls; ///< If true: calling any built-in wait*() script function should be ignored (this variable may be set with the 2nd argument of built-in script function stop_wait()).
