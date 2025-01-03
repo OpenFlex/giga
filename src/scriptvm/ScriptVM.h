@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -30,7 +30,7 @@ namespace LinuxSampler {
      * which are yet independent of the actual purpose the virtual machine is
      * going to be used for.
      *
-     * The actual use case specific functionalites (i.e. MIDI processing) is
+     * The actual use case specific functionalities (e.g. MIDI processing) is
      * then implemented by sampler engines' VM classes which are derived from
      * this generalized ScriptVM class.
      *
@@ -109,7 +109,7 @@ namespace LinuxSampler {
 
         /**
          * Same as above's loadScript() method, but this one reads the script's
-         * source code from an input stream object (i.e. stdin or a file).
+         * source code from an input stream object (e.g. stdin or a file).
          *
          * @param is - input stream from which the entire source code of the
          *             script is to be read and loaded from
@@ -141,7 +141,7 @@ namespace LinuxSampler {
 
         /**
          * Same as above's syntaxHighlighting() method, but this one reads the
-         * script's source code from an input stream object (i.e. stdin or a
+         * script's source code from an input stream object (e.g. stdin or a
          * file).
          *
          * @param is - input stream from which the entire source code of the
@@ -174,7 +174,7 @@ namespace LinuxSampler {
 
         /**
          * Execute a script by virtual machine. Since scripts are event-driven,
-         * you actually execute only one specific event handler block (i.e. a
+         * you actually execute only one specific event handler block (e.g. an
          * "on note ... end on" code block) by calling this method (not the
          * entire script), and hence you must provide one precise handler of the
          * script to be executed by this method.
@@ -189,7 +189,7 @@ namespace LinuxSampler {
          *
          * @param parserContext - parsed representation of the script (see loadScript())
          * @param execContext - VM execution context (see createExecContext())
-         * @param handler - precise event handler (i.e. "on note ... end on"
+         * @param handler - precise event handler (e.g. "on note ... end on"
          *                  code block) to be executed
          *                  (see VMParserContext::eventHandlerByName())
          * @returns current status of the vitual machine (i.e. script succeeded,
@@ -201,19 +201,19 @@ namespace LinuxSampler {
         /**
          * Returns built-in script function for the given function @a name. To
          * get the implementation of the built-in message() script function for
-         * example, you would pass "message" here).
+         * example, you would pass "message" here.
          *
          * This method is re-implemented by deriving classes to add more use
          * case specific built-in functions.
          *
-         * @param name - name of the function to be retrieved (i.e. "wait" for the 
-         *               built-in wait() function).
+         * @param name - name of the function to be retrieved (e.g. "wait" for
+         *               the built-in wait() function).
          */
         VMFunction* functionByName(const String& name) OVERRIDE;
 
         /**
          * Whether the passed built-in function is disabled and should thus be
-         * ignored by the parser at the passed parser context (parser state
+         * ignored by the parser in the passed parser context (parser state
          * where the built-in function call occurs).
          *
          * @param fn - built-in function to be checked
@@ -249,7 +249,7 @@ namespace LinuxSampler {
          * and won't change during runtime. Providing your built-in constants
          * this way may lead to performance benefits compared to using other
          * ways of providing built-in variables, because the script parser
-         * can perform optimizations when the script is refering to such
+         * can perform optimizations when the script is referring to such
          * constants.
          *
          * This type of built-in variable can only be read, but not be altered
@@ -275,7 +275,7 @@ namespace LinuxSampler {
          * your built-in constants this way may lead to performance benefits
          * compared to using other ways of providing built-in variables, because
          * the script parser can perform optimizations when the script is
-         * refering to such constants.
+         * referring to such constants.
          *
          * This type of built-in variable can only be read, but not be altered
          * by scripts. This method returns a STL map, where the map's key is
@@ -301,10 +301,10 @@ namespace LinuxSampler {
         /**
          * Enables or disables automatic suspension of scripts by the VM.
          * If automatic suspension is enabled then scripts are monitored
-         * regarding their execution time and in case they are execution
+         * regarding their execution time and in case they are executing
          * for too long, then they are automatically suspended by the VM for
-         * a certain amount of time in order to avoid any RT instablity
-         * issues caused by bugs in the script, i.e. endless while() loops
+         * a certain amount of time in order to avoid any RT instability
+         * issues caused by bugs in the script, like endless while() loops
          * or very large scripts.
          *
          * Automatic suspension is enabled by default due to the aimed
