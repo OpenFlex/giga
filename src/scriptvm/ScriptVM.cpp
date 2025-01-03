@@ -596,7 +596,7 @@ namespace LinuxSampler {
         return m_acceptExitRes;
     }
 
-    VMExecStatus_t ScriptVM::exec(VMParserContext* parserContext, VMExecContext* execContex, VMEventHandler* handler) {
+    VMExecStatus_t ScriptVM::exec(VMParserContext* parserContext, VMExecContext* execContext, VMEventHandler* handler) {
         m_parserContext = dynamic_cast<ParserContext*>(parserContext);
         if (!m_parserContext) {
             std::cerr << "No VM parser context provided. Did you load a script?\n";
@@ -606,7 +606,7 @@ namespace LinuxSampler {
         // a ParserContext object is always tied to exactly one ScriptVM object
         assert(m_parserContext->functionProvider == this);
 
-        ExecContext* ctx = dynamic_cast<ExecContext*>(execContex);
+        ExecContext* ctx = dynamic_cast<ExecContext*>(execContext);
         if (!ctx) {
             std::cerr << "Invalid VM exec context.\n";
             return VMExecStatus_t(VM_EXEC_NOT_RUNNING | VM_EXEC_ERROR);
