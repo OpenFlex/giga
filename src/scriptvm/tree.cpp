@@ -2418,7 +2418,7 @@ void ParserContext::registerBuiltInDynVariables(const std::map<String,VMDynVar*>
 }
 
 ExecContext::ExecContext() :
-    status(VM_EXEC_NOT_RUNNING), flags(STMT_SUCCESS), stackFrame(-1),
+    status(VM_EXEC_NOT_RUNNING), flags(STMT_SUCCESS), opStackFrame(-1),
     suspendMicroseconds(0), instructionsCount(0)
 {
     exitRes.value = NULL;
@@ -2438,14 +2438,14 @@ void ExecContext::forkTo(VMExecContext* ectx) const {
     child->polyphonicRealMemory.copyFlatFrom(polyphonicRealMemory);
     child->status = VM_EXEC_SUSPENDED;
     child->flags = STMT_SUCCESS;
-    child->opStack.copyFlatFrom(opStack, stackFrame + 1);
+    child->opStack.copyFlatFrom(opStack, opStackFrame + 1);
     child->dataStack.copyFlatFrom(
         dataStack,
         (dataStackPtr < 0) ? 0 :
             (dataStackPtr + offsetof(DataStackFrame, data) >= dataStack.size()) ? dataStack.size() :
                 dataStackPtr + offsetof(DataStackFrame, data) + dataStackFrame()->dataSize
     );
-    child->stackFrame = stackFrame;
+    child->opStackFrame = opStackFrame;
     child->dataStackPtr = dataStackPtr;
     child->suspendMicroseconds = 0;
     child->instructionsCount = 0;

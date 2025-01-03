@@ -624,7 +624,7 @@ namespace LinuxSampler {
         vmint instructionsCounter = 0;
         vmint synced = m_autoSuspend ? 0 : 1;
 
-        int& frameIdx = ctx->stackFrame;
+        int& frameIdx = ctx->opStackFrame;
         if (frameIdx < 0) { // start condition ...
             frameIdx = -1;
             ctx->dataStackPtr = -1;

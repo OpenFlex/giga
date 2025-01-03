@@ -1245,7 +1245,7 @@ public:
     StmtFlags_t flags;
     ArrayList<OpStackFrame> opStack;
     ArrayList<char> dataStack;
-    int stackFrame;
+    int opStackFrame;
     int dataStackPtr;
     vmint suspendMicroseconds;
     size_t instructionsCount;
@@ -1264,20 +1264,20 @@ public:
     virtual ~ExecContext() {}
 
     inline void pushOpStack(Statement* stmt) {
-        stackFrame++;
-        //printf("pushOpStack() -> %d\n", stackFrame);
-        if (stackFrame >= opStack.size()) return;
-        opStack[stackFrame].statement = stmt;
-        opStack[stackFrame].subindex  = 0;
-        opStack[stackFrame].state  = 0;
+        opStackFrame++;
+        //printf("pushOpStack() -> %d\n", opStackFrame);
+        if (opStackFrame >= opStack.size()) return;
+        opStack[opStackFrame].statement = stmt;
+        opStack[opStackFrame].subindex  = 0;
+        opStack[opStackFrame].state  = 0;
     }
 
     inline void popOpStack() {
-        opStack[stackFrame].statement = NULL;
-        opStack[stackFrame].subindex  = -1;
-        opStack[stackFrame].state     = -1;
-        stackFrame--;
-        //printf("popOpStack() -> %d\n", stackFrame);
+        opStack[opStackFrame].statement = NULL;
+        opStack[opStackFrame].subindex  = -1;
+        opStack[opStackFrame].state     = -1;
+        opStackFrame--;
+        //printf("popOpStack() -> %d\n", opStackFrame);
     }
 
     inline DataStackFrame* dataStackFrame(int framePtr) {
@@ -1342,7 +1342,7 @@ public:
         opStack[0].statement = NULL;
         opStack[0].subindex  = -1;
         opStack[0].state     = -1;
-        stackFrame = -1;
+        opStackFrame = -1;
         dataStackPtr = -1;
         flags = STMT_SUCCESS;
     }
