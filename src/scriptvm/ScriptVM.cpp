@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2024 Christian Schoenebeck
+ * Copyright (c) 2014 - 2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -628,7 +628,7 @@ namespace LinuxSampler {
         if (frameIdx < 0) { // start condition ...
             frameIdx = -1;
             ctx->dataStackPtr = -1;
-            ctx->pushStack(h);
+            ctx->pushOpStack(h);
         }
 
         while (flags == STMT_SUCCESS && frameIdx >= 0) {
@@ -652,13 +652,13 @@ namespace LinuxSampler {
                             frame.state = 1;
                             goto leaf_state_1;
                         }
-                        ctx->pushStack(
+                        ctx->pushOpStack(
                             leaf->dependencyStatement(frame.subindex++)
                         );
                     } else {
                         leaf_state_1:
                         flags = leaf->exec();
-                        ctx->popStack();
+                        ctx->popOpStack();
                     }
                     break;
                 }
@@ -675,7 +675,7 @@ namespace LinuxSampler {
                         stmts->constructLocalData();
                     }
                     if (stmts->statement(frame.subindex)) {
-                        ctx->pushStack(
+                        ctx->pushOpStack(
                             stmts->statement(frame.subindex++)
                         );
                     } else {
@@ -686,7 +686,7 @@ namespace LinuxSampler {
                         stmts->destructLocalData();
                         if (stmts->needsNewDataStackFrame())
                             ctx->popDataStack(stmts);
-                        ctx->popStack();
+                        ctx->popOpStack();
                     }
                     break;
                 }
@@ -696,7 +696,7 @@ namespace LinuxSampler {
                     _printIndents(frameIdx);
                     printf("-> STMT_BRANCH\n");
                     #endif
-                    if (frame.subindex < 0) ctx->popStack();
+                    if (frame.subindex < 0) ctx->popOpStack();
                     else {
                         BranchStatement* branchStmt = (BranchStatement*) frame.statement;
                         if (!frame.state) {
@@ -705,7 +705,7 @@ namespace LinuxSampler {
                                 frame.state = 1;
                                 goto branch_state_1;
                             }
-                            ctx->pushStack(
+                            ctx->pushOpStack(
                                 branchStmt->dependencyStatement(frame.subindex++)
                             );
                         } else {
@@ -714,11 +714,11 @@ namespace LinuxSampler {
                                 (decltype(frame.subindex))
                                     branchStmt->evalBranch();
                             if (frame.subindex >= 0) {
-                                ctx->pushStack(
+                                ctx->pushOpStack(
                                     branchStmt->branch(frame.subindex)
                                 );
                                 frame.subindex = -1;
-                            } else ctx->popStack();
+                            } else ctx->popOpStack();
                         }
                     }
                     break;
@@ -736,13 +736,13 @@ namespace LinuxSampler {
                             frame.state = 1;
                             goto while_state_1;
                         }
-                        ctx->pushStack(
+                        ctx->pushOpStack(
                             whileStmt->dependencyStatement(frame.subindex++)
                         );
                     } else {
                         while_state_1:
                         if (whileStmt->evalLoopStartCondition() && whileStmt->statements()) {
-                            ctx->pushStack(
+                            ctx->pushOpStack(
                                 whileStmt->statements()
                             );
                             if (flags == STMT_SUCCESS && !synced &&
@@ -753,7 +753,7 @@ namespace LinuxSampler {
                             }
                             frame.subindex = 0;
                             frame.state = 0;
-                        } else ctx->popStack();
+                        } else ctx->popOpStack();
                     }
                     break;
                 }
@@ -766,11 +766,11 @@ namespace LinuxSampler {
                     SyncBlock* syncStmt = (SyncBlock*) frame.statement;
                     if (!frame.subindex++ && syncStmt->statements()) {
                         ++synced;
-                        ctx->pushStack(
+                        ctx->pushOpStack(
                             syncStmt->statements()
                         );
                     } else {
-                        ctx->popStack();
+                        ctx->popOpStack();
                         --synced;
                     }
                     break;
@@ -781,13 +781,13 @@ namespace LinuxSampler {
                     _printIndents(frameIdx);
                     printf("-> STMT_NOOP\n");
                     #endif
-                    ctx->popStack();
+                    ctx->popOpStack();
                     break;
             }
 
             if (flags & STMT_RETURN_SIGNALLED) {
                 flags = StmtFlags_t(flags & ~STMT_RETURN_SIGNALLED);
-                for (; frameIdx >= 0; ctx->popStack()) {
+                for (; frameIdx >= 0; ctx->popOpStack()) {
                     frame = ctx->stack[frameIdx];
                     StmtType_t stmtType = frame.statement->statementType();
                     if (stmtType == STMT_SYNC) {
@@ -798,7 +798,7 @@ namespace LinuxSampler {
                         if (stmts->needsNewDataStackFrame())
                             ctx->popDataStack(stmts);
                         if (dynamic_cast<UserFunctionCall*>(stmts)) {
-                            ctx->popStack();
+                            ctx->popOpStack();
                             break; // stop here
                         }
                     }

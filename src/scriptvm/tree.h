@@ -1263,21 +1263,21 @@ public:
     ExecContext();
     virtual ~ExecContext() {}
 
-    inline void pushStack(Statement* stmt) {
+    inline void pushOpStack(Statement* stmt) {
         stackFrame++;
-        //printf("pushStack() -> %d\n", stackFrame);
+        //printf("pushOpStack() -> %d\n", stackFrame);
         if (stackFrame >= stack.size()) return;
         stack[stackFrame].statement = stmt;
         stack[stackFrame].subindex  = 0;
         stack[stackFrame].state  = 0;
     }
 
-    inline void popStack() {
+    inline void popOpStack() {
         stack[stackFrame].statement = NULL;
         stack[stackFrame].subindex  = -1;
         stack[stackFrame].state     = -1;
         stackFrame--;
-        //printf("popStack() -> %d\n", stackFrame);
+        //printf("popOpStack() -> %d\n", stackFrame);
     }
 
     inline DataStackFrame* dataStackFrame(int framePtr) {
