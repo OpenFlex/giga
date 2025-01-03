@@ -1287,7 +1287,7 @@ void PolyphonicRealVariable::dump(int level) {
     printf("PolyphonicRealVariable\n");
 }
 
-IntArrayVariable::IntArrayVariable(const IntArrayVarDef& decl) :
+IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
     Variable({
         .ctx = decl.ctx,
         .isPolyphonic = false,
@@ -1428,7 +1428,7 @@ void IntArrayVariable::dump(int level) {
     printf(")\n");
 }
 
-RealArrayVariable::RealArrayVariable(const RealArrayVarDef& decl) :
+RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
     Variable({
         .ctx = decl.ctx,
         .isPolyphonic = false,

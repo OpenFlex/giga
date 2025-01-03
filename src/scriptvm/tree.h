@@ -431,7 +431,7 @@ public:
 };
 typedef Ref<PolyphonicRealVariable,Node> PolyphonicRealVariableRef;
 
-struct IntArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
+struct ArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
     // copied from VariableDecl
     ParserContext* ctx;
     bool isPolyphonic;
@@ -443,7 +443,7 @@ struct IntArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializ
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
     bool isFinal;
-    // additions for IntArrayVarDef
+    // additions for ArrayVarDef
     ArgsRef values;
 };
 
@@ -453,7 +453,7 @@ class IntArrayVariable : public Variable, virtual public IntArrayExpr {
     vmint nElements;
     vmint unitFactorMemPos;
 public:
-    IntArrayVariable(const IntArrayVarDef& decl);
+    IntArrayVariable(const ArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
@@ -470,15 +470,13 @@ public:
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
-typedef IntArrayVarDef RealArrayVarDef;
-
 class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
     ArrayList<vmfloat> unitFactors;
     vmint nElements;
     vmint unitFactorMemPos;
 public:
-    RealArrayVariable(const RealArrayVarDef& decl);
+    RealArrayVariable(const ArrayVarDef& decl);
     void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
