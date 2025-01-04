@@ -20,6 +20,7 @@
 #include <time.h>
 #include <assert.h>
 #include <functional>
+#include <memory>
 
 #ifndef TEST_ASSERT
 # define TEST_ASSERT assert
@@ -29,7 +30,9 @@
     if (!(__VA_ARGS__)) { \
         fprintf(stderr, "\n[ERROR]: The following NKSP test has failed:\n%s\n", \
                opt.code.c_str()); \
-        fprintf(stderr, "Violated expectation for this failure was: " #__VA_ARGS__ "\n\n"); \
+        fprintf(stderr, "Violated expectation for this failure was:\n\n  " #__VA_ARGS__ "\n\n"); \
+        if (execCtx) \
+            fprintf(stderr, "Actual exit() result was: %s\n\n", exitResAsStr(&*execCtx, result).c_str()); \
         fprintf(stderr, "The overall expectations for this failed NKSP test were:\n\n"); \
         printExpectations(opt); \
         fprintf(stderr, "\n"); \
@@ -59,23 +62,31 @@
     } \
     printf("\n"); \
 
-#define TEST_PRINT_OPTIONAL_EXPECTATION(e) \
+#define TEST_PRINT_OPTIONAL_EXPECTATION_CONV(e,conv) \
     printf(#e ": %s\n", \
-           (opt.e) ? std::to_string(*opt.e).c_str() : "Not expected"); \
+           (opt.e) ? conv(*opt.e).c_str() : "Not expected"); \
+
+#define TEST_PRINT_OPTIONAL_EXPECTATION(e) \
+    TEST_PRINT_OPTIONAL_EXPECTATION_CONV(e, std::to_string)
 
 #define TEST_PRINT_OPTIONAL_STRING_EXPECTATION(e) \
     printf(#e ": %s\n", \
            (opt.e) ? ("'" + *opt.e + "'").c_str() : "Not expected"); \
 
-#define TEST_PRINT_VECTOR_EXPECTATION(e) \
+#define TEST_PRINT_VECTOR_EXPECTATION_CONV(e,conv) \
     if (opt.e.empty()) { \
         printf(#e ": Not expected\n"); \
     } else { \
+        printf(#e ": "); \
         for (size_t i = 0; i < opt.e.size(); ++i) { \
-            printf(#e ": %s\n", std::to_string(opt.e[i]).c_str()); \
+            printf("%s", conv(opt.e[i]).c_str()); \
             if (i < opt.e.size() - 1) printf(", "); \
         } \
+        printf("\n"); \
     } \
+
+#define TEST_PRINT_VECTOR_EXPECTATION(e) \
+    TEST_PRINT_VECTOR_EXPECTATION_CONV(e, std::to_string)
 
 using namespace LinuxSampler;
 using namespace std;
@@ -110,9 +121,32 @@ static void printExpectations(RunScriptOpt opt) {
     TEST_PRINT_OPTIONAL_EXPECTATION(expectBoolExitResult);
     TEST_PRINT_OPTIONAL_EXPECTATION(expectRealExitResult);
     TEST_PRINT_OPTIONAL_STRING_EXPECTATION(expectStringExitResult);
-    TEST_PRINT_VECTOR_EXPECTATION(expectExitResultUnitPrefix);
-    TEST_PRINT_OPTIONAL_EXPECTATION(expectExitResultUnit);
+    TEST_PRINT_VECTOR_EXPECTATION_CONV(expectExitResultUnitPrefix, metricPrefixStr);
+    TEST_PRINT_OPTIONAL_EXPECTATION_CONV(expectExitResultUnit, unitTypeStr);
     TEST_PRINT_OPTIONAL_EXPECTATION(expectExitResultFinal);
+}
+
+static String _appendStrBySep(const String& s1, const char* separator, const String& s2) {
+    return s1.empty() ? s2 : s1 + separator + s2;
+}
+
+static String exitResAsStr(VMExecContext* execCtx, VMExecStatus_t execStatus) {
+    if (execStatus != VM_EXEC_NOT_RUNNING) {
+        String s;
+        if (execStatus & VM_EXEC_RUNNING)
+            s = "VM_EXEC_RUNNING";
+        if (execStatus & VM_EXEC_SUSPENDED)
+            s = _appendStrBySep(s, " | ", "VM_EXEC_SUSPENDED");
+        if (execStatus & VM_EXEC_ERROR)
+            s = _appendStrBySep(s, " | ", "VM_EXEC_ERROR");
+        return s.empty() ? ToString(execStatus) : s;
+    }
+    VMExpr* resExpr = execCtx->exitResult();
+    if (!resExpr) return "NULL";
+    if (resExpr->exprType() == EMPTY_EXPR) return "(EMPTY_EXPR)";
+    if (resExpr->exprType() == STRING_EXPR)
+        return resExpr->asString()->evalStr() + " (string)";
+    return resExpr->evalCastToStr() + " (" + typeStr(resExpr->exprType()) + ")";
 }
 
 static void runScript(const RunScriptOpt& opt) {
@@ -123,8 +157,10 @@ static void runScript(const RunScriptOpt& opt) {
     unique_ptr<VMParserContext> parserCtx(
         vm.loadScript(opt.code)
     );
+    shared_ptr<VMExecContext> execCtx;
     vector<ParserIssue> errors = parserCtx->errors();
     vector<ParserIssue> warnings = parserCtx->warnings();
+    VMExecStatus_t result = VM_EXEC_NOT_RUNNING;
     if (opt.expectParseError) {
         TEST_VERIFY(!errors.empty());
         return;
@@ -142,12 +178,12 @@ static void runScript(const RunScriptOpt& opt) {
         }
     }
     TEST_VERIFY(parserCtx->eventHandler(0));
-    unique_ptr<VMExecContext> execCtx(
+    execCtx = shared_ptr<VMExecContext>(
         vm.createExecContext(&*parserCtx)
     );
     for (int i = 0; parserCtx->eventHandler(i); ++i) {
         VMEventHandler* handler = parserCtx->eventHandler(i);
-        VMExecStatus_t result = vm.exec(&*parserCtx, &*execCtx, handler);
+        result = vm.exec(&*parserCtx, &*execCtx, handler);
         if (opt.expectRuntimeError) {
             TEST_VERIFY(result & VM_EXEC_ERROR);
         } else {

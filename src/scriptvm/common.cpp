@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -68,6 +68,10 @@ namespace LinuxSampler {
 
     VMStringExpr* VMExpr::asString() const {
         return const_cast<VMStringExpr*>( dynamic_cast<const VMStringExpr*>(this) );
+    }
+
+    String VMExpr::evalCastToStr() {
+        return "";
     }
 
     VMIntArrayExpr* VMExpr::asIntArray() const {

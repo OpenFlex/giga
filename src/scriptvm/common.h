@@ -377,6 +377,15 @@ namespace LinuxSampler {
         VMStringExpr* asString() const;
 
         /**
+         * Calling this method evaluates the expression and returns its result
+         * value automatically casted to a string presentation.
+         *
+         * Unlike the as*() methods, it is therefore always safe to call this
+         * method no matter what the actual expression type is.
+         */
+        virtual String evalCastToStr();
+
+        /**
          * In case this expression is an integer array expression, then this
          * method returns a casted pointer to that VMIntArrayExpr object. It
          * returns NULL if this expression is not an integer array expression.
@@ -1870,6 +1879,24 @@ namespace LinuxSampler {
             case VM_SECOND: return "seconds";
             case VM_HERTZ: return "Hz";
             case VM_BEL: return "Bel";
+        }
+        return "invalid";
+    }
+
+    /**
+     * Convenience function used for converting a MetricPrefix_t constant to a
+     * string.
+     */
+    inline String metricPrefixStr(const MetricPrefix_t& prefix) {
+        switch (prefix) {
+            case VM_NO_PREFIX: return "none";
+            case VM_KILO: return "kilo";
+            case VM_HECTO: return "hecto";
+            case VM_DECA: return "deca";
+            case VM_DECI: return "deci";
+            case VM_CENTI: return "centi";
+            case VM_MILLI: return "milli";
+            case VM_MICRO: return "micro";
         }
         return "invalid";
     }

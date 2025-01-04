@@ -12,6 +12,9 @@ Version SVN trunk (?)
       stack size.
     - NKSP language: add support for integer array and real array types as
       result value of user functions.
+    - NKSP VM API: expose method VMExpr::evalCastToStr() to public C++ API.
+    - NKSP VM API: add function metricPrefixStr() for converting MetricPrefix_t
+      numeric constants to human-readable string.
 
 Version 2.3.1 (26 Mar 2024)
 
