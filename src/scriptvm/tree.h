@@ -1213,7 +1213,7 @@ public:
 };
 
 #if !defined(__clang__) && __cplusplus < 201703L
-# warning Not checking VM data stack alignment as compiler doesn't provide __STDCPP_DEFAULT_NEW_ALIGNMENT__ !
+# warning Not checking VM data stack alignment as compiler does not provide __STDCPP_DEFAULT_NEW_ALIGNMENT__ !
 #else
 static_assert(
     __STDCPP_DEFAULT_NEW_ALIGNMENT__ >= alignof(vmint) &&
