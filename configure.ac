@@ -45,7 +45,10 @@ AC_PROG_CXX
 AC_LIBTOOL_WIN32_DLL
 AC_PROG_LIBTOOL
 AC_PROG_LEX
-AC_PROG_YACC
+AC_CHECK_PROG([BISON], [bison], [bison], [no])
+if test "$BISON" = "no"; then
+  AC_MSG_ERROR([Bison is required but not installed. Please install GNU Bison.])
+fi
 
 AC_SUBST(SHLIB_VERSION_ARG)
 AC_SUBST(SHARED_VERSION_INFO)

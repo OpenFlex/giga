@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # Generates the instrument script parser's C++ source files
-# (parser.h, parser.cpp and scanner.cpp in and src/scriptvm/) according to the
+# (parser.tab.h, parser.tab.cpp and scanner.cpp in and src/scriptvm/) according to the
 # instrument script (BNF) grammar definition given by src/scriptvm/parser.y and
 # the terminal symbol scanner/lexer defintion given by src/scriptvm/scanner.l
 
@@ -20,7 +20,7 @@ else
     exit -1
 fi
 
-YACC_CMD=NONE
+BISON_CMD=NONE
 if which "bison" > /dev/null; then
     bison_version=`bison --version | head -n 1 | sed -e 's/[^0-9.]*\([-0-9.]\+\)$/\1/'`
     bison_version_major=`echo $bison_version | cut -d. -f1`
@@ -28,18 +28,16 @@ if which "bison" > /dev/null; then
     if [ "$bison_version_major" -gt "2" ]; then
         # Keep backward compatibility to Bison 2, therefore silence
         # Bison 3 warnings about deprecated features.
-        YACC_CMD="`which bison` -Wno-deprecated"
+        BISON_CMD="`which bison` -Wno-deprecated"
     else
-        YACC_CMD=`which bison`
+        BISON_CMD=`which bison`
     fi
-elif which "yacc" > /dev/null; then
-    YACC_CMD=`which yacc`
 else
-    echo "Error: You need yacc (or bison) to generate the instrument script parser !"
+    echo "Error: You need GNU Bison to generate the instrument script parser !"
     exit -1
 fi
 
-echo "OK ($LEX_CMD, $YACC_CMD)"
+echo "OK ($LEX_CMD, $BISON_CMD)"
 
 echo -n "Generating instrument script parser ... "
 (
@@ -49,9 +47,6 @@ echo -n "Generating instrument script parser ... "
     #mv -f lex.yy.c scanner.cpp
     mv -f lex.InstrScript_.c scanner.cpp 2>/dev/null
 
-    $YACC_CMD -d parser.y
-    $YACC_CMD parser.y
-    mv -f y.tab.h parser.h 2>/dev/null
-    mv -f y.tab.c parser.cpp 2>/dev/null
+    $BISON_CMD -o parser.tab.cpp --defines=parser.tab.h parser.y
 )
 echo "Done"

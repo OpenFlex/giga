@@ -12,9 +12,9 @@ endif
 noinst_LTLIBRARIES = liblinuxsamplernetwork.la
 liblinuxsamplernetwork_la_SOURCES = \
 	lscp.h \
-	lscpparser.cpp lscpparser.h \
+	lscp.tab.cpp lscp.tab.h \
+	lscpparser.h \
 	lscpserver.cpp lscpserver.h \
-	lscpsymbols.h \
 	lscpresultset.cpp lscpresultset.h \
 	lscp_shell_reference.cpp lscp_shell_reference.h \
 	lscpevent.cpp lscpevent.h
@@ -24,14 +24,14 @@ yacc_sources = lscp.y
 
 EXTRA_DIST = $(yacc_sources)
 
-# automatically (re)generate lscpsymbols.h with bison / yacc if the
+# automatically (re)generate lscp.tab.h with GNU Bison if the
 # yacc source file(s) have been changed
-lscpsymbols.h: $(yacc_sources)
+lscp.tab.h: $(yacc_sources)
 	$(top_srcdir)/scripts/generate_lscp_parser.sh
 
-# automatically (re)generate lscpparser.cpp with bison / yacc if the
+# automatically (re)generate lscp.tab.cpp with GNU Bison if the
 # yacc source file(s) have been changed
-lscpparser.cpp: $(yacc_sources)
+lscp.tab.cpp: $(yacc_sources)
 	$(top_srcdir)/scripts/generate_lscp_parser.sh
 
 # automatically (re)generate lscp_shell_reference.cpp if the

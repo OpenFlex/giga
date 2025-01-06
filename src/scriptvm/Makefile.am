@@ -5,8 +5,7 @@ AM_CXXFLAGS = -Wreturn-type -ffast-math $(CXX_CPU_SWITCH)
 
 SUBDIRS = editor
 
-AM_YFLAGS = -d
-BUILT_SOURCES = parser.h
+BUILT_SOURCES = parser.tab.h
 
 liblinuxsamplerscriptvmincludedir = $(includedir)/linuxsampler/scriptvm
 liblinuxsamplerscriptvminclude_HEADERS = \
@@ -19,7 +18,7 @@ liblinuxsamplerscriptvm_la_SOURCES = \
 	common.h common.cpp \
 	scanner.cpp \
 	parser_shared.h \
-	parser.h parser.cpp \
+	parser.tab.h parser.tab.cpp \
 	tree.h tree.cpp \
 	CoreVMFunctions.h CoreVMFunctions.cpp \
 	CoreVMDynVars.h CoreVMDynVars.cpp \
@@ -35,9 +34,14 @@ EXTRA_DIST = $(yacc_sources) scanner.l examples tests
 scanner.cpp: scanner.l tree.h parser_shared.h
 	$(top_srcdir)/scripts/generate_instrument_script_parser.sh
 
-# automatically (re)generate parser.cpp with bison / yacc if the
+# automatically (re)generate parser.tab.h with GNU Bison if the
 # yacc source file(s) have been changed
-parser.cpp: $(yacc_sources) scanner.l tree.h parser_shared.h
+parser.tab.h: $(yacc_sources) scanner.l tree.h parser_shared.h
+	$(top_srcdir)/scripts/generate_instrument_script_parser.sh
+
+# automatically (re)generate parser.tab.cpp with GNU Bison if the
+# yacc source file(s) have been changed
+parser.tab.cpp: $(yacc_sources) scanner.l tree.h parser_shared.h
 	$(top_srcdir)/scripts/generate_instrument_script_parser.sh
 
 .PHONY: parser

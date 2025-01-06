@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -34,13 +34,7 @@
 #include "lscpparser.h"
 #include "lscpserver.h"
 #include "lscpevent.h"
-
-#if AC_APPLE_UNIVERSAL_BUILD
-# include "lscp.tab.h"
-#else
-# include "lscpsymbols.h"
-#endif
-
+#include "lscp.tab.h"
 #include <algorithm>
 #include "lscp.h"
 

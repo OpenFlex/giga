@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -14,13 +14,7 @@
 
 #include <stdio.h>
 #include "tree.h"
-
-#if AC_APPLE_UNIVERSAL_BUILD
-# include "parser.tab.h"
-#else
-# include "parser.h"
-#endif
-
+#include "parser.tab.h"
 #include "../common/global_private.h"
     
 struct _YYSTYPE {

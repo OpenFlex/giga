@@ -3,6 +3,7 @@ Version SVN trunk (?)
   * general changes:
     - Silence Bison 3 warnings about deprecated features (using them
       intentionally to preserve backward compatibility to Bison 2).
+    - Drop support for ancient yacc (GNU Bison only supported now).
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
