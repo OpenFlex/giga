@@ -2395,9 +2395,9 @@ on init
   exit(!10 * 8)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // since final only on one side, result will be final though
         .expectIntExitResult = 80,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // since final only on one side, result will be final though
     });
 
     runScript({
@@ -2406,9 +2406,9 @@ on init
   exit(10 * !8)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // since final only on one side, result will be final though
         .expectIntExitResult = 80,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // since final only on one side, result will be final though
     });
 
     runScript({
@@ -2437,9 +2437,9 @@ on init
   exit(!10.1 * 8.0)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // since final only on one side, result will be final though
         .expectRealExitResult = 80.8,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // since final only on one side, result will be final though
     });
 
     runScript({
@@ -2448,9 +2448,9 @@ on init
   exit(10.1 * !8.0)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // since final only on one side, result will be final though
         .expectRealExitResult = 80.8,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // since final only on one side, result will be final though
     });
 
     #if !SILENT_TEST
@@ -2665,9 +2665,9 @@ on init
   exit(!-27 / 3)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // final only on one side, result will be final though
         .expectIntExitResult = -9,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // final only on one side, result will be final though
     });
 
     runScript({
@@ -2676,9 +2676,9 @@ on init
   exit(-27 / !3)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // final only on one side, result will be final though
         .expectIntExitResult = -9,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // final only on one side, result will be final though
     });
 
     #if !SILENT_TEST
@@ -5669,11 +5669,11 @@ on init
   exit($a * ($b + $c) + 7ms)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // only one operand is defined as 'final', result will be final though
         .expectIntExitResult = 7020,
         .expectExitResultUnitPrefix = { VM_MICRO },
         .expectExitResultUnit = VM_SECOND,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // only one operand is defined as 'final', result will be final though
     });
 
     runScript({
@@ -5686,11 +5686,11 @@ on init
   exit($a * ($b + $c) + 7ms)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // only one operand is defined as 'final', result will be final though
         .expectIntExitResult = 7020,
         .expectExitResultUnitPrefix = { VM_MICRO },
         .expectExitResultUnit = VM_SECOND,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // only one operand is defined as 'final', result will be final though
     });
 
     #if !SILENT_TEST
@@ -6154,8 +6154,8 @@ on init
   exit( %a[0] + %a[1] + %a[2] )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // 'final' operator is meaningless for array size
         .expectIntExitResult = (1 + 2 + 3),
-        .expectParseWarning = true // 'final' operator is meaningless for array size
     });
 
     runScript({
@@ -6828,8 +6828,8 @@ on init
   exit( ?a[0] + ?a[1] + ?a[2] )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // 'final' operator is meaningless for array size
         .expectRealExitResult = (1.1 + 2.2 + 3.3),
-        .expectParseWarning = true // 'final' operator is meaningless for array size
     });
 
     runScript({
@@ -7417,8 +7417,8 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if data types of arguments not matching
         .expectRealExitResult = 1.0,
-        .expectParseWarning = true // min() warns if data types of arguments not matching
     });
 
     runScript({
@@ -7428,8 +7428,8 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if data types of arguments not matching
         .expectRealExitResult = -3.92,
-        .expectParseWarning = true // min() warns if data types of arguments not matching
     });
 
     // std unit tests ...
@@ -7555,9 +7555,9 @@ on init
   exit($foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if only one argument is 'final'
         .expectIntExitResult = 4,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // min() warns if only one argument is 'final'
     });
 
     runScript({
@@ -7567,9 +7567,9 @@ on init
   exit($foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if only one argument is 'final'
         .expectIntExitResult = 4,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // min() warns if only one argument is 'final'
     });
 
     runScript({
@@ -7601,9 +7601,9 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if only one argument is 'final'
         .expectRealExitResult = 12.1,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // min() warns if only one argument is 'final'
     });
 
     runScript({
@@ -7613,9 +7613,9 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // min() warns if only one argument is 'final'
         .expectRealExitResult = 12.1,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // min() warns if only one argument is 'final'
     });
 
     #if !SILENT_TEST
@@ -8400,8 +8400,8 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if data types of arguments not matching
         .expectRealExitResult = 1.16,
-        .expectParseWarning = true // max() warns if data types of arguments not matching
     });
 
     runScript({
@@ -8411,8 +8411,8 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if data types of arguments not matching
         .expectRealExitResult = 9.0,
-        .expectParseWarning = true // max() warns if data types of arguments not matching
     });
 
     // std unit tests ...
@@ -8538,9 +8538,9 @@ on init
   exit($foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if only one argument is 'final'
         .expectIntExitResult = 30,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // max() warns if only one argument is 'final'
     });
 
     runScript({
@@ -8550,9 +8550,9 @@ on init
   exit($foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if only one argument is 'final'
         .expectIntExitResult = 30,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // max() warns if only one argument is 'final'
     });
 
     runScript({
@@ -8584,9 +8584,9 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if only one argument is 'final'
         .expectRealExitResult = 12.2,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // max() warns if only one argument is 'final'
     });
 
     runScript({
@@ -8596,9 +8596,9 @@ on init
   exit(~foo)
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // max() warns if only one argument is 'final'
         .expectRealExitResult = 12.2,
         .expectExitResultFinal = true,
-        .expectParseWarning = true // max() warns if only one argument is 'final'
     });
 
     #if !SILENT_TEST
@@ -8823,10 +8823,10 @@ on init
   exit( inc($foo) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // inc() warns if argument has a unit
         .expectIntExitResult = 55,
         .expectExitResultUnitPrefix = { VM_MILLI, VM_DECI },
         .expectExitResultUnit = VM_BEL,
-        .expectParseWarning = true // inc() warns if argument has a unit
     });
 
     // 'final' ('!') operator tests ...
@@ -8924,10 +8924,10 @@ on init
   exit( dec($foo) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // dec() warns if argument has a unit
         .expectIntExitResult = 51,
         .expectExitResultUnitPrefix = { VM_MILLI, VM_DECI },
         .expectExitResultUnit = VM_BEL,
-        .expectParseWarning = true // dec() warns if argument has a unit
     });
 
     // 'final' ('!') operator tests ...
@@ -9152,8 +9152,8 @@ on init
   exit( in_range(4.0,-5,5) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // in_range() warns if not all arguments are of same type
         .expectBoolExitResult = true,
-        .expectParseWarning = true // in_range() warns if not all arguments are of same type
     });
 
     runScript({
@@ -9162,8 +9162,8 @@ on init
   exit( in_range(5,-5,5.0) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // in_range() warns if not all arguments are of same type
         .expectBoolExitResult = true,
-        .expectParseWarning = true // in_range() warns if not all arguments are of same type
     });
 
     runScript({
@@ -9172,8 +9172,8 @@ on init
   exit( in_range(-5,-5.0,5) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // in_range() warns if not all arguments are of same type
         .expectBoolExitResult = true,
-        .expectParseWarning = true // in_range() warns if not all arguments are of same type
     });
 
     // std unit tests ...
@@ -9239,8 +9239,8 @@ on init
   exit( in_range(0.003s,3000.0us,5ms) )
 end on
 )NKSP_CODE",
-        .expectBoolExitResult = true,
         .expectParseWarning = true, // in_range() warns if not all arguments are of same type
+        .expectBoolExitResult = true,
         .expectExitResultUnitPrefix = { VM_NO_PREFIX },
         .expectExitResultUnit = VM_NO_UNIT
     });
@@ -9251,8 +9251,8 @@ on init
   exit( in_range(0.005s,3000.0us,5ms) )
 end on
 )NKSP_CODE",
-        .expectBoolExitResult = true,
         .expectParseWarning = true, // in_range() warns if not all arguments are of same type,
+        .expectBoolExitResult = true,
         .expectExitResultUnitPrefix = { VM_NO_PREFIX },
         .expectExitResultUnit = VM_NO_UNIT
     });
@@ -9263,8 +9263,8 @@ on init
   exit( in_range(0.0051s,3000.0us,5ms) )
 end on
 )NKSP_CODE",
-        .expectBoolExitResult = false,
         .expectParseWarning = true, // in_range() warns if not all arguments are of same type
+        .expectBoolExitResult = false,
         .expectExitResultUnitPrefix = { VM_NO_PREFIX },
         .expectExitResultUnit = VM_NO_UNIT
     });
@@ -9592,8 +9592,8 @@ on init
   exit( random(!1,12) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // random() warns if only one argument is 'final'
         .expectExitResultFinal = true,
-        .expectParseWarning = true // random() warns if only one argument is 'final'
     });
 
     runScript({
@@ -9602,8 +9602,8 @@ on init
   exit( random(1,!12) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // random() warns if only one argument is 'final'
         .expectExitResultFinal = true,
-        .expectParseWarning = true // random() warns if only one argument is 'final'
     });
 
     #if !SILENT_TEST
@@ -10378,8 +10378,8 @@ on init
   exit( array_equal(%foo, %bar) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // array_equal() warns if array sizes do not match
         .expectBoolExitResult = false,
-        .expectParseWarning = true // array_equal() warns if array sizes do not match
     });
 
     // real number array tests ...
@@ -10425,8 +10425,8 @@ on init
   exit( array_equal(?foo, ?bar) )
 end on
 )NKSP_CODE",
+        .expectParseWarning = true, // array_equal() warns if array sizes do not match
         .expectBoolExitResult = false,
-        .expectParseWarning = true // array_equal() warns if array sizes do not match
     });
 
     // std unit tests ...

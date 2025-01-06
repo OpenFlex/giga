@@ -3,7 +3,7 @@
 
 m4_define(linuxsampler_release_major, 2)
 m4_define(linuxsampler_release_minor, 3)
-m4_define(linuxsampler_release_build, 1.svn8)
+m4_define(linuxsampler_release_build, 1.svn9)
 
 AC_INIT([linuxsampler],[linuxsampler_release_major.linuxsampler_release_minor.linuxsampler_release_build])
 AC_CONFIG_SRCDIR([configure.ac])
@@ -272,24 +272,7 @@ if test $cxx_designated_init_fully = "yes"; then
     echo "yes"
 else
     echo 'NO'
-    echo '***************************************************************'
-    echo '*                                                             *'
-    echo '* WARNING: Selected C++ compiler does not fully support       *'
-    echo '* designated initializers (only partly)!                      *'
-    echo '*                                                             *'
-    echo '* You will be able to compile LinuxSampler, but you will not  *'
-    echo '* be able to compile the test cases. Consider updating your   *'
-    echo '* C++ compiler or switching to a different compiler. Chances  *'
-    echo '* are that LinuxSampler will soon no longer support your      *'
-    echo '* compiler.                                                   *'
-    echo '*                                                             *'
-    echo '* If you have several C++ compilers installed on your machine,*'
-    echo '* you can easily select a different compiler by environment   *'
-    echo '* variable, e.g. to compile with clang instead:               *'
-    echo '*                                                             *'
-    echo '* CXX=clang++ CC=clang ./configure && make                    *'
-    echo '*                                                             *'
-    echo '***************************************************************'
+    echo 'WARNING: Selected C++ compiler requires designated intializers in declaration order.'
 fi
 
 
