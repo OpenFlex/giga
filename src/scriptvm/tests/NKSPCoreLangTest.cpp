@@ -145,7 +145,7 @@ static String exitResAsStr(VMExecContext* execCtx, VMExecStatus_t execStatus) {
     if (!resExpr) return "NULL";
     if (resExpr->exprType() == EMPTY_EXPR) return "(EMPTY_EXPR)";
     if (resExpr->exprType() == STRING_EXPR)
-        return resExpr->asString()->evalStr() + " (string)";
+        return "\"" + resExpr->asString()->evalStr() + "\" (string)";
     return resExpr->evalCastToStr() + " (" + typeStr(resExpr->exprType()) + ")";
 }
 
