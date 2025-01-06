@@ -1,5 +1,9 @@
 Version SVN trunk (?)
 
+  * general changes:
+    - Silence Bison 3 warnings about deprecated features (using them
+      intentionally to preserve backward compatibility to Bison 2).
+
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
     - Fix hang-up of scripts on NOOP statements.

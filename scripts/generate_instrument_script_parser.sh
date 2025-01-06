@@ -22,7 +22,16 @@ fi
 
 YACC_CMD=NONE
 if which "bison" > /dev/null; then
-    YACC_CMD="`which bison` -y"
+    bison_version=`bison --version | head -n 1 | sed -e 's/[^0-9.]*\([-0-9.]\+\)$/\1/'`
+    bison_version_major=`echo $bison_version | cut -d. -f1`
+    bison_version_minor=`echo $bison_version | cut -d. -f2`
+    if [ "$bison_version_major" -gt "2" ]; then
+        # Keep backward compatibility to Bison 2, therefore silence
+        # Bison 3 warnings about deprecated features.
+        YACC_CMD="`which bison` -Wno-deprecated"
+    else
+        YACC_CMD=`which bison`
+    fi
 elif which "yacc" > /dev/null; then
     YACC_CMD=`which yacc`
 else
