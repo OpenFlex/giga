@@ -23,10 +23,9 @@ clean:
 	@rm -rvf *.cache *.log *.status *.m4 stamp-h* config.*
 	@rm -rvf `find . -name Makefile.in`
 	@rm -rvf missing install-sh mkinstalldirs depcomp ltmain.sh configure
-	@rm -rvf src/scriptvm/parser.cpp src/scriptvm/editor/nksp.cpp
-	@rm -rvf src/scriptvm/parser.cpp src/scriptvm/parser.h
-	@rm -rvf src/scriptvm/scanner.cpp
-	@rm -rvf src/network/lscpparser.cpp src/network/lscpsymbols.h
+	@rm -rvf src/scriptvm/*.tab.* src/scriptvm/scanner.cpp
+	@rm -rvf src/scriptvm/editor/nksp.cpp
+	@rm -rvf src/network/*.tab.*
 	@rm -rvf src/network/lscp_shell_reference.cpp
 	@rm -rvf linuxsampler-*.tar.*
 	@rm -rvf Doxyfile
