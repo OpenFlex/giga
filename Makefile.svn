@@ -10,9 +10,6 @@ configure: configure.ac m4/arts.m4 m4/nptl_bug.m4 m4/pthread.m4
 	@autoheader
 	@automake --add-missing --copy
 	@autoconf
-	@scripts/generate_lscp_parser.sh
-	@scripts/generate_instrument_script_parser.sh
-	@scripts/generate_nksp_editor_parser.sh
 	######################################################################
 	# If you are compiling LinuxSampler from SVN, make sure to use the   #
 	# latest version of libgig from SVN as well !                        #

@@ -52,6 +52,10 @@ AC_CHECK_PROG([BISON], [bison], [bison], [no])
 if test "$BISON" = "no"; then
   AC_MSG_ERROR([Bison is required but not installed. Please install GNU Bison.])
 fi
+AC_CHECK_PROG([PERL], [perl], [perl], [no])
+if test "$PERL" = "no"; then
+  AC_MSG_ERROR([Perl script interpreter is required but not installed. Please install Perl.])
+fi
 
 AC_SUBST(SHLIB_VERSION_ARG)
 AC_SUBST(SHARED_VERSION_INFO)

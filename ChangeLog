@@ -5,6 +5,14 @@ Version SVN trunk (?)
       intentionally to preserve backward compatibility to Bison 2).
     - Drop support for ancient yacc (GNU Bison only supported now).
     - Drop support for ancient lex (Flex only supported now).
+    - Fix concurrency issue in make-pipeline when auto re-generating
+      (by Flex/Bison/Shell/Perl script) files (with "make -j" that is).
+    - 'make -f Makefile.svn' no longer auto-generates files via Flex/Bison,
+      those are auto generated during regular 'make' just on demand.
+    - configure: require Bison, Flex and Perl for auto generating source files
+      (which were previously provided pre-generated in release tarballs).
+    - Flex/Bison auto generated files are no longer part of the release
+      tarball (and are now deleted on 'make clean').
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
