@@ -29,7 +29,7 @@ yacc_sources = parser.y
 
 EXTRA_DIST = $(yacc_sources) scanner.l examples tests
 
-# automatically (re)generate scanner.cpp with flex / lex if the
+# automatically (re)generate scanner.cpp with flex if the
 # lex source file(s) have been changed
 scanner.cpp: scanner.l tree.h parser_shared.h
 	$(top_srcdir)/scripts/generate_instrument_script_parser.sh

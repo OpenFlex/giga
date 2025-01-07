@@ -12,7 +12,7 @@ liblinuxsamplerscriptvmeditor_la_SOURCES = \
 
 EXTRA_DIST = nksp.l
 
-# automatically (re)generate nksp.cpp with flex / lex if the
+# automatically (re)generate nksp.cpp with flex if the
 # lex source file(s) have been changed
 nksp.cpp: nksp.l NkspScanner.h CodeScanner.h SourceToken.h
 	$(top_srcdir)/scripts/generate_nksp_editor_parser.sh

@@ -10,13 +10,11 @@ PARSER_SRC_DIR="$SCRIPTS_DIR/../src/scriptvm"
 
 echo -n "Searching for lexer and parser generator..."
 
-LEX_CMD=NONE
+FLEX_CMD=NONE
 if which "flex" > /dev/null; then
-    LEX_CMD=`which flex`
-elif which "lex" > /dev/null; then
-    LEX_CMD=`which lex`
+    FLEX_CMD=`which flex`
 else
-    echo "Error: You need lex (or flex) to generate the NKSP instrument script parser !"
+    echo "Error: You need flex to generate the NKSP instrument script parser !"
     exit -1
 fi
 
@@ -38,16 +36,13 @@ else
     exit -1
 fi
 
-echo "OK ($LEX_CMD, $BISON_CMD)"
+echo "OK ($FLEX_CMD, $BISON_CMD)"
 
 echo -n "Generating NKSP instrument script parser ... "
 (
     cd $PARSER_SRC_DIR
 
-    $LEX_CMD scanner.l
-    #mv -f lex.yy.c scanner.cpp
-    mv -f lex.InstrScript_.c scanner.cpp 2>/dev/null
-
+    $FLEX_CMD -o scanner.cpp scanner.l
     $BISON_CMD -o parser.tab.cpp --defines=parser.tab.h parser.y
 )
 echo "Done"

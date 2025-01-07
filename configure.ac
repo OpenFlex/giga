@@ -44,7 +44,10 @@ AC_PROG_CC
 AC_PROG_CXX
 AC_LIBTOOL_WIN32_DLL
 AC_PROG_LIBTOOL
-AC_PROG_LEX
+AC_CHECK_PROG([FLEX], [flex], [flex], [no])
+if test "$FLEX" = "no"; then
+  AC_MSG_ERROR([Flex is required but not installed. Please install Flex.])
+fi
 AC_CHECK_PROG([BISON], [bison], [bison], [no])
 if test "$BISON" = "no"; then
   AC_MSG_ERROR([Bison is required but not installed. Please install GNU Bison.])
