@@ -28,7 +28,8 @@ if which "bison" > /dev/null; then
     if [ "$bison_version_major" -gt "2" ]; then
         # Keep backward compatibility to Bison 2, therefore silence
         # Bison 3 warnings about deprecated features.
-        BISON_CMD="`which bison` -Wno-deprecated"
+        # Treat all grammar conflicts as error.
+        BISON_CMD="`which bison` -Wno-deprecated -Werror=conflicts-sr -Werror=conflicts-rr"
     else
         BISON_CMD=`which bison`
     fi
