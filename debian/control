@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: LinuxSampler Developers <linuxsampler-devel@lists.sourceforge.net>
 Build-Depends: debhelper (>= 4.0.0), libgig-dev (>= 4.4.1),
                libasound2-dev | libjack-dev, dssi-dev, lv2-dev,
-               libsqlite3-dev
+               libsqlite3-dev, flex, bison, perl
 Standards-Version: 4.0.0
 
 Package: linuxsampler

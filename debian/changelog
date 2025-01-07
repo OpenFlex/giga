@@ -1,3 +1,10 @@
+linuxsampler (2.3.1.svn10) unstable; urgency=low
+
+  * Added build dependency for flex, bison and perl, as auto-generated
+    source files are no longer shipped with linuxsampler release tarballs.
+
+ -- Christian Schoenebeck <cuse@users.sourceforge.net>  Tue, 07 Jan 2025 21:45:36 +0100
+
 linuxsampler (2.3.1) unstable; urgency=low
 
   * New release.
