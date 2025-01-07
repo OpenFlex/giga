@@ -172,7 +172,11 @@ static String _unitToStr(VMUnit* unit) {
 }
 
 String IntExpr::evalCastToStr() {
-    return ToString(evalInt()) + _unitToStr(this);
+    // temporary required here to ensure evalInt() being executed
+    // before _unitToStr(). Required for GCC and Visual Studio, see:
+    // http://stackoverflow.com/questions/25842902/why-stdstring-concatenation-operator-works-like-right-associative-one
+    vmint i = evalInt();
+    return ToString(i) + _unitToStr(this);
 }
 
 vmfloat RealExpr::evalRealToUnitFactor(vmfloat unitFactor) {
@@ -182,7 +186,11 @@ vmfloat RealExpr::evalRealToUnitFactor(vmfloat unitFactor) {
 }
 
 String RealExpr::evalCastToStr() {
-    return ToString(evalReal()) + _unitToStr(this);
+    // temporary required here to ensure evalReal() being executed
+    // before _unitToStr(). Required for GCC and Visual Studio, see:
+    // http://stackoverflow.com/questions/25842902/why-stdstring-concatenation-operator-works-like-right-associative-one
+    vmfloat f = evalReal();
+    return ToString(f) + _unitToStr(this);
 }
 
 String IntArrayExpr::evalCastToStr() {

@@ -20,6 +20,8 @@ Version SVN trunk (?)
     - NKSP VM API: expose method VMExpr::evalCastToStr() to public C++ API.
     - NKSP VM API: add function metricPrefixStr() for converting MetricPrefix_t
       numeric constants to human-readable string.
+    - Fix misbehaviour with certain compilers: evaluation of expression
+      dropped unit prefixes (known to happen with GCC and Visual Studio).
 
 Version 2.3.1 (26 Mar 2024)
 
