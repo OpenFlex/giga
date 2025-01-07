@@ -1,8 +1,8 @@
 #!/bin/sh
 #
-# Generates the instrument script parser's C++ source files
+# Generates the NKSP instrument script parser's C++ source files
 # (parser.tab.h, parser.tab.cpp and scanner.cpp in and src/scriptvm/) according to the
-# instrument script (BNF) grammar definition given by src/scriptvm/parser.y and
+# NKSP instrument script (BNF) grammar definition given by src/scriptvm/parser.y and
 # the terminal symbol scanner/lexer defintion given by src/scriptvm/scanner.l
 
 SCRIPTS_DIR=`dirname $0`
@@ -16,7 +16,7 @@ if which "flex" > /dev/null; then
 elif which "lex" > /dev/null; then
     LEX_CMD=`which lex`
 else
-    echo "Error: You need lex (or flex) to generate the instrument script parser !"
+    echo "Error: You need lex (or flex) to generate the NKSP instrument script parser !"
     exit -1
 fi
 
@@ -34,13 +34,13 @@ if which "bison" > /dev/null; then
         BISON_CMD=`which bison`
     fi
 else
-    echo "Error: You need GNU Bison to generate the instrument script parser !"
+    echo "Error: You need GNU Bison to generate the NKSP instrument script parser !"
     exit -1
 fi
 
 echo "OK ($LEX_CMD, $BISON_CMD)"
 
-echo -n "Generating instrument script parser ... "
+echo -n "Generating NKSP instrument script parser ... "
 (
     cd $PARSER_SRC_DIR
 
