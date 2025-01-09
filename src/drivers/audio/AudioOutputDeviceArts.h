@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2006, 2007, 2013 Christian Schoenebeck                  *
+ *   Copyright (C) 2006 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -48,14 +48,14 @@ namespace LinuxSampler {
             class ParameterName : public DeviceCreationParameterString {
                 public:
                     ParameterName();
-                    ParameterName(String s) throw (Exception);
+                    ParameterName(String s) LS_THROWS(Exception);
                     virtual String              Description() OVERRIDE;
                     virtual bool                Fix() OVERRIDE;
                     virtual bool                Mandatory() OVERRIDE;
                     virtual std::map<String,DeviceCreationParameter*> DependsAsParameters() OVERRIDE;
                     virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) OVERRIDE;
                     virtual optional<String>    DefaultAsString(std::map<String,String> Parameters) OVERRIDE;
-                    virtual void                OnSetValue(String s) throw (Exception) OVERRIDE;
+                    virtual void                OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                     static String Name();
             };
 

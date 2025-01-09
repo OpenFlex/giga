@@ -159,7 +159,7 @@ void LSCPTest::sendCommandToLSCPServer(string cmd) {
 }
 
 // wait until LSCP server answers with a single line answer (throws LinuxSampler::Exception if optional timeout exceeded)
-string LSCPTest::receiveSingleLineAnswerFromLSCPServer(uint timeout_seconds) throw (Exception) {
+string LSCPTest::receiveSingleLineAnswerFromLSCPServer(uint timeout_seconds) LS_THROWS(Exception) {
     string msg = receiveAnswerFromLSCPServer("\n", timeout_seconds);
     // remove carriage return characters
     string::size_type p = msg.find('\r');
@@ -171,7 +171,7 @@ string LSCPTest::receiveSingleLineAnswerFromLSCPServer(uint timeout_seconds) thr
 }
 
 /// wait until LSCP server answers with a multi line answer (throws LinuxSampler::Exception if optional timeout exceeded)
-vector<string> LSCPTest::receiveMultiLineAnswerFromLSCPServer(uint timeout_seconds) throw (Exception) {
+vector<string> LSCPTest::receiveMultiLineAnswerFromLSCPServer(uint timeout_seconds) LS_THROWS(Exception) {
     string msg = receiveAnswerFromLSCPServer("\n.\r\n", timeout_seconds);
     return __ConvertMultiLineMessage(msg);
 }
@@ -182,7 +182,7 @@ void LSCPTest::clearInputBuffer() {
 }
 
 /// wait until LSCP server answers with the given \a delimiter token at the end (throws LinuxSampler::Exception if optional timeout exceeded or socket error occured)
-string LSCPTest::receiveAnswerFromLSCPServer(string delimiter, uint timeout_seconds) throw (Exception) {
+string LSCPTest::receiveAnswerFromLSCPServer(string delimiter, uint timeout_seconds) LS_THROWS(Exception) {
     string message;
     char c;
     fd_set sockSet;

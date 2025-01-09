@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2014 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -87,7 +87,7 @@ namespace LinuxSampler {
                             std::vector<String> Bindings;
                     };
                 protected:
-                    AudioChannelJack(uint ChannelNr, AudioOutputDeviceJack* pDevice) throw (AudioOutputException);
+                    AudioChannelJack(uint ChannelNr, AudioOutputDeviceJack* pDevice) LS_THROWS(AudioOutputException);
                     ~AudioChannelJack();
                     void UpdateJackBuffer(uint size);
                     friend class AudioOutputDeviceJack;
@@ -96,7 +96,7 @@ namespace LinuxSampler {
                     jack_port_t*           hJackPort;
                     uint                   ChannelNr;
 
-                    float* CreateJackPort(uint ChannelNr, AudioOutputDeviceJack* pDevice) throw (AudioOutputException);
+                    float* CreateJackPort(uint ChannelNr, AudioOutputDeviceJack* pDevice) LS_THROWS(AudioOutputException);
             };
 
             /** Audio Device Parameter 'NAME'
@@ -107,14 +107,14 @@ namespace LinuxSampler {
             class ParameterName : public DeviceCreationParameterString {
                 public:
                     ParameterName();
-                    ParameterName(String s) throw (Exception);
+                    ParameterName(String s) LS_THROWS(Exception);
                     virtual String              Description() OVERRIDE;
                     virtual bool                Fix() OVERRIDE;
                     virtual bool                Mandatory() OVERRIDE;
                     virtual std::map<String,DeviceCreationParameter*> DependsAsParameters() OVERRIDE;
                     virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) OVERRIDE;
                     virtual optional<String>    DefaultAsString(std::map<String,String> Parameters) OVERRIDE;
-                    virtual void                OnSetValue(String s) throw (Exception) OVERRIDE;
+                    virtual void                OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                     static String Name();
             };
 
@@ -137,7 +137,7 @@ namespace LinuxSampler {
                     ParameterSampleRate();
                     ParameterSampleRate(String s);
                     virtual optional<int> DefaultAsInt(std::map<String,String> Parameters) OVERRIDE;
-                    virtual void OnSetValue(int i) throw (Exception) OVERRIDE;
+                    virtual void OnSetValue(int i) LS_THROWS(Exception) OVERRIDE;
             };
 
             // derived abstract methods from class 'AudioOutputDevice'

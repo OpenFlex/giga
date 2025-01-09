@@ -1,7 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2004, 2005 Grame                                        *
- *   Copyright (C) 2005 - 2015 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -55,11 +55,11 @@ namespace LinuxSampler {
 // *************** ParameterName ***************
 // *
 
-	MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterName::ParameterName(MidiInputPort* pPort) throw (Exception) : MidiInputPort::ParameterName(pPort, "Port " + ToString(pPort->GetPortNumber())) {
+	MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterName::ParameterName(MidiInputPort* pPort) LS_THROWS(Exception) : MidiInputPort::ParameterName(pPort, "Port " + ToString(pPort->GetPortNumber())) {
         OnSetValue(ValueAsString()); // initialize port name
     }
 
-    void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterName::OnSetValue(String s) throw (Exception) {
+    void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterName::OnSetValue(String s) LS_THROWS(Exception) {
 		//TODO: renaming of port to be implemented
     }
 
@@ -91,7 +91,7 @@ namespace LinuxSampler {
 		return res;
     }
 
-    void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterCoreMidiBindings::OnSetValue(std::vector<String> vS) throw (Exception) {
+    void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterCoreMidiBindings::OnSetValue(std::vector<String> vS) LS_THROWS(Exception) {
         for (int k = 0; k < vS.size(); ++k) {
 			const ItemCount sourceCount = MIDIGetNumberOfSources();
 			for (ItemCount i = 0; i < sourceCount; ++i) {
@@ -125,7 +125,7 @@ namespace LinuxSampler {
 		return false;
 	}
 	
-	void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterAutoBind::OnSetValue(bool b) throw (Exception) {
+	void MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::ParameterAutoBind::OnSetValue(bool b) LS_THROWS(Exception) {
 		if (b) pPort->connectToAllSources();
 	}
 
@@ -135,7 +135,7 @@ namespace LinuxSampler {
 	
 	int MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::pPortID = 0;
 
-    MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::MidiInputPortCoreMidi(MidiInputDeviceCoreMidi* pDevice) throw (MidiInputException) : MidiInputPort(pDevice, -1) {
+    MidiInputDeviceCoreMidi::MidiInputPortCoreMidi::MidiInputPortCoreMidi(MidiInputDeviceCoreMidi* pDevice) LS_THROWS(MidiInputException) : MidiInputPort(pDevice, -1) {
 		this->pDevice = pDevice;
 		
     	// create CoreMidi virtual destination

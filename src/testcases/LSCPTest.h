@@ -42,9 +42,9 @@ class LSCPTest : public CppUnit::TestFixture {
         bool closeConnectionToLSCPServer();
 
         void sendCommandToLSCPServer(string cmd);
-        string receiveSingleLineAnswerFromLSCPServer(uint timeout_seconds = 0) throw (Exception);
-        vector<string> receiveMultiLineAnswerFromLSCPServer(uint timeout_seconds = 0) throw (Exception);
-        string receiveAnswerFromLSCPServer(string delimiter, uint timeout_seconds = 0) throw (Exception);
+        string receiveSingleLineAnswerFromLSCPServer(uint timeout_seconds = 0) LS_THROWS(Exception);
+        vector<string> receiveMultiLineAnswerFromLSCPServer(uint timeout_seconds = 0) LS_THROWS(Exception);
+        string receiveAnswerFromLSCPServer(string delimiter, uint timeout_seconds = 0) LS_THROWS(Exception);
         void clearInputBuffer();
     public:
         void setUp();

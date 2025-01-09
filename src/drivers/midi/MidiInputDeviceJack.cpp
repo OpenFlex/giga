@@ -1,6 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2008 - 2010 Andreas Persson                             *
+ *   Copyright (C) 2008 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -35,11 +36,11 @@ namespace LinuxSampler {
 // *************** MidiInputPortJack::ParameterName ***************
 // *
 
-    MidiInputDeviceJack::MidiInputPortJack::ParameterName::ParameterName(MidiInputPortJack* pPort) throw (Exception) : MidiInputPort::ParameterName(pPort, "midi_in_" + ToString(pPort->GetPortNumber())) {
+    MidiInputDeviceJack::MidiInputPortJack::ParameterName::ParameterName(MidiInputPortJack* pPort) LS_THROWS(Exception) : MidiInputPort::ParameterName(pPort, "midi_in_" + ToString(pPort->GetPortNumber())) {
         this->pPort = pPort;
     }
 
-    void MidiInputDeviceJack::MidiInputPortJack::ParameterName::OnSetValue(String s) throw (Exception) {
+    void MidiInputDeviceJack::MidiInputPortJack::ParameterName::OnSetValue(String s) LS_THROWS(Exception) {
         if (jack_port_set_name(pPort->hJackPort, s.c_str())) throw Exception("Failed to rename JACK port");
     }
 
@@ -96,7 +97,7 @@ namespace LinuxSampler {
 // *************** MidiInputPortJack ***************
 // *
 
-    MidiInputDeviceJack::MidiInputPortJack::MidiInputPortJack(MidiInputDeviceJack* pDevice) throw (MidiInputException) : MidiInputPort(pDevice, pDevice->Ports.size()) {
+    MidiInputDeviceJack::MidiInputPortJack::MidiInputPortJack(MidiInputDeviceJack* pDevice) LS_THROWS(MidiInputException) : MidiInputPort(pDevice, pDevice->Ports.size()) {
         this->pDevice = pDevice;
 
         String port_id = "midi_in_" + ToString(portNumber);
@@ -147,7 +148,7 @@ namespace LinuxSampler {
         return (existingJackDevices) ? "LinuxSampler" + ToString(existingJackDevices) : "LinuxSampler";
     }
 
-    void MidiInputDeviceJack::ParameterName::OnSetValue(String s) throw (Exception) {
+    void MidiInputDeviceJack::ParameterName::OnSetValue(String s) LS_THROWS(Exception) {
         // not possible, as parameter is fix
     }
 

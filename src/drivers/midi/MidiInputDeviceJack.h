@@ -1,6 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2008 - 2013 Andreas Persson                             *
+ *   Copyright (C) 2013 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -47,8 +48,8 @@ namespace LinuxSampler {
                      */
                     class ParameterName : public MidiInputPort::ParameterName {
                         public:
-                            ParameterName(MidiInputPortJack* pPort) throw (Exception);
-                            virtual void OnSetValue(String s) throw (Exception) OVERRIDE;
+                            ParameterName(MidiInputPortJack* pPort) LS_THROWS(Exception);
+                            virtual void OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                         protected:
                             MidiInputPortJack* pPort;
                     };
@@ -71,7 +72,7 @@ namespace LinuxSampler {
                     };
 
                 protected:
-                    MidiInputPortJack(MidiInputDeviceJack* pDevice) throw (MidiInputException);
+                    MidiInputPortJack(MidiInputDeviceJack* pDevice) LS_THROWS(MidiInputException);
                     ~MidiInputPortJack();
                     friend class MidiInputDeviceJack;
                 private:
@@ -94,7 +95,7 @@ namespace LinuxSampler {
                     virtual std::map<String,DeviceCreationParameter*> DependsAsParameters() OVERRIDE;
                     virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) OVERRIDE;
                     virtual optional<String>    DefaultAsString(std::map<String,String> Parameters) OVERRIDE;
-                    virtual void                OnSetValue(String s) throw (Exception) OVERRIDE;
+                    virtual void                OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                     static String Name();
             };
 
