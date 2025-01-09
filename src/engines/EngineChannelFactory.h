@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2012 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -41,7 +41,7 @@ namespace LinuxSampler {
              *
              * @see EngineFactory::AvailableEngineTypes()
              */
-            static EngineChannel* Create(String EngineType) throw (Exception);
+            static EngineChannel* Create(String EngineType) LS_THROWS(Exception);
 
             /**
              * Destroy given EngineChannel instance.

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2016 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -59,7 +59,7 @@ namespace LinuxSampler {
         return true;
     }
 
-    void MidiInputDevice::ParameterActive::OnSetValue(bool b) throw (Exception) {
+    void MidiInputDevice::ParameterActive::OnSetValue(bool b) LS_THROWS(Exception) {
         if (b) ((MidiInputDevice*)pDevice)->Listen();
         else ((MidiInputDevice*)pDevice)->StopListen();
     }
@@ -112,7 +112,7 @@ namespace LinuxSampler {
         return std::vector<int>();
     }
 
-    void MidiInputDevice::ParameterPorts::OnSetValue(int i) throw (Exception) {
+    void MidiInputDevice::ParameterPorts::OnSetValue(int i) LS_THROWS(Exception) {
         MidiInputDevice* dev = static_cast<MidiInputDevice*> (pDevice);
         Sampler* s = static_cast<Sampler*> (dev->pSampler);
         std::map<uint, SamplerChannel*> channels = s->GetSamplerChannels();
@@ -158,7 +158,7 @@ namespace LinuxSampler {
         Parameters.clear();
     }
 
-    MidiInputPort* MidiInputDevice::GetPort(uint iPort) throw (MidiInputException) {
+    MidiInputPort* MidiInputDevice::GetPort(uint iPort) LS_THROWS(MidiInputException) {
         if (iPort >= Ports.size()) throw MidiInputException("There is no port " + ToString(iPort));
         return Ports[iPort];
     }

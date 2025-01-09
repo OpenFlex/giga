@@ -3,6 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2009 Grigor Iliev                                       *
+ *   Copyright (C) 2019 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -54,7 +55,7 @@ namespace LinuxSampler {
                 sampleMap[pSample];
             }
 
-            void RemoveSample(S* pSample) throw (Exception) {
+            void RemoveSample(S* pSample) LS_THROWS(Exception) {
                 if (sampleMap.find(pSample) == sampleMap.end()) return;
                 if (!sampleMap[pSample].empty()) {
                     throw Exception("Can't remove. Sample has consumers");
@@ -75,7 +76,7 @@ namespace LinuxSampler {
                 sampleMap[pSample].insert(pConsumer);
             }
 
-            std::vector<C*> GetConsumers(S* pSample) throw (Exception) {
+            std::vector<C*> GetConsumers(S* pSample) LS_THROWS(Exception) {
                 if (sampleMap.find(pSample) == sampleMap.end()) {
                     throw Exception("SampleManager::GetConsumers: unknown sample");
                 }
@@ -89,7 +90,7 @@ namespace LinuxSampler {
              * @return true if the specified consumer was in the list
              * of consumers for the specified sample.
              */
-            bool RemoveSampleConsumer(S* pSample, C* pConsumer) throw (Exception) {
+            bool RemoveSampleConsumer(S* pSample, C* pConsumer) LS_THROWS(Exception) {
                 if (sampleMap.find(pSample) == sampleMap.end()) {
                     throw Exception("SampleManager::RemoveConsumer: unknown sample");
                 }
@@ -110,7 +111,7 @@ namespace LinuxSampler {
                 return sampleMap.find(pSample) != sampleMap.end();
             }
 
-            bool HasSampleConsumers(S* pSample) throw (Exception) {
+            bool HasSampleConsumers(S* pSample) LS_THROWS(Exception) {
                 if (sampleMap.find(pSample) == sampleMap.end()) {
                     throw Exception("SampleManager::HasConsumers: unknown sample");
                 }

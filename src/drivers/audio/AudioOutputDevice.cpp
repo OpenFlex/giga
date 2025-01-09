@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2016 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -58,7 +58,7 @@ namespace LinuxSampler {
         return true;
     }
 
-    void AudioOutputDevice::ParameterActive::OnSetValue(bool b) throw (Exception) {
+    void AudioOutputDevice::ParameterActive::OnSetValue(bool b) LS_THROWS(Exception) {
         if (b) ((AudioOutputDevice*)pDevice)->Play();
         else ((AudioOutputDevice*)pDevice)->Stop();
     }
@@ -116,7 +116,7 @@ namespace LinuxSampler {
                          : DeviceCreationParameterInt::ValueAsInt();
     }
 
-    void AudioOutputDevice::ParameterSampleRate::OnSetValue(int i) throw (Exception) {
+    void AudioOutputDevice::ParameterSampleRate::OnSetValue(int i) LS_THROWS(Exception) {
         /* cannot happen, as parameter is fix */
     }
 
@@ -168,7 +168,7 @@ namespace LinuxSampler {
         return std::vector<int>();
     }
 
-    void AudioOutputDevice::ParameterChannels::OnSetValue(int i) throw (Exception) {
+    void AudioOutputDevice::ParameterChannels::OnSetValue(int i) LS_THROWS(Exception) {
         ((AudioOutputDevice*)pDevice)->AcquireChannels(i);
     }
 
@@ -287,7 +287,7 @@ namespace LinuxSampler {
         return pChain;
     }
 
-    void AudioOutputDevice::RemoveSendEffectChain(uint iChain) throw (Exception) {
+    void AudioOutputDevice::RemoveSendEffectChain(uint iChain) LS_THROWS(Exception) {
         if (iChain >= vEffectChains.size())
             throw Exception(
                 "Could not remove send effect chain " + ToString(iChain) +
@@ -322,7 +322,7 @@ namespace LinuxSampler {
     }
 
     // TODO: to be removed
-    void AudioOutputDevice::RemoveMasterEffectChain(uint iChain) throw (Exception) {
+    void AudioOutputDevice::RemoveMasterEffectChain(uint iChain) LS_THROWS(Exception) {
         RemoveSendEffectChain(iChain);
     }
 

@@ -4,6 +4,7 @@
  *                                                                         *
  *   Copyright (C) 2008 Anders Dahnielson <anders@dahnielson.com>          *
  *   Copyright (C) 2009 - 2016 Anders Dahnielson and Grigor Iliev          *
+ *   Copyright (C) 2014 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -1383,7 +1384,7 @@ namespace sfz
         }
     }
     
-    int File::ToInt(const std::string& s) throw(LinuxSampler::Exception) {
+    int File::ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
         int i;
         std::istringstream iss(s);
         if(!(iss >> i)) {
@@ -1394,7 +1395,7 @@ namespace sfz
         return i;
     }
 
-    float File::ToFloat(const std::string& s) throw(LinuxSampler::Exception) {
+    float File::ToFloat(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
         float i;
         std::istringstream iss(s);
         if(!(iss >> i)) {

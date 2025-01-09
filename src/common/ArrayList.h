@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2024 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -64,7 +64,7 @@ namespace LinuxSampler {
              *
              * @throws Exception - if \a iPosition is out of range
              */
-            void remove(ssize_t iPosition) throw (Exception) {
+            void remove(ssize_t iPosition) LS_THROWS(Exception) {
                 if (iPosition < 0 || iPosition >= iSize)
                     throw Exception("ArrayList::remove(): index out of range");
                 if (iSize == 1) clear();

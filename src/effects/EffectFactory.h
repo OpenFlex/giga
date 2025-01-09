@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #ifndef LS_EFFECT_FACTORY_H
@@ -105,7 +105,7 @@ public:
      * @throws Exception - if the requested effect could not be instantiated
      *                     successfully
      */
-    static Effect* Create(EffectInfo* pInfo) throw (Exception);
+    static Effect* Create(EffectInfo* pInfo) LS_THROWS(Exception);
 
     /**
      * Destroy and free the given effect instance from memory, previously
@@ -114,7 +114,7 @@ public:
      * @param pEffect - effect instance to destroy
      * @throws Exception - if effect is still in use
      */
-    static void Destroy(Effect* pEffect) throw (Exception);
+    static void Destroy(Effect* pEffect) LS_THROWS(Exception);
 
     /**
      * Returns total amount of effect instances created with Create() .

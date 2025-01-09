@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2021 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -84,14 +84,14 @@ namespace LinuxSampler {
         return result;
     }
 
-    InstrumentEditor* InstrumentEditorFactory::Create(String InstrumentEditorName) throw (Exception) {
+    InstrumentEditor* InstrumentEditorFactory::Create(String InstrumentEditorName) LS_THROWS(Exception) {
         if (InnerFactories.count(InstrumentEditorName)) {
             InnerFactory* pInnerFactory = InnerFactories[InstrumentEditorName];
             return pInnerFactory->Create();
         } else throw Exception("unknown instrument editor");
     }
 
-    void InstrumentEditorFactory::Destroy(InstrumentEditor* pInstrumentEditor) throw (Exception) {
+    void InstrumentEditorFactory::Destroy(InstrumentEditor* pInstrumentEditor) LS_THROWS(Exception) {
         if (InnerFactories.count(pInstrumentEditor->Name())) {
             InnerFactory* pInnerFactory = InnerFactories[pInstrumentEditor->Name()];
             return pInnerFactory->Destroy(pInstrumentEditor);

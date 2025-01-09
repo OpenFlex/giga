@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2007 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -51,7 +51,7 @@ namespace LinuxSampler {
         }
     }
 
-    static bool __parse_bool(String val) throw (Exception) {
+    static bool __parse_bool(String val) LS_THROWS(Exception) {
         __eliminate_all_quotations(val);
         int b;
         if      (val == "1" || !strcasecmp(val.c_str(),"true"))  b = true;
@@ -60,12 +60,12 @@ namespace LinuxSampler {
         return b;
     }
 
-    static int __parse_int(String val) throw (Exception) {
+    static int __parse_int(String val) LS_THROWS(Exception) {
         __eliminate_all_quotations(val);
         return atoi(val.c_str()); // TODO: format check is missing
     }
 
-    static float __parse_float(String val) throw (Exception) {
+    static float __parse_float(String val) LS_THROWS(Exception) {
         __eliminate_all_quotations(val);
         float x;
         std::stringstream ss(val);
@@ -79,7 +79,7 @@ namespace LinuxSampler {
         return val;
     }
 
-    static std::vector<String> __parse_strings(String val) throw (Exception) {
+    static std::vector<String> __parse_strings(String val) LS_THROWS(Exception) {
         std::vector<String> vS;
 
         // checking for empty list
@@ -149,7 +149,7 @@ namespace LinuxSampler {
         return (ValueAsBool()) ? "true" : "false";
     }
 
-    void DeviceRuntimeParameterBool::SetValue(String val) throw (Exception) {
+    void DeviceRuntimeParameterBool::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         int b = __parse_bool(val);
         SetValue(b);
@@ -159,7 +159,7 @@ namespace LinuxSampler {
         return bVal;
     }
 
-    void DeviceRuntimeParameterBool::SetValue(bool b) throw (Exception) {
+    void DeviceRuntimeParameterBool::SetValue(bool b) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(b);
         bVal = b;
@@ -212,7 +212,7 @@ namespace LinuxSampler {
         return ToString(ValueAsInt());
     }
 
-    void DeviceRuntimeParameterInt::SetValue(String val) throw (Exception) {
+    void DeviceRuntimeParameterInt::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         int i = __parse_int(val);
         if (RangeMinAsInt() && i < *RangeMinAsInt()) throw Exception("Invalid device parameter value: too small");
@@ -238,7 +238,7 @@ namespace LinuxSampler {
         return iVal;
     }
 
-    void DeviceRuntimeParameterInt::SetValue(int i) throw (Exception) {
+    void DeviceRuntimeParameterInt::SetValue(int i) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(i);
         iVal = i;
@@ -291,7 +291,7 @@ namespace LinuxSampler {
         return ToString(ValueAsFloat());
     }
 
-    void DeviceRuntimeParameterFloat::SetValue(String val) throw (Exception) {
+    void DeviceRuntimeParameterFloat::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         float f = __parse_float(val);
         if (RangeMinAsFloat() && f < *RangeMinAsFloat()) throw Exception("Invalid device parameter value: too small");
@@ -317,7 +317,7 @@ namespace LinuxSampler {
         return fVal;
     }
 
-    void DeviceRuntimeParameterFloat::SetValue(float f) throw (Exception) {
+    void DeviceRuntimeParameterFloat::SetValue(float f) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(f);
         fVal = f;
@@ -366,7 +366,7 @@ namespace LinuxSampler {
         return "\'" + ValueAsString() + "\'";
     }
 
-    void DeviceRuntimeParameterString::SetValue(String val) throw (Exception) {
+    void DeviceRuntimeParameterString::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         SetValueAsString(__parse_string(val));
     }
@@ -375,7 +375,7 @@ namespace LinuxSampler {
         return sVal;
     }
 
-    void DeviceRuntimeParameterString::SetValueAsString(String val) throw (Exception) {
+    void DeviceRuntimeParameterString::SetValueAsString(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         if (val.find("\'") != String::npos) throw Exception("Character -> \' <- not allowed");
         if (val.find("\"") != String::npos) throw Exception("Character -> \" <- not allowed");
@@ -433,7 +433,7 @@ namespace LinuxSampler {
         return result;
     }
 
-    void DeviceRuntimeParameterStrings::SetValue(String val) throw (Exception) {
+    void DeviceRuntimeParameterStrings::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         std::vector<String> vS = __parse_strings(val);
         SetValue(vS);
@@ -443,7 +443,7 @@ namespace LinuxSampler {
         return sVals;
     }
 
-    void DeviceRuntimeParameterStrings::SetValue(std::vector<String> vS) throw (Exception) {
+    void DeviceRuntimeParameterStrings::SetValue(std::vector<String> vS) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(vS);
         sVals = vS;
@@ -499,7 +499,7 @@ namespace LinuxSampler {
         this->bVal = bVal;
     }
 
-    DeviceCreationParameterBool::DeviceCreationParameterBool(String val) throw (Exception) {
+    DeviceCreationParameterBool::DeviceCreationParameterBool(String val) LS_THROWS(Exception) {
         this->bVal = __parse_bool(val);
     }
 
@@ -539,7 +539,7 @@ namespace LinuxSampler {
         return (ValueAsBool()) ? "true" : "false";
     }
 
-    void DeviceCreationParameterBool::SetValue(String val) throw (Exception) {
+    void DeviceCreationParameterBool::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         int b = __parse_bool(val);
         SetValue(b);
@@ -549,7 +549,7 @@ namespace LinuxSampler {
         return bVal;
     }
 
-    void DeviceCreationParameterBool::SetValue(bool b) throw (Exception) {
+    void DeviceCreationParameterBool::SetValue(bool b) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(b);
         bVal = b;
@@ -564,7 +564,7 @@ namespace LinuxSampler {
         this->iVal = iVal;
     }
 
-    DeviceCreationParameterInt::DeviceCreationParameterInt(String val) throw (Exception) {
+    DeviceCreationParameterInt::DeviceCreationParameterInt(String val) LS_THROWS(Exception) {
         this->iVal = __parse_int(val);
     }
 
@@ -618,7 +618,7 @@ namespace LinuxSampler {
         return ToString(ValueAsInt());
     }
 
-    void DeviceCreationParameterInt::SetValue(String val) throw (Exception) {
+    void DeviceCreationParameterInt::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         int i = __parse_int(val);
 
@@ -650,7 +650,7 @@ namespace LinuxSampler {
         return iVal;
     }
 
-    void DeviceCreationParameterInt::SetValue(int i) throw (Exception) {
+    void DeviceCreationParameterInt::SetValue(int i) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(i);
         iVal = i;
@@ -665,7 +665,7 @@ namespace LinuxSampler {
         this->fVal = fVal;
     }
 
-    DeviceCreationParameterFloat::DeviceCreationParameterFloat(String val) throw (Exception) {
+    DeviceCreationParameterFloat::DeviceCreationParameterFloat(String val) LS_THROWS(Exception) {
         this->fVal = __parse_float(val);
     }
 
@@ -719,7 +719,7 @@ namespace LinuxSampler {
         return ToString(ValueAsFloat());
     }
 
-    void DeviceCreationParameterFloat::SetValue(String val) throw (Exception) {
+    void DeviceCreationParameterFloat::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         float f = __parse_float(val);
         //if (RangeMinAsFloat() && i < *RangeMinAsFloat()) throw Exception("Invalid device parameter value: too small");
@@ -744,7 +744,7 @@ namespace LinuxSampler {
         return fVal;
     }
 
-    void DeviceCreationParameterFloat::SetValue(float f) throw (Exception) {
+    void DeviceCreationParameterFloat::SetValue(float f) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(f);
         fVal = f;
@@ -806,7 +806,7 @@ namespace LinuxSampler {
         return "\'" + ValueAsString() + "\'";
     }
 
-    void DeviceCreationParameterString::SetValue(String val) throw (Exception) {
+    void DeviceCreationParameterString::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         SetValueAsString(__parse_string(val));
     }
@@ -815,7 +815,7 @@ namespace LinuxSampler {
         return sVal;
     }
 
-    void DeviceCreationParameterString::SetValueAsString(String val) throw (Exception) {
+    void DeviceCreationParameterString::SetValueAsString(String val) LS_THROWS(Exception) {
         if (val.find("\'") != String::npos) throw Exception("Character -> \' <- not allowed");
         if (val.find("\"") != String::npos) throw Exception("Character -> \" <- not allowed");
         OnSetValue(val);
@@ -831,7 +831,7 @@ namespace LinuxSampler {
         this->sVals = sVals;
     }
 
-    DeviceCreationParameterStrings::DeviceCreationParameterStrings(String val) throw (Exception) {
+    DeviceCreationParameterStrings::DeviceCreationParameterStrings(String val) LS_THROWS(Exception) {
         this->sVals = __parse_strings(val);
     }
 
@@ -894,7 +894,7 @@ namespace LinuxSampler {
         return result;
     }
 
-    void DeviceCreationParameterStrings::SetValue(String val) throw (Exception) {
+    void DeviceCreationParameterStrings::SetValue(String val) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         std::vector<String> vS = __parse_strings(val);
         SetValue(vS);
@@ -904,7 +904,7 @@ namespace LinuxSampler {
         return sVals;
     }
 
-    void DeviceCreationParameterStrings::SetValue(std::vector<String> vS) throw (Exception) {
+    void DeviceCreationParameterStrings::SetValue(std::vector<String> vS) LS_THROWS(Exception) {
         if (Fix()) throw Exception("Device parameter is read only");
         OnSetValue(vS);
         sVals = vS;

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2014 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -95,8 +95,8 @@ namespace LinuxSampler {
 			std::map<String,DeviceCreationParameter*> CreateAllParams ( std::map<String,String> Parameters );
 			std::map<String,DeviceCreationParameter*> CreateAllParams ();
 
-			DeviceCreationParameter* Create(String ParameterName, std::map<String,String> Parameters = StringMap()) throw (Exception);
-			DeviceCreationParameter* Create(String ParameterName, String val) throw (Exception);
+			DeviceCreationParameter* Create(String ParameterName, std::map<String,String> Parameters = StringMap()) LS_THROWS(Exception);
+			DeviceCreationParameter* Create(String ParameterName, String val) LS_THROWS(Exception);
 
 			~DeviceParameterFactory();
 

@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2008 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2008 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -36,7 +36,7 @@ void EffectChain::AppendEffect(Effect* pEffect) {
     pEffect->SetParent(this);
 }
 
-void EffectChain::InsertEffect(Effect* pEffect, int iChainPos) throw (Exception) {
+void EffectChain::InsertEffect(Effect* pEffect, int iChainPos) LS_THROWS(Exception) {
     if (iChainPos == vEntries.size()) {
         AppendEffect(pEffect);
         return;
@@ -54,7 +54,7 @@ void EffectChain::InsertEffect(Effect* pEffect, int iChainPos) throw (Exception)
     pEffect->SetParent(this);
 }
 
-void EffectChain::RemoveEffect(int iChainPos) throw (Exception) {
+void EffectChain::RemoveEffect(int iChainPos) LS_THROWS(Exception) {
     if (iChainPos < 0 || iChainPos >= vEntries.size())
         throw Exception(
             "Cannot remove effect at chain position " +
@@ -107,7 +107,7 @@ void EffectChain::Reconnect(AudioOutputDevice* pDevice) {
     }
 }
 
-void EffectChain::SetEffectActive(int iChainPos, bool bOn) throw (Exception) {
+void EffectChain::SetEffectActive(int iChainPos, bool bOn) LS_THROWS(Exception) {
     if (iChainPos < 0 || iChainPos >= vEntries.size())
         throw Exception(
             "Cannot change active state of effect at chain position " +

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -34,11 +34,11 @@ namespace LinuxSampler {
 // *************** ParameterName ***************
 // *
 
-    MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterName::ParameterName(MidiInputPort* pPort) throw (Exception) : MidiInputPort::ParameterName(pPort, "Port " + ToString(pPort->GetPortNumber())) {
+    MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterName::ParameterName(MidiInputPort* pPort) LS_THROWS(Exception) : MidiInputPort::ParameterName(pPort, "Port " + ToString(pPort->GetPortNumber())) {
         OnSetValue(ValueAsString()); // initialize port name
     }
 
-    void MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterName::OnSetValue(String s) throw (Exception) {
+    void MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterName::OnSetValue(String s) LS_THROWS(Exception) {
         if (s.size() > 16) throw Exception("Name too long for ALSA MIDI input port (max. 16 characters)");
         snd_seq_port_info_t* hInfo;
         snd_seq_port_info_malloc(&hInfo);
@@ -88,7 +88,7 @@ namespace LinuxSampler {
         return res;
     }
 
-    void MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterAlsaSeqBindings::OnSetValue(std::vector<String> vS) throw (Exception) {
+    void MidiInputDeviceAlsa::MidiInputPortAlsa::ParameterAlsaSeqBindings::OnSetValue(std::vector<String> vS) LS_THROWS(Exception) {
         pPort->UnsubscribeAll();
 
         std::vector<String>::iterator iter = vS.begin();
@@ -156,7 +156,7 @@ namespace LinuxSampler {
         return (existingAlsaDevices) ? "LinuxSampler" + ToString(existingAlsaDevices) : "LinuxSampler";
     }
 
-    void MidiInputDeviceAlsa::ParameterName::OnSetValue(String s) throw (Exception) {
+    void MidiInputDeviceAlsa::ParameterName::OnSetValue(String s) LS_THROWS(Exception) {
         // not possible, as parameter is fix
     }
 
@@ -169,7 +169,7 @@ namespace LinuxSampler {
 // *************** MidiInputPortAlsa ***************
 // *
 
-    MidiInputDeviceAlsa::MidiInputPortAlsa::MidiInputPortAlsa(MidiInputDeviceAlsa* pDevice) throw (MidiInputException) : MidiInputPort(pDevice, -1) {
+    MidiInputDeviceAlsa::MidiInputPortAlsa::MidiInputPortAlsa(MidiInputDeviceAlsa* pDevice) LS_THROWS(MidiInputException) : MidiInputPort(pDevice, -1) {
         this->pDevice = pDevice;
 
         // create Alsa sequencer port

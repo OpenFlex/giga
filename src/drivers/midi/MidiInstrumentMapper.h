@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2006 - 2009 Christian Schoenebeck                       *
+ *   Copyright (C) 2006 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -143,7 +143,7 @@ namespace LinuxSampler {
              * @throws Exception - if the given map or engine type does not
              *                     exist or instrument loading failed
              */
-            static void AddOrReplaceEntry(int Map, midi_prog_index_t Index, entry_t Entry, bool bInBackground = false) throw (Exception);
+            static void AddOrReplaceEntry(int Map, midi_prog_index_t Index, entry_t Entry, bool bInBackground = false) LS_THROWS(Exception);
 
             /**
              * Gets an entry from the MIDI instrument map.
@@ -176,7 +176,7 @@ namespace LinuxSampler {
              * @param Map - map index
              * @throws Exception - in case \a Map does not exist
              */
-            static std::map<midi_prog_index_t,entry_t> Entries(int Map) throw (Exception);
+            static std::map<midi_prog_index_t,entry_t> Entries(int Map) LS_THROWS(Exception);
 
             /**
              * Returns the IDs of all currently existing MIDI instrument
@@ -192,7 +192,7 @@ namespace LinuxSampler {
              * @returns ID of the new map
              * @throws Exception - if there's no free map ID left
              */
-            static int AddMap(String MapName = "") throw (Exception) ;
+            static int AddMap(String MapName = "") LS_THROWS(Exception) ;
 
             /**
              * Returns the custom name of the given map.
@@ -200,7 +200,7 @@ namespace LinuxSampler {
              * @param Map - map index
              * @throws Exception - if given map does not exist
              */
-            static String MapName(int Map) throw (Exception);
+            static String MapName(int Map) LS_THROWS(Exception);
 
             /**
              * Rename the given, already existing map. Map names don't have
@@ -210,7 +210,7 @@ namespace LinuxSampler {
              * @param NewName - the map's new name to be assigned
              * @throws Exception - if the given map does not exist
              */
-            static void RenameMap(int Map, String NewName) throw (Exception);
+            static void RenameMap(int Map, String NewName) LS_THROWS(Exception);
 
             /**
              * Delete the given map.

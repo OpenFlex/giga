@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2008 - 2016 Christian Schoenebeck                       *
+ *   Copyright (C) 2008 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -38,7 +38,7 @@ Effect::~Effect() {
         delete vOutputControls[i];
 }
 
-void Effect::InitEffect(AudioOutputDevice* pDevice) throw (Exception) {
+void Effect::InitEffect(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
 }
 
 AudioChannel* Effect::InputChannel(uint ChannelIndex) const {

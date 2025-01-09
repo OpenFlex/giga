@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2009 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -107,7 +107,7 @@ namespace LinuxSampler {
      *
      * @see CreatePrivate()
      */
-    MidiInputDevice* MidiInputDeviceFactory::Create(String DriverName, std::map<String,String> Parameters, Sampler* pSampler) throw (Exception) {
+    MidiInputDevice* MidiInputDeviceFactory::Create(String DriverName, std::map<String,String> Parameters, Sampler* pSampler) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName))
             throw Exception("There is no midi input driver '" + DriverName + "'.");
         if (!InnerFactories[DriverName]->isAutonomousDriver())
@@ -123,7 +123,7 @@ namespace LinuxSampler {
      * create their respective MIDI input devices for the sampler. Usually one
      * shouldn't call this method directly, but call Create() instead.
      */
-    MidiInputDevice* MidiInputDeviceFactory::CreatePrivate(String DriverName, std::map<String,String> Parameters, Sampler* pSampler) throw (Exception) {
+    MidiInputDevice* MidiInputDeviceFactory::CreatePrivate(String DriverName, std::map<String,String> Parameters, Sampler* pSampler) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no midi input driver '" + DriverName + "'.");
         // let's see if we need to create parameters
         std::map<String,DeviceCreationParameter*> thisDeviceParams;
@@ -182,7 +182,7 @@ namespace LinuxSampler {
         return result;
     }
 
-    std::map<String,DeviceCreationParameter*> MidiInputDeviceFactory::GetAvailableDriverParameters(String DriverName) throw (Exception) {
+    std::map<String,DeviceCreationParameter*> MidiInputDeviceFactory::GetAvailableDriverParameters(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no midi input driver '" + DriverName + "'.");
         std::map<String,DeviceCreationParameter*> thisDeviceParams;
         DeviceParameterFactory* pParamFactory = ParameterFactories[DriverName];
@@ -192,7 +192,7 @@ namespace LinuxSampler {
         return thisDeviceParams;
     }
 
-    DeviceCreationParameter* MidiInputDeviceFactory::GetDriverParameter(String DriverName, String ParameterName) throw (Exception) {
+    DeviceCreationParameter* MidiInputDeviceFactory::GetDriverParameter(String DriverName, String ParameterName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no midi input driver '" + DriverName + "'.");
         DeviceParameterFactory* pParamFactory = ParameterFactories[DriverName];
         if (pParamFactory) {
@@ -202,12 +202,12 @@ namespace LinuxSampler {
         throw Exception("Midi input driver '" + DriverName + "' does not have a parameter '" + ParameterName + "'.");
     }
 
-    String MidiInputDeviceFactory::GetDriverDescription(String DriverName) throw (Exception) {
+    String MidiInputDeviceFactory::GetDriverDescription(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no midi input driver '" + DriverName + "'.");
         return InnerFactories[DriverName]->Description();
     }
 
-    String MidiInputDeviceFactory::GetDriverVersion(String DriverName) throw (Exception) {
+    String MidiInputDeviceFactory::GetDriverVersion(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no midi input driver '" + DriverName + "'.");
         return InnerFactories[DriverName]->Version();
     }
@@ -222,14 +222,14 @@ namespace LinuxSampler {
      * since it also takes care whether some sampler channel is still using
      * the device, etc.
      */
-    void MidiInputDeviceFactory::Destroy(MidiInputDevice* pDevice) throw (Exception) {
+    void MidiInputDeviceFactory::Destroy(MidiInputDevice* pDevice) LS_THROWS(Exception) {
         if (pDevice && !pDevice->isAutonomousDevice())
             throw Exception("You cannot directly destroy this '" + pDevice->Driver() + "' device!");
 
         DestroyPrivate(pDevice);
     }
 
-    void MidiInputDeviceFactory::DestroyPrivate(MidiInputDevice* pDevice) throw (Exception) {
+    void MidiInputDeviceFactory::DestroyPrivate(MidiInputDevice* pDevice) LS_THROWS(Exception) {
         MidiInputDeviceMap::iterator iter = mMidiInputDevices.begin();
         for (; iter != mMidiInputDevices.end(); iter++) {
             if (iter->second == pDevice) {

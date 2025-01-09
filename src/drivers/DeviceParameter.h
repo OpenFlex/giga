@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2013 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -178,7 +178,7 @@ namespace LinuxSampler {
              *                     any other reason the driver might not want
              *                     to accept the given value.
              */
-            virtual void SetValue(String val) throw (Exception) = 0;
+            virtual void SetValue(String val) LS_THROWS(Exception) = 0;
             
             /** @brief Destructor.
              * 
@@ -221,14 +221,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax() OVERRIDE;
             virtual optional<String> Possibilities() OVERRIDE;
             virtual String           Value() OVERRIDE;
-            virtual void             SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void             SetValue(String val) LS_THROWS(Exception) OVERRIDE;
             
             /////////////////////////////////////////////////////////////////
             // convenience methods for type "BOOL"
             //     (usually not to be overriden by descendant)
 
             virtual bool ValueAsBool();
-            virtual void SetValue(bool b) throw (Exception);
+            virtual void SetValue(bool b) LS_THROWS(Exception);
 
             /////////////////////////////////////////////////////////////////
             // abstract methods
@@ -243,7 +243,7 @@ namespace LinuxSampler {
              *                     cannot handle the supplied parameter value
              *                     for whatever reason
              */
-            virtual void OnSetValue(bool b) throw (Exception) = 0;
+            virtual void OnSetValue(bool b) LS_THROWS(Exception) = 0;
         protected:
             bool bVal;
     };
@@ -280,14 +280,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax() OVERRIDE;
             virtual optional<String> Possibilities() OVERRIDE;
             virtual String           Value() OVERRIDE;
-            virtual void             SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void             SetValue(String val) LS_THROWS(Exception) OVERRIDE;
             
             /////////////////////////////////////////////////////////////////
             // convenience methods for type "INT"
             //     (usually not to be overriden by descendant)
 
             virtual int  ValueAsInt();
-            virtual void SetValue(int i) throw (Exception);
+            virtual void SetValue(int i) LS_THROWS(Exception);
             
             /////////////////////////////////////////////////////////////////
             // abstract methods
@@ -326,7 +326,7 @@ namespace LinuxSampler {
              *                     cannot handle the supplied parameter value
              *                     for whatever reason
              */
-            virtual void OnSetValue(int i) throw (Exception) = 0;
+            virtual void OnSetValue(int i) LS_THROWS(Exception) = 0;
         protected:
             int iVal;
     };
@@ -364,14 +364,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax() OVERRIDE;
             virtual optional<String> Possibilities() OVERRIDE;
             virtual String           Value() OVERRIDE;
-            virtual void             SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void             SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             /////////////////////////////////////////////////////////////////
             // convenience methods for type "FLOAT"
             //     (usually not to be overriden by descendant)
             
             virtual float ValueAsFloat();
-            virtual void  SetValue(float f) throw (Exception);
+            virtual void  SetValue(float f) LS_THROWS(Exception);
             
             /////////////////////////////////////////////////////////////////
             // abstract methods
@@ -450,14 +450,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax() OVERRIDE;
             virtual optional<String> Possibilities() OVERRIDE;
             virtual String           Value() OVERRIDE;
-            virtual void             SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void             SetValue(String val) LS_THROWS(Exception) OVERRIDE;
             
             /////////////////////////////////////////////////////////////////
             // convenience methods for type "STRING"
             //     (usually not to be overriden by descendant)
 
             virtual String ValueAsString();
-            virtual void   SetValueAsString(String s) throw (Exception);
+            virtual void   SetValueAsString(String s) LS_THROWS(Exception);
             
             /////////////////////////////////////////////////////////////////
             // abstract methods
@@ -520,14 +520,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax() OVERRIDE;
             virtual optional<String> Possibilities() OVERRIDE;
             virtual String           Value() OVERRIDE;
-            virtual void             SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void             SetValue(String val) LS_THROWS(Exception) OVERRIDE;
             
             /////////////////////////////////////////////////////////////////
             // convenience methods for type "STRINGS"
             //     (usually not to be overriden by descendant)
 
             virtual std::vector<String> ValueAsStrings();
-            virtual void                SetValue(std::vector<String> vS) throw (Exception);
+            virtual void                SetValue(std::vector<String> vS) LS_THROWS(Exception);
             
             /////////////////////////////////////////////////////////////////
             // abstract methods
@@ -768,7 +768,7 @@ namespace LinuxSampler {
     class DeviceCreationParameterBool : public DeviceCreationParameter {
         public:
             DeviceCreationParameterBool(bool bVal = false);
-            DeviceCreationParameterBool(String val) throw (Exception);
+            DeviceCreationParameterBool(String val) LS_THROWS(Exception);
             virtual String Type() OVERRIDE;
             virtual bool   Multiplicity() OVERRIDE;
             virtual optional<String> Default(std::map<String,String> Parameters) OVERRIDE;
@@ -776,13 +776,13 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax(std::map<String,String> Parameters) OVERRIDE;
             virtual optional<String> Possibilities(std::map<String,String> Parameters) OVERRIDE;
             virtual String Value() OVERRIDE;
-            virtual void   SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void   SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             virtual bool ValueAsBool();
-            virtual void SetValue(bool b) throw (Exception);
+            virtual void SetValue(bool b) LS_THROWS(Exception);
 
             virtual optional<bool> DefaultAsBool(std::map<String,String> Parameters) = 0;
-            virtual void OnSetValue(bool b) throw (Exception)  = 0;
+            virtual void OnSetValue(bool b) LS_THROWS(Exception) = 0;
         protected:
             bool bVal;
             void InitWithDefault();
@@ -805,7 +805,7 @@ namespace LinuxSampler {
     class DeviceCreationParameterInt : public DeviceCreationParameter {
         public:
             DeviceCreationParameterInt(int iVal = 0);
-            DeviceCreationParameterInt(String val) throw (Exception);
+            DeviceCreationParameterInt(String val) LS_THROWS(Exception);
             virtual String Type() OVERRIDE;
             virtual bool   Multiplicity() OVERRIDE;
             virtual optional<String> Default(std::map<String,String> Parameters) OVERRIDE;
@@ -813,16 +813,16 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax(std::map<String,String> Parameters) OVERRIDE;
             virtual optional<String> Possibilities(std::map<String,String> Parameters) OVERRIDE;
             virtual String Value() OVERRIDE;
-            virtual void   SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void   SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             virtual int  ValueAsInt();
-            virtual void SetValue(int i) throw (Exception);
+            virtual void SetValue(int i) LS_THROWS(Exception);
 
             virtual optional<int>    DefaultAsInt(std::map<String,String> Parameters)  = 0;
             virtual optional<int>    RangeMinAsInt(std::map<String,String> Parameters) = 0;
             virtual optional<int>    RangeMaxAsInt(std::map<String,String> Parameters) = 0;
             virtual std::vector<int> PossibilitiesAsInt(std::map<String,String> Parameters) = 0;
-            virtual void             OnSetValue(int i) throw (Exception)  = 0;
+            virtual void             OnSetValue(int i) LS_THROWS(Exception) = 0;
         protected:
             int iVal;
             void InitWithDefault();
@@ -845,7 +845,7 @@ namespace LinuxSampler {
     class DeviceCreationParameterFloat : public DeviceCreationParameter {
         public:
             DeviceCreationParameterFloat(float fVal = 0.0);
-            DeviceCreationParameterFloat(String val) throw (Exception);
+            DeviceCreationParameterFloat(String val) LS_THROWS(Exception);
             virtual String Type() OVERRIDE;
             virtual bool   Multiplicity() OVERRIDE;
             virtual optional<String> Default(std::map<String,String> Parameters) OVERRIDE;
@@ -853,16 +853,16 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax(std::map<String,String> Parameters) OVERRIDE;
             virtual optional<String> Possibilities(std::map<String,String> Parameters) OVERRIDE;
             virtual String Value() OVERRIDE;
-            virtual void   SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void   SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             virtual float ValueAsFloat();
-            virtual void  SetValue(float f) throw (Exception);
+            virtual void  SetValue(float f) LS_THROWS(Exception);
 
             virtual optional<float>    DefaultAsFloat(std::map<String,String> Parameters)  = 0;
             virtual optional<float>    RangeMinAsFloat(std::map<String,String> Parameters) = 0;
             virtual optional<float>    RangeMaxAsFloat(std::map<String,String> Parameters) = 0;
             virtual std::vector<float> PossibilitiesAsFloat(std::map<String,String> Parameters) = 0;
-            virtual void OnSetValue(float f) throw (Exception)  = 0;
+            virtual void OnSetValue(float f) LS_THROWS(Exception) = 0;
         protected:
             float fVal;
             void InitWithDefault();
@@ -892,14 +892,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax(std::map<String,String> Parameters) OVERRIDE;
             virtual optional<String> Possibilities(std::map<String,String> Parameters) OVERRIDE;
             virtual String Value() OVERRIDE;
-            virtual void   SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void   SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             virtual String ValueAsString();
-            virtual void   SetValueAsString(String s) throw (Exception);
+            virtual void   SetValueAsString(String s) LS_THROWS(Exception);
 
             virtual optional<String>    DefaultAsString(std::map<String,String> Parameters) = 0;
             virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) = 0;
-            virtual void OnSetValue(String s) throw (Exception) = 0;
+            virtual void OnSetValue(String s) LS_THROWS(Exception) = 0;
         protected:
             String sVal;
             void InitWithDefault();
@@ -923,7 +923,7 @@ namespace LinuxSampler {
         public:
             DeviceCreationParameterStrings();
             DeviceCreationParameterStrings(std::vector<String> sVals);
-            DeviceCreationParameterStrings(String val) throw (Exception);
+            DeviceCreationParameterStrings(String val) LS_THROWS(Exception);
             virtual ~DeviceCreationParameterStrings(){}
             virtual String Type() OVERRIDE;
             virtual bool   Multiplicity() OVERRIDE;
@@ -932,14 +932,14 @@ namespace LinuxSampler {
             virtual optional<String> RangeMax(std::map<String,String> Parameters) OVERRIDE;
             virtual optional<String> Possibilities(std::map<String,String> Parameters) OVERRIDE;
             virtual String Value() OVERRIDE;
-            virtual void   SetValue(String val) throw (Exception) OVERRIDE;
+            virtual void   SetValue(String val) LS_THROWS(Exception) OVERRIDE;
 
             virtual std::vector<String> ValueAsStrings();
-            virtual void                SetValue(std::vector<String> vS) throw (Exception);
+            virtual void                SetValue(std::vector<String> vS) LS_THROWS(Exception);
 
             virtual std::vector<String> DefaultAsStrings(std::map<String,String> Parameters) = 0;
             virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) = 0;
-            virtual void OnSetValue(std::vector<String> vS) throw (Exception) = 0;
+            virtual void OnSetValue(std::vector<String> vS) LS_THROWS(Exception) = 0;
         protected:
             std::vector<String> sVals;
             void InitWithDefault();

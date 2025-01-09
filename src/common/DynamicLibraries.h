@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #ifndef LS_DYNAMIC_LIBRARIES_H
@@ -38,7 +38,7 @@ typedef void DynamicLibrariesSearchCallbackFunction(
  * @throws Exception - if supplied directory cannot be opened
  * @returns amount of DLLs loaded successfully
  */
-int DynamicLibrariesSearch(String dir, String funct, DynamicLibrariesSearchCallbackFunction* pCallback, void* pCustom = NULL) throw (Exception);
+int DynamicLibrariesSearch(String dir, String funct, DynamicLibrariesSearchCallbackFunction* pCallback, void* pCustom = NULL) LS_THROWS(Exception);
 
 /**
  * Load the DLL given by @a filename . A DLL can be opened multiple times. A

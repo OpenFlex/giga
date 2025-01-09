@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2020 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2012-2017 Andreas Persson                               *
  *                                                                         *
@@ -85,7 +85,7 @@ namespace LinuxSampler {
             virtual int     InstrumentStatus() OVERRIDE;
             virtual Engine* GetEngine() OVERRIDE;
             virtual String  EngineName() OVERRIDE;
-            virtual FxSend* AddFxSend(uint8_t MidiCtrl, String Name = "") throw (Exception) OVERRIDE;
+            virtual FxSend* AddFxSend(uint8_t MidiCtrl, String Name = "") LS_THROWS(Exception) OVERRIDE;
             virtual FxSend* GetFxSend(uint FxSendIndex) OVERRIDE;
             virtual uint    GetFxSendCount() OVERRIDE;
             virtual void    RemoveFxSend(FxSend* pFxSend) OVERRIDE;

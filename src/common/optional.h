@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2019 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -70,12 +70,12 @@ namespace LinuxSampler {
                 initialized = true;
             }
 
-            const T& get() const throw (Exception) {
+            const T& get() const LS_THROWS(Exception) {
                 if (!initialized) throw Exception("optional variable not initialized");
                 return data;
             }
 
-            T& get() throw (Exception) {
+            T& get() LS_THROWS(Exception) {
                 if (!initialized) throw Exception("optional variable not initialized");
                 return data;
             }
@@ -102,15 +102,15 @@ namespace LinuxSampler {
                 return !(*this == o);
             }
 
-            const T& operator *() const throw (Exception) { return get(); }
-            T&       operator *()       throw (Exception) { return get(); }
+            const T& operator *() const LS_THROWS(Exception) { return get(); }
+            T&       operator *()       LS_THROWS(Exception) { return get(); }
 
-            const T* operator ->() const throw (Exception) {
+            const T* operator ->() const LS_THROWS(Exception) {
                 if (!initialized) throw Exception("optional variable not initialized");
                 return &data;
             }
 
-            T* operator ->() throw (Exception) {
+            T* operator ->() LS_THROWS(Exception) {
                 if (!initialized) throw Exception("optional variable not initialized");
                 return &data;
             }

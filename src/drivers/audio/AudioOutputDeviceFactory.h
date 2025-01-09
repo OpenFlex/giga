@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2014 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -78,20 +78,20 @@ namespace LinuxSampler {
                   }
           };
 
-          static AudioOutputDevice*                        Create(String DriverName, std::map<String,String> Parameters) throw (Exception);
-          static void                                      Destroy(AudioOutputDevice* pDevice) throw (Exception);
+          static AudioOutputDevice*                        Create(String DriverName, std::map<String,String> Parameters) LS_THROWS(Exception);
+          static void                                      Destroy(AudioOutputDevice* pDevice) LS_THROWS(Exception);
           static std::vector<String>                       AvailableDrivers();
           static String                                    AvailableDriversAsString();
-          static std::map<String,DeviceCreationParameter*> GetAvailableDriverParameters(String DriverName) throw (Exception);
-          static DeviceCreationParameter*                  GetDriverParameter(String DriverName, String ParameterName) throw (Exception);
-          static String                                    GetDriverDescription(String DriverName) throw (Exception);
-          static String                                    GetDriverVersion(String DriverName) throw (Exception);
+          static std::map<String,DeviceCreationParameter*> GetAvailableDriverParameters(String DriverName) LS_THROWS(Exception);
+          static DeviceCreationParameter*                  GetDriverParameter(String DriverName, String ParameterName) LS_THROWS(Exception);
+          static String                                    GetDriverDescription(String DriverName) LS_THROWS(Exception);
+          static String                                    GetDriverVersion(String DriverName) LS_THROWS(Exception);
           static void                                      Unregister(String DriverName);
           static std::map<uint, AudioOutputDevice*>        Devices();
 
       protected:
-          static AudioOutputDevice*                        CreatePrivate(String DriverName, std::map<String,String> Parameters) throw (Exception);
-          static void                                      DestroyPrivate(AudioOutputDevice* pDevice) throw (Exception);
+          static AudioOutputDevice*                        CreatePrivate(String DriverName, std::map<String,String> Parameters) LS_THROWS(Exception);
+          static void                                      DestroyPrivate(AudioOutputDevice* pDevice) LS_THROWS(Exception);
           friend class Plugin; // host plugin base class (e.g. for VST, AU, DSSI, LV2)
 
       public: /* FIXME: fields below should be protected, causes errors on gcc 2.95 though */

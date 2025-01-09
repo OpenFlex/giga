@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -118,7 +118,7 @@ namespace LinuxSampler {
             virtual String  EngineName() = 0;
 
             // effect routing
-            virtual FxSend* AddFxSend(uint8_t MidiCtrl, String Name = "") throw (Exception) = 0;
+            virtual FxSend* AddFxSend(uint8_t MidiCtrl, String Name = "") LS_THROWS(Exception) = 0;
             virtual FxSend* GetFxSend(uint FxSendIndex) = 0;
             virtual uint    GetFxSendCount() = 0;
             virtual void    RemoveFxSend(FxSend* pFxSend) = 0;
@@ -135,7 +135,7 @@ namespace LinuxSampler {
              * @throws Exception - if state does not contain valid
              * value.
              */
-            void SetMute(int state) throw (Exception);
+            void SetMute(int state) LS_THROWS(Exception);
 
             /**
              * Determines whether this channel is muted.
@@ -228,7 +228,7 @@ namespace LinuxSampler {
              * @see UsesNoMidiInstrumentMap()
              * @see UsesDefaultMidiInstrumentMap()
              */
-            int GetMidiInstrumentMap() throw (Exception);
+            int GetMidiInstrumentMap() LS_THROWS(Exception);
 
             /**
              * Let this EngineChannel use no MIDI instrument map at all,
@@ -257,7 +257,7 @@ namespace LinuxSampler {
              *
              * @throws Exception - in case given map does not exist
              */
-            void SetMidiInstrumentMap(int MidiMap) throw (Exception);
+            void SetMidiInstrumentMap(int MidiMap) LS_THROWS(Exception);
 
             /**
              * Set MIDI Registered Parameter Number (RPN)

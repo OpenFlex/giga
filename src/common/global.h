@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -83,6 +83,18 @@ typedef unsigned int uint;
 #else
 # define OVERRIDE
 # define FINAL
+#endif
+
+// So called 'dynamic exception specifiers' were deprecated in C++11 and
+// removed without replacement in C++17. Instead of wiping them completely
+// from the code base, they were replaced by using this macro, which in
+// turn resolves to nothing for now.
+//
+// This preserves the chance that we might bring them back with very little
+// work in case a replacement is re-introduced in a future version of the
+// C++ standard.
+#ifndef LS_THROWS
+# define LS_THROWS(...)
 #endif
 
 #endif // __LS_GLOBAL_H__

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 - 2016 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #include "LadspaEffect.h"
@@ -75,7 +75,7 @@ public:
 ////////////////////////////////////////////////////////////////////////////
 // class 'LadspaEffect'
 
-LadspaEffect::LadspaEffect(EffectInfo* pInfo) throw (Exception) : Effect() {
+LadspaEffect::LadspaEffect(EffectInfo* pInfo) LS_THROWS(Exception) : Effect() {
     this->pInfo = dynamic_cast<LadspaEffectInfo*>(pInfo);
     if (!this->pInfo)
         throw Exception("Effect key does not represent a LADSPA effect");
@@ -249,7 +249,7 @@ void LadspaEffect::RenderAudio(uint Samples) {
     pDescriptor->run(hEffect, Samples);
 }
 
-void LadspaEffect::InitEffect(AudioOutputDevice* pDevice) throw (Exception) {
+void LadspaEffect::InitEffect(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
     this->pDevice = pDevice;
 
     const int iInChannels = (int) _getPortCountByType(

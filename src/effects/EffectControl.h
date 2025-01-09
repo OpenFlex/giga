@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #ifndef LS_EFFECTCONTROL_H
@@ -29,7 +29,7 @@ public:
 
     EffectControl();
     virtual ~EffectControl();
-    virtual void SetValue(float val) throw (Exception);
+    virtual void SetValue(float val) LS_THROWS(Exception);
     virtual float& Value();
     Type_t Type() const;
     String TypeAsString() const;

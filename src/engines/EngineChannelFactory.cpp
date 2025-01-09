@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005 - 2013 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -109,7 +109,7 @@ namespace LinuxSampler {
     // all currently existing engine channel instances
     static std::set<LinuxSampler::EngineChannel*> engineChannels;
 
-    LinuxSampler::EngineChannel* EngineChannelFactory::Create(String EngineType) throw (Exception) {
+    LinuxSampler::EngineChannel* EngineChannelFactory::Create(String EngineType) LS_THROWS(Exception) {
         LinuxSampler::EngineChannel* pEngineChannel;
         if (!strcasecmp(EngineType.c_str(),"GigEngine") || !strcasecmp(EngineType.c_str(),"gig")) {
             pEngineChannel = new gig::EngineChannel;

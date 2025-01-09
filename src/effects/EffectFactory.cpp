@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 - 2016 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #include "EffectFactory.h"
@@ -138,7 +138,7 @@ EffectInfo* EffectFactory::GetEffectInfo(String effectSystem, String module, Str
     return NULL;
 }
 
-Effect* EffectFactory::Create(EffectInfo* pEffectInfo) throw (Exception) {
+Effect* EffectFactory::Create(EffectInfo* pEffectInfo) LS_THROWS(Exception) {
     Effect* pEffect = NULL;
     try {
         if (pEffectInfo->EffectSystem() == "LADSPA") {
@@ -171,7 +171,7 @@ Effect* EffectFactory::Create(EffectInfo* pEffectInfo) throw (Exception) {
     return pEffect;
 }
 
-void EffectFactory::Destroy(Effect* pEffect) throw (Exception) {
+void EffectFactory::Destroy(Effect* pEffect) LS_THROWS(Exception) {
     // check if effect is still in use
     if (pEffect->Parent())
         throw Exception("effect still in use");

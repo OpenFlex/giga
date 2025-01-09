@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2022 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -67,7 +67,7 @@ namespace LinuxSampler {
         }
     }
 
-    void SamplerChannel::SetEngineType(String EngineType) throw (Exception) {
+    void SamplerChannel::SetEngineType(String EngineType) LS_THROWS(Exception) {
         dmsg(2,("SamplerChannel: Assigning engine type..."));
 
         if (pEngineChannel) {
@@ -129,7 +129,7 @@ namespace LinuxSampler {
         dmsg(2,("OK\n"));
     }
 
-    void SamplerChannel::SetAudioOutputDevice(AudioOutputDevice* pDevice) throw (Exception) {
+    void SamplerChannel::SetAudioOutputDevice(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
         if(pAudioOutputDevice == pDevice) return;
 
         // disconnect old device
@@ -155,7 +155,7 @@ namespace LinuxSampler {
         }
     }
 
-    void SamplerChannel::Connect(MidiInputPort* pPort) throw (Exception) {
+    void SamplerChannel::Connect(MidiInputPort* pPort) LS_THROWS(Exception) {
         if (!pPort) throw Exception("No MIDI input port provided");
 
         // prevent attempts to connect non-autonomous MIDI ports
@@ -182,7 +182,7 @@ namespace LinuxSampler {
         }
     }
 
-    void SamplerChannel::Disconnect(MidiInputPort* pPort) throw (Exception) {
+    void SamplerChannel::Disconnect(MidiInputPort* pPort) LS_THROWS(Exception) {
         if (!pPort) return;
 
         // prevent attempts to alter channels with non-autonomous devices
@@ -207,7 +207,7 @@ namespace LinuxSampler {
         }
     }
 
-    void SamplerChannel::DisconnectAllMidiInputPorts() throw (Exception) {
+    void SamplerChannel::DisconnectAllMidiInputPorts() LS_THROWS(Exception) {
         std::vector<MidiInputPort*> vMidiPorts = GetMidiInputPorts();
         for (int i = 0; i < vMidiPorts.size(); ++i) Disconnect(vMidiPorts[i]);
     }
@@ -227,11 +227,11 @@ namespace LinuxSampler {
         return v;
     }
 
-    void SamplerChannel::SetMidiInputDevice(MidiInputDevice* pDevice) throw (Exception) {
+    void SamplerChannel::SetMidiInputDevice(MidiInputDevice* pDevice) LS_THROWS(Exception) {
        SetMidiInput(pDevice, 0, GetMidiInputChannel());
     }
 
-    void SamplerChannel::SetMidiInputPort(int MidiPort) throw (Exception) {
+    void SamplerChannel::SetMidiInputPort(int MidiPort) LS_THROWS(Exception) {
        SetMidiInput(GetMidiInputDevice(), MidiPort, GetMidiInputChannel());
     }
 
@@ -241,7 +241,7 @@ namespace LinuxSampler {
         this->midiChannel = MidiChannel;
     }
 
-    void SamplerChannel::SetMidiInput(MidiInputDevice* pDevice, int iMidiPort, midi_chan_t MidiChannel) throw (Exception) {
+    void SamplerChannel::SetMidiInput(MidiInputDevice* pDevice, int iMidiPort, midi_chan_t MidiChannel) LS_THROWS(Exception) {
         if (!pDevice) throw Exception("No MIDI input device assigned.");
 
         // apply new MIDI channel
@@ -663,7 +663,7 @@ namespace LinuxSampler {
         return EngineFactory::AvailableEngineTypes();
     }
 
-    AudioOutputDevice* Sampler::CreateAudioOutputDevice(String AudioDriver, std::map<String,String> Parameters) throw (Exception) {
+    AudioOutputDevice* Sampler::CreateAudioOutputDevice(String AudioDriver, std::map<String,String> Parameters) LS_THROWS(Exception) {
         // create new device
         AudioOutputDevice* pDevice = AudioOutputDeviceFactory::Create(AudioDriver, Parameters);
 
@@ -687,7 +687,7 @@ namespace LinuxSampler {
         return MidiInputDeviceFactory::Devices();
     }
 
-    void Sampler::DestroyAudioOutputDevice(AudioOutputDevice* pDevice) throw (Exception) {
+    void Sampler::DestroyAudioOutputDevice(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
         if (pDevice) {
             // check if there are still sampler engines connected to this device
             for (SamplerChannelMap::iterator iterChan = mSamplerChannels.begin();
@@ -700,7 +700,7 @@ namespace LinuxSampler {
         }
     }
 
-    void Sampler::DestroyAllAudioOutputDevices() throw (Exception) {
+    void Sampler::DestroyAllAudioOutputDevices() LS_THROWS(Exception) {
         /*
          * In maps iterator invalidation occurs when the iterator point
          * to the element that is being erased. So we need to copy the map
@@ -718,7 +718,7 @@ namespace LinuxSampler {
         }
     }
 
-    void Sampler::DestroyMidiInputDevice(MidiInputDevice* pDevice) throw (Exception) {
+    void Sampler::DestroyMidiInputDevice(MidiInputDevice* pDevice) LS_THROWS(Exception) {
         if (pDevice) {
             // check if there are still sampler engines connected to this device
             for (SamplerChannelMap::iterator iterChan = mSamplerChannels.begin();
@@ -736,7 +736,7 @@ namespace LinuxSampler {
         }
     }
 
-    void Sampler::DestroyAllMidiInputDevices() throw (Exception) {
+    void Sampler::DestroyAllMidiInputDevices() LS_THROWS(Exception) {
         /*
          * In maps iterator invalidation occurs when the iterator point
          * to the element that is being erased. So we need to copy the map
@@ -754,7 +754,7 @@ namespace LinuxSampler {
         }
     }
 
-    MidiInputDevice* Sampler::CreateMidiInputDevice(String MidiDriver, std::map<String,String> Parameters) throw (Exception) {
+    MidiInputDevice* Sampler::CreateMidiInputDevice(String MidiDriver, std::map<String,String> Parameters) LS_THROWS(Exception) {
         // create new device
         MidiInputDevice* pDevice = MidiInputDeviceFactory::Create(MidiDriver, Parameters, this);
 
@@ -793,7 +793,7 @@ namespace LinuxSampler {
         return GLOBAL_MAX_STREAMS; // see common/global_private.cpp
     }
 
-    void Sampler::SetGlobalMaxVoices(int n) throw (Exception) {
+    void Sampler::SetGlobalMaxVoices(int n) LS_THROWS(Exception) {
         if (n < 1) throw Exception("Maximum voices may not be less than 1");
         GLOBAL_MAX_VOICES = n; // see common/global_private.cpp
         const std::set<Engine*>& engines = EngineFactory::EngineInstances();
@@ -806,7 +806,7 @@ namespace LinuxSampler {
         }
     }
 
-    void Sampler::SetGlobalMaxStreams(int n) throw (Exception) {
+    void Sampler::SetGlobalMaxStreams(int n) LS_THROWS(Exception) {
         if (n < 0) throw Exception("Maximum disk streams may not be negative");
         GLOBAL_MAX_STREAMS = n; // see common/global_private.cpp
         const std::set<Engine*>& engines = EngineFactory::EngineInstances();

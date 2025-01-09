@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -3053,7 +3053,7 @@ String LSCPServer::RemoveSendEffectChain(int iAudioOutputDevice, int iSendEffect
     return result.Produce();
 }
 
-static EffectChain* _getSendEffectChain(Sampler* pSampler, int iAudioOutputDevice, int iSendEffectChain) throw (Exception) {
+static EffectChain* _getSendEffectChain(Sampler* pSampler, int iAudioOutputDevice, int iSendEffectChain) LS_THROWS(Exception) {
     std::map<uint,AudioOutputDevice*> devices = pSampler->GetAudioOutputDevices();
     if (!devices.count(iAudioOutputDevice))
         throw Exception(

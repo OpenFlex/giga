@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2022 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -99,8 +99,8 @@ namespace LinuxSampler {
             }
         };
 
-        static InstrumentEditor*   Create(String InstrumentEditorName) throw (Exception);
-        static void                Destroy(InstrumentEditor* pInstrumentEditor) throw (Exception);
+        static InstrumentEditor*   Create(String InstrumentEditorName) LS_THROWS(Exception);
+        static void                Destroy(InstrumentEditor* pInstrumentEditor) LS_THROWS(Exception);
         static std::vector<String> PluginDirs();
         static String              PluginDirsAsString();
         static std::vector<String> AvailableEditors();

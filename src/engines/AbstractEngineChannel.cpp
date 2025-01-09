@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2012-2017 Andreas Persson                               *
  *                                                                         *
@@ -1047,7 +1047,7 @@ namespace LinuxSampler {
         return itChild;
     }
 
-    FxSend* AbstractEngineChannel::AddFxSend(uint8_t MidiCtrl, String Name) throw (Exception) {
+    FxSend* AbstractEngineChannel::AddFxSend(uint8_t MidiCtrl, String Name) LS_THROWS(Exception) {
         if (pEngine) pEngine->DisableAndLock();
         FxSend* pFxSend = new FxSend(this, MidiCtrl, Name);
         if (fxSends.empty()) {

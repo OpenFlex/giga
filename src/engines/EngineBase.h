@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2021 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2012-2017 Andreas Persson                               *
  *                                                                         *
@@ -254,7 +254,7 @@ namespace LinuxSampler {
                 return (int) pVoicePool->poolSize();
             }
 
-            virtual void SetMaxVoices(int iVoices) throw (Exception) OVERRIDE {
+            virtual void SetMaxVoices(int iVoices) LS_THROWS(Exception) OVERRIDE {
                 if (iVoices < 1)
                     throw Exception("Maximum voices for an engine cannot be set lower than 1");
 
@@ -313,7 +313,7 @@ namespace LinuxSampler {
             virtual uint DiskStreamCountMax() OVERRIDE { return (pDiskThread) ? pDiskThread->ActiveStreamCountMax : 0; }
             virtual int  MaxDiskStreams() OVERRIDE { return iMaxDiskStreams; }
 
-            virtual void SetMaxDiskStreams(int iStreams) throw (Exception) OVERRIDE {
+            virtual void SetMaxDiskStreams(int iStreams) LS_THROWS(Exception) OVERRIDE {
                 if (iStreams < 0)
                     throw Exception("Maximum disk streams for an engine cannot be set lower than 0");
 

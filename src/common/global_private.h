@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -96,14 +96,14 @@ template<class T> inline String ToString(T o) {
 	return ss.str();
 }
 
-inline int ToInt(const std::string& s) throw(LinuxSampler::Exception) {
+inline int ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
     int i;
     std::istringstream iss(s);
     if(!(iss >> i)) throw LinuxSampler::Exception("Not an integer");
     return i;
 }
 
-inline float ToFloat(const std::string& s) throw(LinuxSampler::Exception) {
+inline float ToFloat(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
     float i;
     std::istringstream iss(s);
     if(!(iss >> i)) throw LinuxSampler::Exception("Not a floating-point number");

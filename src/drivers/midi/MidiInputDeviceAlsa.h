@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -51,8 +51,8 @@ namespace LinuxSampler {
                      */
                     class ParameterName : public MidiInputPort::ParameterName {
                         public:
-                            ParameterName(MidiInputPort* pPort) throw (Exception);
-                            virtual void OnSetValue(String s) throw (Exception) OVERRIDE;
+                            ParameterName(MidiInputPort* pPort) LS_THROWS(Exception);
+                            virtual void OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                     };
 
                     /** MIDI Port Parameter 'ALSA_SEQ_BINDINGS'
@@ -65,7 +65,7 @@ namespace LinuxSampler {
                             virtual String Description() OVERRIDE;
                             virtual bool Fix() OVERRIDE;
                             virtual std::vector<String> PossibilitiesAsString() OVERRIDE;
-                            virtual void OnSetValue(std::vector<String> vS) throw (Exception) OVERRIDE;
+                            virtual void OnSetValue(std::vector<String> vS) LS_THROWS(Exception) OVERRIDE;
                         protected:
                             MidiInputPortAlsa* pPort;
                     };
@@ -88,7 +88,7 @@ namespace LinuxSampler {
                 protected:
                     std::vector<snd_seq_port_subscribe_t*> subscriptions;
 
-                    MidiInputPortAlsa(MidiInputDeviceAlsa* pDevice) throw (MidiInputException);
+                    MidiInputPortAlsa(MidiInputDeviceAlsa* pDevice) LS_THROWS(MidiInputException);
                     ~MidiInputPortAlsa();
                     friend class MidiInputDeviceAlsa;
                 private:
@@ -114,7 +114,7 @@ namespace LinuxSampler {
                     virtual std::map<String,DeviceCreationParameter*> DependsAsParameters() OVERRIDE;
                     virtual std::vector<String> PossibilitiesAsString(std::map<String,String> Parameters) OVERRIDE;
                     virtual optional<String>    DefaultAsString(std::map<String,String> Parameters) OVERRIDE;
-                    virtual void                OnSetValue(String s) throw (Exception) OVERRIDE;
+                    virtual void                OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                     static String Name();
             };
 

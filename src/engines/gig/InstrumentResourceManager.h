@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2017 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -75,9 +75,9 @@ namespace LinuxSampler { namespace gig {
             virtual String GetInstrumentName(instrument_id_t ID) OVERRIDE;
             virtual String GetInstrumentDataStructureName(instrument_id_t ID) OVERRIDE;
             virtual String GetInstrumentDataStructureVersion(instrument_id_t ID) OVERRIDE;
-            virtual InstrumentEditor* LaunchInstrumentEditor(LinuxSampler::EngineChannel* pEngineChannel, instrument_id_t ID, void* pUserData = NULL) throw (InstrumentManagerException) OVERRIDE;
-            virtual std::vector<instrument_id_t> GetInstrumentFileContent(String File) throw (InstrumentManagerException) OVERRIDE;
-            virtual instrument_info_t GetInstrumentInfo(instrument_id_t ID) throw (InstrumentManagerException) OVERRIDE;
+            virtual InstrumentEditor* LaunchInstrumentEditor(LinuxSampler::EngineChannel* pEngineChannel, instrument_id_t ID, void* pUserData = NULL) LS_THROWS(InstrumentManagerException) OVERRIDE;
+            virtual std::vector<instrument_id_t> GetInstrumentFileContent(String File) LS_THROWS(InstrumentManagerException) OVERRIDE;
+            virtual instrument_info_t GetInstrumentInfo(instrument_id_t ID) LS_THROWS(InstrumentManagerException) OVERRIDE;
 
             // implementation of derived abstract methods from 'InstrumentEditorListener'
             virtual void OnInstrumentEditorQuit(InstrumentEditor* pSender) OVERRIDE;

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 Christian Schoenebeck
+    Copyright (C) 2010 - 2025 Christian Schoenebeck
 */
 
 #include "EffectControl.h"
@@ -14,7 +14,7 @@ EffectControl::EffectControl() {
 EffectControl::~EffectControl() {
 }
 
-void EffectControl::SetValue(float val) throw (Exception) {
+void EffectControl::SetValue(float val) LS_THROWS(Exception) {
     if (minValue && val < *minValue)
         throw Exception("Effect control value smaller than minimum allowed value");
     if (maxValue && val > *maxValue)

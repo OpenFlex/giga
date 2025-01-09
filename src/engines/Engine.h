@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2013 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -53,12 +53,12 @@ namespace LinuxSampler {
             virtual uint   VoiceCount() = 0;
             virtual uint   VoiceCountMax() = 0;
             virtual int    MaxVoices() = 0;
-            virtual void   SetMaxVoices(int iVoices) throw (Exception) = 0;
+            virtual void   SetMaxVoices(int iVoices) LS_THROWS(Exception) = 0;
             virtual bool   DiskStreamSupported() = 0;
             virtual uint   DiskStreamCount() = 0;
             virtual uint   DiskStreamCountMax() = 0;
             virtual int    MaxDiskStreams() = 0;
-            virtual void   SetMaxDiskStreams(int iStreams) throw (Exception) = 0;
+            virtual void   SetMaxDiskStreams(int iStreams) LS_THROWS(Exception) = 0;
             virtual String DiskStreamBufferFillBytes() = 0;
             virtual String DiskStreamBufferFillPercentage() = 0;
             virtual String Description() = 0;

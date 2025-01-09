@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2014 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -57,7 +57,7 @@ namespace LinuxSampler {
                     virtual String Description() OVERRIDE;
                     virtual bool   Fix() OVERRIDE;
                     virtual std::vector<String> PossibilitiesAsString() OVERRIDE;
-                    virtual void OnSetValue(String s) throw (Exception) OVERRIDE;
+                    virtual void OnSetValue(String s) LS_THROWS(Exception) OVERRIDE;
                 protected:
                     MidiInputPort* pPort;
             };

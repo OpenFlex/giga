@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -98,7 +98,7 @@ namespace LinuxSampler {
         return (index == 0) ? InstrumentFileName() : "";
     }
 
-    void EngineChannel::SetMute(int state) throw (Exception) {
+    void EngineChannel::SetMute(int state) LS_THROWS(Exception) {
         if (p->iMute == state) return;
         if (state < -1 || state > 1)
             throw Exception("Invalid Mute state: " + ToString(state));
@@ -188,7 +188,7 @@ namespace LinuxSampler {
         return (p->iMidiInstrumentMap == DEFAULT_MIDI_INSTRUMENT_MAP);
     }
 
-    int EngineChannel::GetMidiInstrumentMap() throw (Exception) {
+    int EngineChannel::GetMidiInstrumentMap() LS_THROWS(Exception) {
         if (UsesNoMidiInstrumentMap())
             throw Exception("EngineChannel is using no MIDI instrument map");
         if (UsesDefaultMidiInstrumentMap())
@@ -215,7 +215,7 @@ namespace LinuxSampler {
         StatusChanged(true);
     }
 
-    void EngineChannel::SetMidiInstrumentMap(int MidiMap) throw (Exception) {
+    void EngineChannel::SetMidiInstrumentMap(int MidiMap) LS_THROWS(Exception) {
         if (p->iMidiInstrumentMap == MidiMap) return;
 
         // check if given map actually exists in the MIDI instrument mapper

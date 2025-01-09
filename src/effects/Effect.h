@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2008, 2010, 2013 Christian Schoenebeck                  *
+ *   Copyright (C) 2008 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -74,7 +74,7 @@ public:
      * @param pDevice - audio output device which is going to play the signal
      * @throws Exception - if effect could not be initialized successfully
      */
-    virtual void InitEffect(AudioOutputDevice* pDevice) throw (Exception);
+    virtual void InitEffect(AudioOutputDevice* pDevice) LS_THROWS(Exception);
 
     /**
      * Constructor, initializes variables.

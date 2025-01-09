@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2014 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -55,7 +55,7 @@ namespace LinuxSampler {
              * @throws Exception - if \a EngineType is invalid
              * @see Sampler::AvailableEngineTypes()
              */
-            void SetEngineType(String EngineType) throw (Exception);
+            void SetEngineType(String EngineType) LS_THROWS(Exception);
 
             /**
              * Connect this sampler channel to an audio output device, that
@@ -69,7 +69,7 @@ namespace LinuxSampler {
              *                   host plugin (e.g. VST, AU, DSSI, LV2) which
              *                   don't allow to change the audio output device
              */
-            void SetAudioOutputDevice(AudioOutputDevice* pDevice) throw (Exception);
+            void SetAudioOutputDevice(AudioOutputDevice* pDevice) LS_THROWS(Exception);
 
             /**
              * Connect the given MIDIInputPort to this SamplerChannel. The
@@ -85,7 +85,7 @@ namespace LinuxSampler {
              *                   don't allow to change the MIDI port or even
              *                   device
              */
-            void Connect(MidiInputPort* pPort) throw (Exception);
+            void Connect(MidiInputPort* pPort) LS_THROWS(Exception);
 
             /**
              * Disconnects the given MidiInputPort from this SamplerChannel.
@@ -100,7 +100,7 @@ namespace LinuxSampler {
              *                   don't allow to change the MIDI port or even
              *                   device
              */
-            void Disconnect(MidiInputPort* pPort) throw (Exception);
+            void Disconnect(MidiInputPort* pPort) LS_THROWS(Exception);
 
             /**
              * Disconnects all MIDI input ports currently connected with this
@@ -112,7 +112,7 @@ namespace LinuxSampler {
              *                   don't allow to change the MIDI port or even
              *                   device
              */
-            void DisconnectAllMidiInputPorts() throw (Exception);
+            void DisconnectAllMidiInputPorts() LS_THROWS(Exception);
 
             /**
              * Returns all MIDI input ports currently connected to this sampler
@@ -140,7 +140,7 @@ namespace LinuxSampler {
              *             compatibility. It is a relict from days where there
              *             was only 1 MIDI input allowed per SamplerChannel.
              */
-            void SetMidiInputDevice(MidiInputDevice *pDevice) throw (Exception) DEPRECATED_API;
+            void SetMidiInputDevice(MidiInputDevice *pDevice) LS_THROWS(Exception) DEPRECATED_API;
 
             /**
              * Change the MIDI input port connected to this sampler channel.
@@ -166,7 +166,7 @@ namespace LinuxSampler {
              *             compatibility. It is a relict from days where there
              *             was only 1 MIDI input allowed per SamplerChannel.
              */
-            void SetMidiInputPort(int MidiPort) throw (Exception) DEPRECATED_API;
+            void SetMidiInputPort(int MidiPort) LS_THROWS(Exception) DEPRECATED_API;
 
             /**
              * Define on which MIDI channel(s) this sampler channel should
@@ -204,7 +204,7 @@ namespace LinuxSampler {
              *             compatibility. It is a relict from days where there
              *             was only 1 MIDI input allowed per sampler channel.
              */
-            void SetMidiInput(MidiInputDevice* pDevice, int iMidiPort, midi_chan_t MidiChannel = midi_chan_all) throw (Exception) DEPRECATED_API;
+            void SetMidiInput(MidiInputDevice* pDevice, int iMidiPort, midi_chan_t MidiChannel = midi_chan_all) LS_THROWS(Exception) DEPRECATED_API;
 
             /**
              * Returns the EngineChannel object that was deployed on this
@@ -475,7 +475,7 @@ namespace LinuxSampler {
              * @returns  pointer to created audio output device
              * @throws Exception  if device could not be created
              */
-            AudioOutputDevice* CreateAudioOutputDevice(String AudioDriver, std::map<String,String> Parameters) throw (Exception);
+            AudioOutputDevice* CreateAudioOutputDevice(String AudioDriver, std::map<String,String> Parameters) LS_THROWS(Exception);
 
             /**
              * Create a midi input device.
@@ -486,7 +486,7 @@ namespace LinuxSampler {
              * @returns  pointer to created midi input device
              * @throws Exception  if device could not be created
              */
-            MidiInputDevice* CreateMidiInputDevice(String MidiDriver, std::map<String,String> Parameters) throw (Exception);
+            MidiInputDevice* CreateMidiInputDevice(String MidiDriver, std::map<String,String> Parameters) LS_THROWS(Exception);
 
             /**
              * Returns the number of all created audio output devices.
@@ -515,7 +515,7 @@ namespace LinuxSampler {
              * @throws Exception  if sampler channels are still
              *                    connected to the device
              */
-            void DestroyAudioOutputDevice(AudioOutputDevice* pDevice) throw (Exception);
+            void DestroyAudioOutputDevice(AudioOutputDevice* pDevice) LS_THROWS(Exception);
 
             /**
              * Destroy all audio output devices and takes care if there
@@ -528,7 +528,7 @@ namespace LinuxSampler {
              * @throws Exception  if sampler channels are still
              *                    connected to device
              */
-            void DestroyAllAudioOutputDevices() throw (Exception);
+            void DestroyAllAudioOutputDevices() LS_THROWS(Exception);
 
             /**
              * Destroy the given MIDI input device and takes care if there
@@ -537,7 +537,7 @@ namespace LinuxSampler {
              * @throws Exception  if sampler channels are still
              *                    connected to the device
              */
-            void DestroyMidiInputDevice(MidiInputDevice* pDevice) throw (Exception);
+            void DestroyMidiInputDevice(MidiInputDevice* pDevice) LS_THROWS(Exception);
 
             /**
              * Destroy all MIDI input devices and take care if there
@@ -550,7 +550,7 @@ namespace LinuxSampler {
              * @throws Exception  if sampler channels are still
              *                    connected to device
              */
-            void DestroyAllMidiInputDevices() throw (Exception);
+            void DestroyAllMidiInputDevices() LS_THROWS(Exception);
 
              /**
              * Gets the current number of all active streams.
@@ -582,7 +582,7 @@ namespace LinuxSampler {
              *
              * @throws Exception  if \a n is invalid
              */
-            void SetGlobalMaxVoices(int n) throw (Exception);
+            void SetGlobalMaxVoices(int n) LS_THROWS(Exception);
 
             /**
              * Sets the global maximum amount limit of disk streams.
@@ -592,7 +592,7 @@ namespace LinuxSampler {
 			 *
              * @throws Exception  if \a n is invalid
              */
-            void SetGlobalMaxStreams(int n) throw (Exception);
+            void SetGlobalMaxStreams(int n) LS_THROWS(Exception);
 
             /**
              * Reset the whole sampler. Destroy all engines, sampler

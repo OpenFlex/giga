@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2015 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -187,7 +187,7 @@ namespace LinuxSampler {
              * @throws InstrumentManagerException - in case no compatible
              *         instrument editor is registered to the sampler
              */
-            virtual InstrumentEditor* LaunchInstrumentEditor(EngineChannel* pEngineChannel, instrument_id_t ID, void* pUserData = NULL) throw (InstrumentManagerException) = 0;
+            virtual InstrumentEditor* LaunchInstrumentEditor(EngineChannel* pEngineChannel, instrument_id_t ID, void* pUserData = NULL) LS_THROWS(InstrumentManagerException) = 0;
 
             /**
              * Returns a list of instrument IDs of the provided instrument
@@ -196,7 +196,7 @@ namespace LinuxSampler {
              * @throws InstrumentManagerException if the format of the
              *         provided instrument file is not supported
              */
-            virtual std::vector<instrument_id_t> GetInstrumentFileContent(String File) throw (InstrumentManagerException) = 0;
+            virtual std::vector<instrument_id_t> GetInstrumentFileContent(String File) LS_THROWS(InstrumentManagerException) = 0;
 
             /**
              * Get detailed informations about the provided instrument file.
@@ -204,7 +204,7 @@ namespace LinuxSampler {
              * @throws InstrumentManagerException if the format of the
              *         provided instrument file is not supported
              */
-            virtual instrument_info_t GetInstrumentInfo(instrument_id_t ID) throw (InstrumentManagerException) = 0;
+            virtual instrument_info_t GetInstrumentInfo(instrument_id_t ID) LS_THROWS(InstrumentManagerException) = 0;
     };
 
 }

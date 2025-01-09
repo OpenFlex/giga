@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2005-2007 Christian Schoenebeck                        *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -58,7 +58,7 @@ namespace LinuxSampler {
         return result;
     }
 
-    LinuxSampler::Engine* EngineFactory::Create(String EngineType) throw (Exception) {
+    LinuxSampler::Engine* EngineFactory::Create(String EngineType) LS_THROWS(Exception) {
         if (!strcasecmp(EngineType.c_str(),"GigEngine") || !strcasecmp(EngineType.c_str(),"gig")) {
             Engine* pEngine = new gig::Engine;
             engines.insert(pEngine);

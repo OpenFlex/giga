@@ -13,6 +13,8 @@ Version SVN trunk (?)
       (which were previously provided pre-generated in release tarballs).
     - Flex/Bison auto generated files are no longer part of the release
       tarball (and are now deleted on 'make clean').
+    - Replaced all so called C++ 'dynamic exception specifiers' by macro
+      LS_THROWS(...) which currently resolves to nothing.
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.

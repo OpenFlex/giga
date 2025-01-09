@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2016 Christian Schoenebeck
+    Copyright (C) 2010-2025 Christian Schoenebeck
 */
 
 #include "DynamicLibraries.h"
@@ -27,7 +27,7 @@ namespace LinuxSampler {
    be implemented here for the respective OS !
 */
 
-int DynamicLibrariesSearch(String dir, String funct, DynamicLibrariesSearchCallbackFunction* pCallback, void* pCustom) throw (Exception) {
+int DynamicLibrariesSearch(String dir, String funct, DynamicLibrariesSearchCallbackFunction* pCallback, void* pCustom) LS_THROWS(Exception) {
     int iLibsLoadedCount = 0;
 
     #if defined(WIN32)

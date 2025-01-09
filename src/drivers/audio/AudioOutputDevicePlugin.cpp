@@ -1,6 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2008 - 2016 Andreas Persson and Christian Schoenebeck   *
+ *   Copyright (C) 2017 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -48,7 +49,7 @@ namespace LinuxSampler {
         InitWithDefault();
     }
 
-    AudioOutputDevicePlugin::ParameterFragmentSize::ParameterFragmentSize(String s) throw (Exception) : DeviceCreationParameterInt(s) {
+    AudioOutputDevicePlugin::ParameterFragmentSize::ParameterFragmentSize(String s) LS_THROWS(Exception) : DeviceCreationParameterInt(s) {
     }
 
     String AudioOutputDevicePlugin::ParameterFragmentSize::Description() {
@@ -83,7 +84,7 @@ namespace LinuxSampler {
         return std::vector<int>();
     }
 
-    void AudioOutputDevicePlugin::ParameterFragmentSize::OnSetValue(int i) throw (Exception) {
+    void AudioOutputDevicePlugin::ParameterFragmentSize::OnSetValue(int i) LS_THROWS(Exception) {
         // not posssible, as parameter is fix
     }
 

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2013 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -69,7 +69,7 @@ namespace LinuxSampler {
                     ParameterIsMixChannel(bool b) : DeviceRuntimeParameterBool(b) {}
                     virtual String Description() OVERRIDE                        { return "Whether real channel or mixed to another channel"; }
                     virtual bool   Fix() OVERRIDE                                { return true;                                               }
-                    virtual void   OnSetValue(bool b) throw (Exception) OVERRIDE { /* cannot happen, as parameter is fix */                   }
+                    virtual void   OnSetValue(bool b) LS_THROWS(Exception) OVERRIDE { /* cannot happen, as parameter is fix */                }
             };
 
             class ParameterMixChannelDestination : public DeviceRuntimeParameterInt {
@@ -80,7 +80,7 @@ namespace LinuxSampler {
                     virtual optional<int>    RangeMinAsInt() OVERRIDE                     { return optional<int>::nothing; /*TODO: needs to be implemented */ }
                     virtual optional<int>    RangeMaxAsInt() OVERRIDE                     { return optional<int>::nothing; /*TODO: needs to be implemented */ }
                     virtual std::vector<int> PossibilitiesAsInt() OVERRIDE                { return std::vector<int>();     /*TODO: needs to be implemented */ }
-                    virtual void             OnSetValue(int i) throw (Exception) OVERRIDE { /*TODO: needs to be implemented */                                }
+                    virtual void             OnSetValue(int i) LS_THROWS(Exception) OVERRIDE { /*TODO: needs to be implemented */                             }
             };
 
             // attributes

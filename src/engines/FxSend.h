@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2010 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -70,7 +70,7 @@ namespace LinuxSampler {
              *                     given EngineChannel or @a MidiCtrl is
              *                     invalid
              */
-            FxSend(EngineChannel* pEngineChannel, uint8_t MidiCtrl, String Name = "") throw (Exception);
+            FxSend(EngineChannel* pEngineChannel, uint8_t MidiCtrl, String Name = "") LS_THROWS(Exception);
 
             /**
              * Index of the send effect chain this FX send is routed to or
@@ -100,7 +100,7 @@ namespace LinuxSampler {
              *
              * @see AudioOutputDevice::SendEffectChain()
              */
-            void SetDestinationEffect(int iChain, int iChainPos) throw (Exception);
+            void SetDestinationEffect(int iChain, int iChainPos) LS_THROWS(Exception);
 
             /**
              * @deprecated This method will be removed, use DestinationEffectChain() instead!
@@ -115,7 +115,7 @@ namespace LinuxSampler {
             /**
              * @deprecated This method will be removed, use SetDestinationEffect() instead!
              */
-            void SetDestinationMasterEffect(int iChain, int iChainPos) throw (Exception) DEPRECATED_API;
+            void SetDestinationMasterEffect(int iChain, int iChainPos) LS_THROWS(Exception) DEPRECATED_API;
 
             /**
              * Returns the audio output device's audio channel to which effect
@@ -138,7 +138,7 @@ namespace LinuxSampler {
              *                  or send effect's input channel
              * @throws Exception - in case arguments out of range
              */
-            void SetDestinationChannel(int SrcChan, int DstChan) throw (Exception);
+            void SetDestinationChannel(int SrcChan, int DstChan) LS_THROWS(Exception);
 
             /**
              * Should be called by the engine channel whenever the amount of
@@ -186,7 +186,7 @@ namespace LinuxSampler {
              * @param MidiCtrl - MIDI controller number
              * @throws Exception - if MIDI controller number is invalid
              */
-            void SetMidiController(uint8_t MidiCtrl) throw (Exception);
+            void SetMidiController(uint8_t MidiCtrl) LS_THROWS(Exception);
 
             /**
              * Returns the (optional) name of this effect send entity.

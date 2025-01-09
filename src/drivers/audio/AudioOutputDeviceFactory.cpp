@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2009 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This library is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -121,7 +121,7 @@ namespace LinuxSampler {
      *
      * @see CreatePrivate()
      */
-    AudioOutputDevice* AudioOutputDeviceFactory::Create(String DriverName, std::map<String,String> Parameters) throw (Exception) {
+    AudioOutputDevice* AudioOutputDeviceFactory::Create(String DriverName, std::map<String,String> Parameters) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName))
             throw Exception("There is no audio output driver '" + DriverName + "'.");
         if (!InnerFactories[DriverName]->isAutonomousDriver())
@@ -137,7 +137,7 @@ namespace LinuxSampler {
      * create their respective audio output devices for the sampler. Usually
      * one shouldn't call this method directly, but call Create() instead.
      */
-    AudioOutputDevice* AudioOutputDeviceFactory::CreatePrivate(String DriverName, std::map<String,String> Parameters) throw (Exception) {
+    AudioOutputDevice* AudioOutputDeviceFactory::CreatePrivate(String DriverName, std::map<String,String> Parameters) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no audio output driver '" + DriverName + "'.");
         // let's see if we need to create parameters
         std::map<String,DeviceCreationParameter*> thisDeviceParams;
@@ -196,7 +196,7 @@ namespace LinuxSampler {
         return result;
     }
 
-    std::map<String,DeviceCreationParameter*> AudioOutputDeviceFactory::GetAvailableDriverParameters(String DriverName) throw (Exception) {
+    std::map<String,DeviceCreationParameter*> AudioOutputDeviceFactory::GetAvailableDriverParameters(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no audio output driver '" + DriverName + "'.");
         std::map<String,DeviceCreationParameter*> thisDeviceParams;
         DeviceParameterFactory* pParamFactory = ParameterFactories[DriverName];
@@ -206,7 +206,7 @@ namespace LinuxSampler {
         return thisDeviceParams;
     }
 
-    DeviceCreationParameter* AudioOutputDeviceFactory::GetDriverParameter(String DriverName, String ParameterName) throw (Exception) {
+    DeviceCreationParameter* AudioOutputDeviceFactory::GetDriverParameter(String DriverName, String ParameterName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no audio output driver '" + DriverName + "'.");
         DeviceParameterFactory* pParamFactory = ParameterFactories[DriverName];
         if (pParamFactory) {
@@ -216,12 +216,12 @@ namespace LinuxSampler {
         throw Exception("Audio output driver '" + DriverName + "' does not have a parameter '" + ParameterName + "'.");
     }
 
-    String AudioOutputDeviceFactory::GetDriverDescription(String DriverName) throw (Exception) {
+    String AudioOutputDeviceFactory::GetDriverDescription(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no audio output driver '" + DriverName + "'.");
         return InnerFactories[DriverName]->Description();
     }
 
-    String AudioOutputDeviceFactory::GetDriverVersion(String DriverName) throw (Exception) {
+    String AudioOutputDeviceFactory::GetDriverVersion(String DriverName) LS_THROWS(Exception) {
         if (!InnerFactories.count(DriverName)) throw Exception("There is no audio output driver '" + DriverName + "'.");
         return InnerFactories[DriverName]->Version();
     }
@@ -250,14 +250,14 @@ namespace LinuxSampler {
      * since it also takes care whether some sampler channel is still using
      * the device, etc.
      */
-    void AudioOutputDeviceFactory::Destroy(AudioOutputDevice* pDevice) throw (Exception) {
+    void AudioOutputDeviceFactory::Destroy(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
         if (pDevice && !pDevice->isAutonomousDevice())
             throw Exception("You cannot directly destroy this '" + pDevice->Driver() + "' device!");
 
         DestroyPrivate(pDevice);
     }
 
-    void AudioOutputDeviceFactory::DestroyPrivate(AudioOutputDevice* pDevice) throw (Exception) {
+    void AudioOutputDeviceFactory::DestroyPrivate(AudioOutputDevice* pDevice) LS_THROWS(Exception) {
         AudioOutputDeviceMap::iterator iter = mAudioOutputDevices.begin();
         for (; iter != mAudioOutputDevices.end(); iter++) {
             if (iter->second == pDevice) {
