@@ -1336,6 +1336,22 @@ public:
         DataStackFrame* frame = dataStackFrame();
         //printf("stackptr %d -> %d\n", dataStackPtr, frame->previousFrame);
         dataStackPtr = frame->previousFrame;
+        //dumpDataStackFrame();
+    }
+
+    void dumpDataStackFrame() {
+        DataStackFrame* frame = (dataStackPtr >= 0) ? dataStackFrame() : NULL;
+        printf("----- Data Stack Frame -------------\n");
+        printf(" [ dataStackPtr=%d dataSize=%d ]\n", dataStackPtr, frame ? frame->dataSize : 0);
+        if (frame && frame->dataSize) {
+            const int bytesPerLine = 8;
+            for (int i = 0; i < frame->dataSize; ++i) {
+                printf(" %02x", frame->data[i] & 0xff);
+                if ((i % bytesPerLine == bytesPerLine - 1) || i == frame->dataSize - 1)
+                    printf(" <- [%d:%d]\n", i - i % bytesPerLine, i);
+            }
+        }
+        printf("------------------------------------\n");
     }
 
     inline void reset() {
