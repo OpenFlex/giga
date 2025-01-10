@@ -891,6 +891,8 @@ assignment:
             PARSE_ERR(@2, (String("Variable assignment: Variable '") + name + "' is not assignable.").c_str());
         else if (var->exprType() != $3->exprType())
             PARSE_ERR(@3, (String("Variable assignment: Variable '") + name + "' is of type " + typeStr(var->exprType()) + ", assignment is of type " + typeStr($3->exprType()) + " though.").c_str());
+        else if (isArray(var->exprType()))
+            PARSE_ERR(@2, "Variable assignment: Cannot assign entire arrays; use array subscript operator [] for assigning individual array elements instead.");
         else if (isNumber(var->exprType())) {
             NumberVariableRef numberVar = var;
             NumberExprRef expr = $3;

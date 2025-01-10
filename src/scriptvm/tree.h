@@ -454,7 +454,7 @@ class IntArrayVariable : public Variable, virtual public IntArrayExpr {
     vmint unitFactorMemPos;
 public:
     IntArrayVariable(const ArrayVarDef& decl);
-    void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
+    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
     vmint evalIntElement(vmuint i) OVERRIDE;
@@ -477,7 +477,7 @@ class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
     vmint unitFactorMemPos;
 public:
     RealArrayVariable(const ArrayVarDef& decl);
-    void assign(Expression* expr) OVERRIDE {} // ignore scalar assignment
+    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
     vmfloat evalRealElement(vmuint i) OVERRIDE;
