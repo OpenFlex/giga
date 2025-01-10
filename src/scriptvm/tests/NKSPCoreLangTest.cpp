@@ -8293,6 +8293,329 @@ end on
 )NKSP_CODE",
         .expectRealExitResult = 1.1 + 1.2 + 1.3
     });
+
+    // std unit tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+  $res := 50m
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 50,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+  $res := 51mc
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 51,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 52m
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 52,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 53mc
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 53,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 54m
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+function fnC -> $res
+  $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 54,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 55mc
+end function
+
+function fnB -> $res
+  $res := call fnA
+end function
+
+function fnC -> $res
+  $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 55,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 56.1m
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+end function
+
+function fnC -> ~res
+  ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 56.1,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 56.2mc
+end function
+
+function fnB -> ~res
+  ~res := call fnA
+end function
+
+function fnC -> ~res
+  ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 56.2,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 57m
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 57,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 58m
+end function
+
+function fnB -> %res[1]
+  %res[0] := call fnA[0]
+end function
+
+on init
+  exit(call fnB[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 58,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 59m
+end function
+
+function fnB -> %res[1]
+  %res[0] := call fnA[0]
+end function
+
+function fnC -> %res[1]
+  %res[0] := call fnB[0]
+end function
+
+on init
+  exit(call fnC[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 59,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 60mc
+end function
+
+function fnB -> %res[1]
+  %res[0] := call fnA[0]
+end function
+
+function fnC -> %res[1]
+  %res[0] := call fnB[0]
+end function
+
+on init
+  exit(call fnC[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 60,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1]
+  ?res[0] := 61.1mc
+end function
+
+function fnB -> ?res[1]
+  ?res[0] := call fnA[0]
+end function
+
+function fnC -> ?res[1]
+  ?res[0] := call fnB[0]
+end function
+
+on init
+  exit(call fnC[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 61.1,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3]
+  %res[0] := 62mc
+  %res[1] := 63mc
+  %res[2] := 64mc
+end function
+
+function fnB -> %res[3]
+  %res[0] := call fnA[0]
+  %res[1] := call fnA[1]
+  %res[2] := call fnA[2]
+end function
+
+function fnC -> %res[3]
+  %res[0] := call fnA[0]
+  %res[1] := call fnA[1]
+  %res[2] := call fnA[2]
+end function
+
+on init
+  exit(call fnC[0] + call fnC[1] + call fnC[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 62 + 63 + 64,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3]
+  ?res[0] := 63.1mc
+  ?res[1] := 64.2mc
+  ?res[2] := 65.3mc
+end function
+
+function fnB -> ?res[3]
+  ?res[0] := call fnA[0]
+  ?res[1] := call fnA[1]
+  ?res[2] := call fnA[2]
+end function
+
+function fnC -> ?res[3]
+  ?res[0] := call fnA[0]
+  ?res[1] := call fnA[1]
+  ?res[2] := call fnA[2]
+end function
+
+on init
+  exit(call fnC[0] + call fnC[1] + call fnC[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 63.1 + 64.2 + 65.3,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
 }
 
 static void testBuiltInMaxFunction() {
