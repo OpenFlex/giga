@@ -7908,6 +7908,32 @@ end on
         .expectIntExitResult = 11 + 12
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 1
+end function
+
+on init
+  call fnA := 2
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 2
+end function
+
+on init
+  (call fnA) := 3
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
     // user-functions with real return value ...
 
     runScript({
@@ -8054,6 +8080,32 @@ end on
         .expectRealExitResult = 3.9 + 1.0
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 1.0
+end function
+
+on init
+  call fnA := 2.0
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res
+  ~res := 1.1
+end function
+
+on init
+  (call fnA) := 2.1
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
     // user-functions with int array return value ...
 
     runScript({
@@ -8193,6 +8245,32 @@ end on
         .expectIntExitResult = 21 + 22 + 23
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 25
+end function
+
+on init
+  call fnA[0] := 1
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1]
+  %res[0] := 26
+end function
+
+on init
+  call fnA := 2
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
     // user-functions with real array return value ...
 
     runScript({
@@ -8292,6 +8370,32 @@ on init
 end on
 )NKSP_CODE",
         .expectRealExitResult = 1.1 + 1.2 + 1.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1]
+  ?res[0] := 25.1
+end function
+
+on init
+  call fnA[0] := 1.0
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1]
+  ?res[0] := 25.2
+end function
+
+on init
+  call fnA := 1.1
+end on
+)NKSP_CODE",
+        .expectParseError = true // illegal assignment to function call
     });
 
     // std unit tests ...
