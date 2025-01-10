@@ -15,6 +15,7 @@ Version SVN trunk (?)
       tarball (and are now deleted on 'make clean').
     - Replaced all so called C++ 'dynamic exception specifiers' by macro
       LS_THROWS(...) which currently resolves to nothing.
+    - Make: add 'make check' rule which compiles and runs all test cases.
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.

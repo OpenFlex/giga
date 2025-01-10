@@ -18,3 +18,9 @@ linuxsamplertest_SOURCES = \
 	LSCPTest.cpp LSCPTest.h
 linuxsamplertest_LDFLAGS = $(coremidi_ldflags)
 linuxsamplertest_LDADD = $(top_builddir)/src/liblinuxsampler.la -lcppunit
+
+check: linuxsamplertest
+	@echo
+	@echo '********** RUNNING LINUXAMPLER TESTS **********'
+	@echo
+	./linuxsamplertest

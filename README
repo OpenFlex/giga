@@ -110,8 +110,6 @@ Test Cases
 
     o Make sure cppunit is installed on your system.
 
-    o Run 'make tests' from the toplevel source directory to compile the
-      test cases.
-
-    o Run the test cases with 'src/testcases/linuxsamplertest'.
+    o Run 'make check' from the toplevel source directory to compile and
+      run all test cases.
 
