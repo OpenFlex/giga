@@ -71,7 +71,7 @@
 
 #define TEST_PRINT_OPTIONAL_STRING_EXPECTATION(e) \
     printf(#e ": %s\n", \
-           (opt.e) ? ("'" + *opt.e + "'").c_str() : "Not expected"); \
+           (opt.e) ? ("\"" + *opt.e + "\"").c_str() : "Not expected"); \
 
 #define TEST_PRINT_VECTOR_EXPECTATION_CONV(e,conv) \
     if (opt.e.empty()) { \
