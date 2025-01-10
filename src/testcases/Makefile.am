@@ -12,6 +12,7 @@ linuxsamplertest_SOURCES = \
 	linuxsamplertest.cpp \
 	NKSPTest.cpp NKSPTest.h \
 	PoolTest.cpp PoolTest.h \
+	RTAVLTreeTest.cpp RTAVLTreeTest.h \
 	ThreadTest.cpp ThreadTest.h \
 	MutexTest.cpp MutexTest.h \
 	ConditionTest.cpp ConditionTest.h \
