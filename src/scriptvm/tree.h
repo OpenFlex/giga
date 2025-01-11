@@ -1066,7 +1066,7 @@ typedef Ref<BitwiseAnd,Node> BitwiseAndRef;
 class Not FINAL : virtual public IntExpr {
     IntExprRef expr;
 public:
-    Not(IntExprRef expr) : Unit(VM_NO_UNIT), expr(expr) {}
+    Not(IntExprRef expr);
     vmint evalInt() OVERRIDE { return !expr->evalInt(); }
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE { return expr->isConstExpr(); }

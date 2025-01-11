@@ -69,6 +69,9 @@
 #define TEST_PRINT_OPTIONAL_EXPECTATION(e) \
     TEST_PRINT_OPTIONAL_EXPECTATION_CONV(e, std::to_string)
 
+#define TEST_PRINT_OPTIONAL_BOOL_EXPECTATION(e) \
+    TEST_PRINT_OPTIONAL_EXPECTATION_CONV(e, _boolToTrueFalseStr)
+
 #define TEST_PRINT_OPTIONAL_STRING_EXPECTATION(e) \
     printf(#e ": %s\n", \
            (opt.e) ? ("\"" + *opt.e + "\"").c_str() : "Not expected"); \
@@ -109,6 +112,10 @@ struct RunScriptOpt {
     optional<bool> expectExitResultFinal;
 };
 
+static std::string _boolToTrueFalseStr(bool b) {
+    return b ? "to be 'true'" : "to be 'false'";
+}
+
 static void printExpectations(RunScriptOpt opt) {
     TEST_PRINT_BOOL_EXPECTATION(expectParseError);
     TEST_PRINT_BOOL_EXPECTATION(expectParseWarning);
@@ -118,7 +125,7 @@ static void printExpectations(RunScriptOpt opt) {
     TEST_PRINT_BOOL_EXPECTATION_OR(expectExitResultIsReal, /* Or: */ expectRealExitResult);
     TEST_PRINT_BOOL_EXPECTATION(prohibitExitFunctionArguments);
     TEST_PRINT_OPTIONAL_EXPECTATION(expectIntExitResult);
-    TEST_PRINT_OPTIONAL_EXPECTATION(expectBoolExitResult);
+    TEST_PRINT_OPTIONAL_BOOL_EXPECTATION(expectBoolExitResult);
     TEST_PRINT_OPTIONAL_EXPECTATION(expectRealExitResult);
     TEST_PRINT_OPTIONAL_STRING_EXPECTATION(expectStringExitResult);
     TEST_PRINT_VECTOR_EXPECTATION_CONV(expectExitResultUnitPrefix, metricPrefixStr);
@@ -8562,6 +8569,32 @@ end on
 )NKSP_CODE",
         .expectRealExitResult = 3.1,
         .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someBoolFn -> $res
+  $res := 0
+end function
+
+on init
+  exit(not call someBoolFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someBoolFn -> $res
+  $res := 1
+end function
+
+on init
+  exit(not call someBoolFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
     });
 
     // std unit tests ...
