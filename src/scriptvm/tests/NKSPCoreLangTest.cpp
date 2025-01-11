@@ -8398,6 +8398,24 @@ end on
         .expectParseError = true // illegal assignment to function call
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i
+
+function nonIdempotentFn -> $res
+  inc($i)
+  $res := $i < 10
+end function
+
+on init
+  while (call nonIdempotentFn)
+  end while
+  exit($i)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 10
+    });
+
     // std unit tests ...
 
     runScript({
