@@ -8468,6 +8468,74 @@ end on
         .expectRealExitResult = 13.2
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn < call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn > call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn = call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn # call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
     // std unit tests ...
 
     runScript({

@@ -1981,6 +1981,7 @@ Relation::Relation(ExpressionRef lhs, Type type, ExpressionRef rhs) :
     Unit(VM_NO_UNIT),
     lhs(lhs), rhs(rhs), type(type)
 {
+    Expression::addInnerExpr(lhs, rhs);
 }
 
 // Equal / unequal comparison of real numbers in NKSP scripts:
