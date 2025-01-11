@@ -8889,6 +8889,46 @@ end on
 
     runScript({
         .code = R"NKSP_CODE(
+function fnA -> %res[1]
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3]
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3]
+end function
+
+on init
+  exit("-> " & call fnA[0] + call fnA[1] + call fnA[2] + 1)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 1",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
 function fnA -> ?res[3]
   ?res[0] := 63.1mc
   ?res[1] := 64.2mc
@@ -8929,6 +8969,46 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "-> 67.1mc 67.2mc 67.3mc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1]
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3]
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3]
+end function
+
+on init
+  exit("-> " & call fnA[0] + call fnA[1] + call fnA[2] + 1.7)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 1.7",
     });
 }
 

@@ -447,6 +447,7 @@ struct ArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-
     ArgsRef values;
 };
 
+//TODO: introduce common base class for IntArrayVariable and RealArrayVariable to eliminate existing code duplication
 class IntArrayVariable : public Variable, virtual public IntArrayExpr {
     ArrayList<vmint> values;
     ArrayList<vmfloat> unitFactors;
@@ -465,11 +466,13 @@ public:
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
+    void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
     void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
+//TODO: introduce common base class for IntArrayVariable and RealArrayVariable to eliminate existing code duplication
 class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
     ArrayList<vmfloat> unitFactors;
@@ -488,6 +491,7 @@ public:
     void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
+    void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
     void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };

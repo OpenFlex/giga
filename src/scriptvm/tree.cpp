@@ -1354,6 +1354,20 @@ IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
     }
 }
 
+inline static void _initUnitFactors(vmfloat* unitFactors, vmint n) {
+    //TODO: add faster implementation (w)memset()-alike
+    for (vmint i = 0; i < n; ++i)
+        unitFactors[i] = VM_NO_FACTOR;
+}
+
+void IntArrayVariable::initLocalVar() {
+    assert(isLocalVar());
+    _initUnitFactors(
+        &context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements),
+        nElements
+    );
+}
+
 LocalVarLoc IntArrayVariable::acquireLocalVarLoc() {
     return (LocalVarLoc) {
         .valueOffset      = context->acquireLocalMemPos<vmint>(nElements),
@@ -1493,6 +1507,14 @@ RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
         this->values[i] = (vmfloat) 0;
         this->unitFactors[i] = VM_NO_FACTOR;
     }
+}
+
+void RealArrayVariable::initLocalVar() {
+    assert(isLocalVar());
+    _initUnitFactors(
+        &context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements),
+        nElements
+    );
 }
 
 LocalVarLoc RealArrayVariable::acquireLocalVarLoc() {
