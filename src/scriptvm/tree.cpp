@@ -2228,6 +2228,11 @@ void BitwiseNot::dump(int level) {
     printf(")\n");
 }
 
+Final::Final(NumberExprRef expr) : Unit(expr->unitType()), expr(expr)
+{
+    Expression::addInnerExpr(expr);
+}
+
 String Final::evalCastToStr() {
     if (exprType() == REAL_EXPR)
         return ToString(evalReal());

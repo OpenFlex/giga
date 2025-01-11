@@ -8536,6 +8536,34 @@ end on
         .expectBoolExitResult = true
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function someNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(!call someNumFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someNumFn -> ~res
+  ~res := 3.1
+end function
+
+on init
+  exit(!call someNumFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.1,
+        .expectExitResultFinal = true
+    });
+
     // std unit tests ...
 
     runScript({

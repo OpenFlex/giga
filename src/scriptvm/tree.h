@@ -1092,7 +1092,7 @@ typedef Ref<BitwiseNot,Node> BitwiseNotRef;
 class Final FINAL : virtual public IntExpr, virtual public RealExpr {
     NumberExprRef expr;
 public:
-    Final(NumberExprRef expr) : Unit(expr->unitType()), expr(expr) {}
+    Final(NumberExprRef expr);
     ExprType_t exprType() const OVERRIDE { return expr->exprType(); }
     vmint evalInt() OVERRIDE { return expr->asInt()->evalInt(); }
     vmfloat evalReal() OVERRIDE { return expr->asReal()->evalReal(); }
