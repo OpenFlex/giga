@@ -22,6 +22,6 @@ linuxsamplertest_LDADD = $(top_builddir)/src/liblinuxsampler.la -lcppunit
 
 check: linuxsamplertest
 	@echo
-	@echo '********** RUNNING LINUXAMPLER TESTS **********'
+	@echo '********** RUNNING LINUXSAMPLER TESTS **********'
 	@echo
 	./linuxsamplertest
