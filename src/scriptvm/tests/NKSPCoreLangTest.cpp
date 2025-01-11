@@ -8417,6 +8417,19 @@ end on
 
     runScript({
         .code = R"NKSP_CODE(
+function intResFn -> $res
+  $res := 501m
+end function
+
+on init
+  exit("-> " & call intResFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 501m",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
 function myFn -> $res
   $res := 51mc
 end function
@@ -8428,6 +8441,19 @@ end on
         .expectIntExitResult = 51,
         .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
         .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function intResFn -> $res
+  $res := 502mc
+end function
+
+on init
+  exit("-> " & call intResFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 502mc",
     });
 
     runScript({
@@ -8535,6 +8561,32 @@ end on
         .expectRealExitResult = 56.1,
         .expectExitResultUnitPrefix = { VM_MILLI },
         .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function realResFn -> ~res
+  ~res := 560.1m
+end function
+
+on init
+  exit("-> " & call realResFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 560.1m",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function realResFn -> ~res
+  ~res := 560.2mc
+end function
+
+on init
+  exit("-> " & call realResFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 560.2mc",
     });
 
     runScript({
@@ -8694,6 +8746,21 @@ end on
 
     runScript({
         .code = R"NKSP_CODE(
+function fnA -> %res[3]
+  %res[0] := 65mc
+  %res[1] := 66mc
+  %res[2] := 67mc
+end function
+
+on init
+  exit("-> " & call fnA[0] & " " & call fnA[1] & " " & call fnA[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 65mc 66mc 67mc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
 function fnA -> ?res[3]
   ?res[0] := 63.1mc
   ?res[1] := 64.2mc
@@ -8719,6 +8786,21 @@ end on
         .expectRealExitResult = 63.1 + 64.2 + 65.3,
         .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
         .expectExitResultUnit = VM_NO_UNIT,
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3]
+  ?res[0] := 67.1mc
+  ?res[1] := 67.2mc
+  ?res[2] := 67.3mc
+end function
+
+on init
+  exit("-> " & call fnA[0] & " " & call fnA[1] & " " & call fnA[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "-> 67.1mc 67.2mc 67.3mc"
     });
 }
 

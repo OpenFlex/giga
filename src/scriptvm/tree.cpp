@@ -913,9 +913,15 @@ ExprType_t UserFunctionCall::exprType() const {
 String UserFunctionCall::evalCastToStr() {
     const ExprType_t resultType = exprType();
     if (resultType == REAL_EXPR) {
-        return ToString(evalReal()) + _unitToStr(this);
+        // temporary required here to ensure evalInt() being executed
+        // before _unitToStr(). Required for GCC and MSVC, see:
+        // http://stackoverflow.com/questions/25842902/why-stdstring-concatenation-operator-works-like-right-associative-one
+        vmfloat f = evalReal();
+        return ToString(f) + _unitToStr(this);
     } else if (resultType == INT_EXPR) {
-        return ToString(evalInt()) + _unitToStr(this);
+        // see comment about required temporary above
+        vmint i = evalInt();
+        return ToString(i) + _unitToStr(this);
     } else {
         return "";
     }
@@ -1908,6 +1914,12 @@ String Neg::evalCastToStr() {
 void Neg::dump(int level) {
     printIndents(level);
     printf("Negative Expr\n");
+}
+
+ConcatString::ConcatString(ExpressionRef lhs, ExpressionRef rhs)
+    : lhs(lhs), rhs(rhs)
+{
+    Expression::addInnerExpr(lhs, rhs);
 }
 
 String ConcatString::evalStr() {

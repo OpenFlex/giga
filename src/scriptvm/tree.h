@@ -991,7 +991,7 @@ class ConcatString FINAL : public StringExpr {
     ExpressionRef lhs;
     ExpressionRef rhs;
 public:
-    ConcatString(ExpressionRef lhs, ExpressionRef rhs) : lhs(lhs), rhs(rhs) {}
+    ConcatString(ExpressionRef lhs, ExpressionRef rhs);
     String evalStr() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     bool isConstExpr() const OVERRIDE;
