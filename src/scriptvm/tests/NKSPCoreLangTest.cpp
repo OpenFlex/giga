@@ -8416,6 +8416,58 @@ end on
         .expectIntExitResult = 10
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function getEleven -> $res
+  $res := 11
+end function
+
+on init
+  exit(-call getEleven)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = -11
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getMinusTwelve -> $res
+  $res := -12
+end function
+
+on init
+  exit(-call getMinusTwelve)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getSomeRealNum -> ~res
+  ~res := 13.1
+end function
+
+on init
+  exit(-call getSomeRealNum)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -13.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getSomeRealNum -> ~res
+  ~res := -13.2
+end function
+
+on init
+  exit(-call getSomeRealNum)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 13.2
+    });
+
     // std unit tests ...
 
     runScript({

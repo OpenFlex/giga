@@ -1929,6 +1929,11 @@ Statements* SyncBlock::statements() const {
     return (m_statements) ? const_cast<Statements*>( &*m_statements ) : NULL;
 }
 
+Neg::Neg(NumberExprRef expr) : Unit(expr->unitType()), expr(expr)
+{
+    Expression::addInnerExpr(expr);
+}
+
 String Neg::evalCastToStr() {
     return expr->evalCastToStr();
 }

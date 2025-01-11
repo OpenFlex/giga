@@ -978,7 +978,7 @@ typedef Ref<SyncBlock,Node> SyncBlockRef;
 class Neg FINAL : virtual public IntExpr, virtual public RealExpr {
     NumberExprRef expr;
 public:
-    Neg(NumberExprRef expr) : Unit(expr->unitType()), expr(expr) { }
+    Neg(NumberExprRef expr);
     ExprType_t exprType() const OVERRIDE { return expr->exprType(); }
     vmint evalInt() OVERRIDE { return (expr) ? -(expr->asInt()->evalInt()) : 0; }
     vmfloat evalReal() OVERRIDE { return (expr) ? -(expr->asReal()->evalReal()) : vmfloat(0); }
