@@ -2225,6 +2225,11 @@ void Not::dump(int level) {
     printf(")\n");
 }
 
+BitwiseNot::BitwiseNot(IntExprRef expr) : Unit(VM_NO_UNIT), expr(expr)
+{
+    Expression::addInnerExpr(expr);
+}
+
 void BitwiseNot::dump(int level) {
     printIndents(level);
     printf("BitwiseNot(\n");

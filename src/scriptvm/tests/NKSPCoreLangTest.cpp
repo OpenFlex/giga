@@ -8597,6 +8597,45 @@ end on
         .expectBoolExitResult = false
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := -1
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := 0
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = -1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := 3
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = ssize_t(size_t(-1) << 2)
+    });
+
     // std unit tests ...
 
     runScript({
