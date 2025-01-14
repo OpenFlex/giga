@@ -36,6 +36,7 @@ Version SVN trunk (?)
       dropped unit prefixes (known to happen with GCC and Visual Studio).
     - Bison: treat all NKSP grammar conflicts as error.
     - NKSP parser: throw parser error on whole-array assignment.
+    - Fix metric unit prefixes being dropped on polyphonic variables.
 
 Version 2.3.1 (26 Mar 2024)
 

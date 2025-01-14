@@ -2492,6 +2492,7 @@ void ExecContext::copyPolyphonicDataFrom(VMExecContext* ectx) {
 
     polyphonicIntMemory.copyFlatFrom(src->polyphonicIntMemory);
     polyphonicRealMemory.copyFlatFrom(src->polyphonicRealMemory);
+    polyphonicUnitFactorMemory.copyFlatFrom(src->polyphonicUnitFactorMemory);
 }
 
 void ExecContext::forkTo(VMExecContext* ectx) const {
@@ -2499,6 +2500,7 @@ void ExecContext::forkTo(VMExecContext* ectx) const {
 
     child->polyphonicIntMemory.copyFlatFrom(polyphonicIntMemory);
     child->polyphonicRealMemory.copyFlatFrom(polyphonicRealMemory);
+    child->polyphonicUnitFactorMemory.copyFlatFrom(polyphonicUnitFactorMemory);
     child->status = VM_EXEC_SUSPENDED;
     child->flags = STMT_SUCCESS;
     child->opStack.copyFlatFrom(opStack, opStackFrame + 1);
