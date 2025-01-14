@@ -7630,10 +7630,12 @@ end on
     #endif
 }
 
-static void testUserFunctions() {
+static void testUserFunctionsBasics() {
     #if !SILENT_TEST
-    std::cout << "UNIT TEST: user functions\n";
+    std::cout << "UNIT TEST: user functions basics\n";
     #endif
+
+    // very simple user functions (without return value or arguments) ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -7680,6 +7682,16 @@ end on
 )NKSP_CODE",
         .expectParseError = true // we don't allow any recursion of user defined functions (intentional by design)
     });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsIntReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions Int return value\n";
+    #endif
 
     // user-functions with int return value ...
 
@@ -7941,6 +7953,16 @@ end on
         .expectParseError = true // illegal assignment to function call
     });
 
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsRealReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions Real return value\n";
+    #endif
+
     // user-functions with real return value ...
 
     runScript({
@@ -8113,6 +8135,16 @@ end on
         .expectParseError = true // illegal assignment to function call
     });
 
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsIntArrayReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions int array return value\n";
+    #endif
+
     // user-functions with int array return value ...
 
     runScript({
@@ -8277,6 +8309,16 @@ end on
 )NKSP_CODE",
         .expectParseError = true // illegal assignment to function call
     });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsRealArrayReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions real array return value\n";
+    #endif
 
     // user-functions with real array return value ...
 
@@ -8636,7 +8678,17 @@ end on
         .expectIntExitResult = ssize_t(size_t(-1) << 2)
     });
 
-    // std unit tests ...
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsMetricUnitPrefixReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions metric unit prefix return value\n";
+    #endif
+
+    // functions returning metric unit prefix (without std unit type though) ...
 
     runScript({
         .code = R"NKSP_CODE(
@@ -9248,6 +9300,10 @@ end on
 )NKSP_CODE",
         .expectStringExitResult = "-> 1.7",
     });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
 }
 
 static void testBuiltInMaxFunction() {
@@ -13665,7 +13721,12 @@ int main() {
     testRealVarDeclaration();
     testRealArrayVarDeclaration();
     testStringVarDeclaration();
-    testUserFunctions();
+    testUserFunctionsBasics();
+    testUserFunctionsIntReturnValue();
+    testUserFunctionsRealReturnValue();
+    testUserFunctionsIntArrayReturnValue();
+    testUserFunctionsRealArrayReturnValue();
+    testUserFunctionsMetricUnitPrefixReturnValue();
     testBuiltInMinFunction();
     testBuiltInMaxFunction();
     testBuiltInAbsFunction();

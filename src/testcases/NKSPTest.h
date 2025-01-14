@@ -37,7 +37,12 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPRealVarDeclaration);
     CPPUNIT_TEST(testNKSPRealArrayVarDeclaration);
     CPPUNIT_TEST(testNKSPStringVarDeclaration);
-    CPPUNIT_TEST(testNKSPUserFunctions);
+    CPPUNIT_TEST(testNKSPUserFunctionsBasics);
+    CPPUNIT_TEST(testNKSPUserFunctionsIntReturnValue);
+    CPPUNIT_TEST(testNKSPUserFunctionsRealReturnValue);
+    CPPUNIT_TEST(testNKSPUserFunctionsIntArrayReturnValue);
+    CPPUNIT_TEST(testNKSPUserFunctionsRealArrayReturnValue);
+    CPPUNIT_TEST(testNKSPUserFunctionsMetricUnitPrefixReturnValue);
     CPPUNIT_TEST(testNKSPBuiltInMinFunction);
     CPPUNIT_TEST(testNKSPBuiltInMaxFunction);
     CPPUNIT_TEST(testNKSPBuiltInAbsFunction);
@@ -105,7 +110,12 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPRealVarDeclaration();
         void testNKSPRealArrayVarDeclaration();
         void testNKSPStringVarDeclaration();
-        void testNKSPUserFunctions();
+        void testNKSPUserFunctionsBasics();
+        void testNKSPUserFunctionsIntReturnValue();
+        void testNKSPUserFunctionsRealReturnValue();
+        void testNKSPUserFunctionsIntArrayReturnValue();
+        void testNKSPUserFunctionsRealArrayReturnValue();
+        void testNKSPUserFunctionsMetricUnitPrefixReturnValue();
         void testNKSPBuiltInMinFunction();
         void testNKSPBuiltInMaxFunction();
         void testNKSPBuiltInAbsFunction();

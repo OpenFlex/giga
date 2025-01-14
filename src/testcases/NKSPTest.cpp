@@ -118,8 +118,28 @@ void NKSPTest::testNKSPStringVarDeclaration() {
     testStringVarDeclaration();
 }
 
-void NKSPTest::testNKSPUserFunctions() {
-    testUserFunctions();
+void NKSPTest::testNKSPUserFunctionsBasics() {
+    testUserFunctionsBasics();
+}
+
+void NKSPTest::testNKSPUserFunctionsIntReturnValue() {
+    testUserFunctionsIntReturnValue();
+}
+
+void NKSPTest::testNKSPUserFunctionsRealReturnValue() {
+    testUserFunctionsRealReturnValue();
+}
+
+void NKSPTest::testNKSPUserFunctionsIntArrayReturnValue() {
+    testUserFunctionsIntArrayReturnValue();
+}
+
+void NKSPTest::testNKSPUserFunctionsRealArrayReturnValue() {
+    testUserFunctionsRealArrayReturnValue();
+}
+
+void NKSPTest::testNKSPUserFunctionsMetricUnitPrefixReturnValue() {
+    testUserFunctionsMetricUnitPrefixReturnValue();
 }
 
 void NKSPTest::testNKSPBuiltInMinFunction() {
