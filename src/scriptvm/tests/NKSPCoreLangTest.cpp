@@ -7953,6 +7953,201 @@ end on
         .expectParseError = true // illegal assignment to function call
     });
 
+    // while() loop evaluation on int return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i
+
+function nonIdempotentFn -> $res
+  inc($i)
+  $res := $i < 10
+end function
+
+on init
+  while (call nonIdempotentFn)
+  end while
+  exit($i)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 10
+    });
+
+    // operator tests on int return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getEleven -> $res
+  $res := 11
+end function
+
+on init
+  exit(-call getEleven)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = -11
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getMinusTwelve -> $res
+  $res := -12
+end function
+
+on init
+  exit(-call getMinusTwelve)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn < call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn > call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn = call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function smallNumFn -> $res
+  $res := 1
+end function
+
+function bigNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(call smallNumFn # call bigNumFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someNumFn -> $res
+  $res := 2
+end function
+
+on init
+  exit(!call someNumFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someBoolFn -> $res
+  $res := 0
+end function
+
+on init
+  exit(not call someBoolFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someBoolFn -> $res
+  $res := 1
+end function
+
+on init
+  exit(not call someBoolFn)
+end on
+)NKSP_CODE",
+        .expectBoolExitResult = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := -1
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := 0
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = -1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someVal -> $res
+  $res := 3
+end function
+
+on init
+  exit(.not. call someVal)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = ssize_t(size_t(-1) << 2)
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8133,6 +8328,48 @@ on init
 end on
 )NKSP_CODE",
         .expectParseError = true // illegal assignment to function call
+    });
+
+    // operator tests on real return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getSomeRealNum -> ~res
+  ~res := 13.1
+end function
+
+on init
+  exit(-call getSomeRealNum)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = -13.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function getSomeRealNum -> ~res
+  ~res := -13.2
+end function
+
+on init
+  exit(-call getSomeRealNum)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 13.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function someNumFn -> ~res
+  ~res := 3.1
+end function
+
+on init
+  exit(!call someNumFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.1,
+        .expectExitResultFinal = true
     });
 
     #if !SILENT_TEST
@@ -8445,237 +8682,6 @@ on init
 end on
 )NKSP_CODE",
         .expectParseError = true // illegal assignment to function call
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-declare $i
-
-function nonIdempotentFn -> $res
-  inc($i)
-  $res := $i < 10
-end function
-
-on init
-  while (call nonIdempotentFn)
-  end while
-  exit($i)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = 10
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function getEleven -> $res
-  $res := 11
-end function
-
-on init
-  exit(-call getEleven)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = -11
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function getMinusTwelve -> $res
-  $res := -12
-end function
-
-on init
-  exit(-call getMinusTwelve)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = 12
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function getSomeRealNum -> ~res
-  ~res := 13.1
-end function
-
-on init
-  exit(-call getSomeRealNum)
-end on
-)NKSP_CODE",
-        .expectRealExitResult = -13.1
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function getSomeRealNum -> ~res
-  ~res := -13.2
-end function
-
-on init
-  exit(-call getSomeRealNum)
-end on
-)NKSP_CODE",
-        .expectRealExitResult = 13.2
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function smallNumFn -> $res
-  $res := 1
-end function
-
-function bigNumFn -> $res
-  $res := 2
-end function
-
-on init
-  exit(call smallNumFn < call bigNumFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = true
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function smallNumFn -> $res
-  $res := 1
-end function
-
-function bigNumFn -> $res
-  $res := 2
-end function
-
-on init
-  exit(call smallNumFn > call bigNumFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = false
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function smallNumFn -> $res
-  $res := 1
-end function
-
-function bigNumFn -> $res
-  $res := 2
-end function
-
-on init
-  exit(call smallNumFn = call bigNumFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = false
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function smallNumFn -> $res
-  $res := 1
-end function
-
-function bigNumFn -> $res
-  $res := 2
-end function
-
-on init
-  exit(call smallNumFn # call bigNumFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = true
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someNumFn -> $res
-  $res := 2
-end function
-
-on init
-  exit(!call someNumFn)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = 2,
-        .expectExitResultFinal = true
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someNumFn -> ~res
-  ~res := 3.1
-end function
-
-on init
-  exit(!call someNumFn)
-end on
-)NKSP_CODE",
-        .expectRealExitResult = 3.1,
-        .expectExitResultFinal = true
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someBoolFn -> $res
-  $res := 0
-end function
-
-on init
-  exit(not call someBoolFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = true
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someBoolFn -> $res
-  $res := 1
-end function
-
-on init
-  exit(not call someBoolFn)
-end on
-)NKSP_CODE",
-        .expectBoolExitResult = false
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someVal -> $res
-  $res := -1
-end function
-
-on init
-  exit(.not. call someVal)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = 0
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someVal -> $res
-  $res := 0
-end function
-
-on init
-  exit(.not. call someVal)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = -1
-    });
-
-    runScript({
-        .code = R"NKSP_CODE(
-function someVal -> $res
-  $res := 3
-end function
-
-on init
-  exit(.not. call someVal)
-end on
-)NKSP_CODE",
-        .expectIntExitResult = ssize_t(size_t(-1) << 2)
     });
 
     #if !SILENT_TEST
