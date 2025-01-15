@@ -158,6 +158,7 @@ static String exitResAsStr(VMExecContext* execCtx, VMExecStatus_t execStatus) {
 
 static void runScript(const RunScriptOpt& opt) {
     ScriptVM vm;
+    vm.setDeploymentCase(VM_AUTOMATED_TESTS);
     vm.setAutoSuspendEnabled(false);
     if (!opt.prohibitExitFunctionArguments)
         vm.setExitResultEnabled(true);
@@ -9312,6 +9313,197 @@ end on
     #endif
 }
 
+static void testUserFunctionsStringReturnValue() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions String return value\n";
+    #endif
+
+    // functions returning String ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res
+  @res := "foo"
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res
+  @res := "foo2"
+end function
+
+function strFnB -> @res
+  @res := call strFnA
+end function
+
+on init
+  exit(call strFnB)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo2",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res
+  @res := "foo3"
+end function
+
+function strFnB -> @res
+  @res := call strFnA
+end function
+
+function strFnC -> @res
+  @res := call strFnB
+end function
+
+on init
+  exit(call strFnC)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo3",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res
+end function
+
+on init
+  exit("bar" & call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res
+end function
+
+function strFnB -> @res
+  @res := call strFnA
+end function
+
+on init
+  exit("some" & call strFnB)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "some",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res
+end function
+
+function strFnB -> @res
+  @res := call strFnA
+end function
+
+function strFnC -> @res
+  @res := call strFnB
+end function
+
+on init
+  exit("bla" & call strFnC)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bla",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res
+  @res := "one"
+  exit
+  @res := "two"
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res
+  @res := "num"
+end function
+
+on init
+  exit(call strFn & "ber")
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "number",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i
+
+function strFn -> @res
+  inc($i)
+  @res := "num" & $i
+end function
+
+on init
+  exit(call strFn & " " & call strFn & " " & call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "num1 num2 num3",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $i
+
+function strFnA -> @res
+  inc($i)
+  @res := "num" & $i
+end function
+
+function strFnB -> @res
+  @res := call strFnA
+end function
+
+function strFnC -> @res
+  @res := call strFnB
+end function
+
+on init
+  exit(call strFnC & " " & call strFnC & " " & call strFnC)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "num1 num2 num3",
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInMaxFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in max() function\n";
@@ -13733,6 +13925,7 @@ int main() {
     testUserFunctionsIntArrayReturnValue();
     testUserFunctionsRealArrayReturnValue();
     testUserFunctionsMetricUnitPrefixReturnValue();
+    testUserFunctionsStringReturnValue();
     testBuiltInMinFunction();
     testBuiltInMaxFunction();
     testBuiltInAbsFunction();

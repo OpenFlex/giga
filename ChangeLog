@@ -39,6 +39,13 @@ Version SVN trunk (?)
     - Fix metric unit prefixes being dropped on polyphonic variables.
     - Fix int/real array user function result (always) incorrectly being casted
       to an empty string.
+    - NKSP language: add support for string type as result value of user
+      functions.
+    - NKSP VM API: add ScriptVM::setDeploymentCase() and
+      ScriptVM::getDeploymentCase() methods for setting and retrieving hint to
+      the VM of the use case environment the VM instance is currently running
+      for (for now, either automated test cases, manual rollout testing, or
+      production environment).
 
 Version 2.3.1 (26 Mar 2024)
 

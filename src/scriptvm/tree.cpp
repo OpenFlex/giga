@@ -590,10 +590,42 @@ OnInit::OnInit(ParserContext* ctx, StatementsRef globalStatements, StatementsRef
     add(statements);
 }
 
+Statements::Statements(Ref<Statements,Node> arg) {
+    this->stmts = arg->stmts;
+    collectLocalDataObjects();
+}
+
+void Statements::add(StatementRef arg) {
+    this->stmts.push_back(arg);
+    collectLocalDataObjectsOf(&*arg);
+}
+
 void Statements::add(Ref<Statements,Node> arg) {
     this->stmts.reserve(this->stmts.size() + arg->stmts.size());
-    for (const auto& stmt : arg->stmts)
+    for (StatementRef& stmt : arg->stmts) {
         this->stmts.push_back(stmt);
+        collectLocalDataObjectsOf(&*stmt);
+    }
+}
+
+void Statements::collectLocalDataObjects() {
+    for (StatementRef& stmt : this->stmts)
+        collectLocalDataObjectsOf(&*stmt);
+}
+
+void Statements::collectLocalDataObjectsOf(Statement* stmt) {
+    LocalDataObject* obj = dynamic_cast<LocalDataObject*>(stmt);
+    if (obj)
+        this->localObjs.push_back(obj);
+    if (stmt->hasDependencyStatement()) {
+        for (int i = 0; stmt->dependencyStatement(i); ++i) {
+            obj = dynamic_cast<LocalDataObject*>(
+                stmt->dependencyStatement(i)
+            );
+            if (obj)
+                this->localObjs.push_back(obj);
+        }
+    }
 }
 
 void Statements::dump(int level) {
@@ -621,6 +653,16 @@ bool Statements::isPolyphonic() const {
 uint Statements::dataStackFrameSize() const {
     // localDataSize() assumed to be already padded
     return offsetof(ExecContext::DataStackFrame, data) + localDataSize();
+}
+
+void Statements::destructLocalData() {
+    for (LocalDataObject*& obj : this->localObjs)
+        obj->destructLocalDataObject();
+}
+
+void Statements::forkLocalData() {
+    for (LocalDataObject*& obj : this->localObjs)
+        obj->forkLocalDataObject();
 }
 
 DynamicVariableCall::DynamicVariableCall(const String& name, ParserContext* ctx, VMDynVar* v) :
@@ -865,6 +907,11 @@ vmfloat UserFunctionCall::evalReal() {
     return realVar->evalReal(StackCtx_t::CURRENT, resultVarLoc);
 }
 
+String UserFunctionCall::evalStr() {
+    LocalStringVariable* strVar = dynamic_cast<LocalStringVariable*>(fn->resultVar());
+    return strVar->evalStr(StackCtx_t::CURRENT, resultVarLoc);
+}
+
 vmint UserFunctionCall::arraySize() const {
     UserFunctionCall* self = const_cast<UserFunctionCall*>(this);
     VMArrayExpr* array = dynamic_cast<VMArrayExpr*>(self->fn->resultVar());
@@ -922,6 +969,8 @@ String UserFunctionCall::evalCastToStr() {
         // see comment about required temporary above
         vmint i = evalInt();
         return ToString(i) + _unitToStr(this);
+    } else if (resultType == STRING_EXPR) {
+        return evalStr();
     } else if (resultType == INT_ARR_EXPR) {
         return IntArrayExpr::evalCastToStr();
     } else if (resultType == REAL_ARR_EXPR) {
@@ -955,6 +1004,21 @@ void UserFunctionCall::destructLocalData() {
     if (fn->resultVar())
         fn->resultVar()->moveToVarLoc(StackCtx_t::PREVIOUS, resultVarLoc);
     fn->destructLocalData();
+}
+
+void UserFunctionCall::forkLocalData() {
+    if (fn->resultVar())
+        fn->resultVar()->forkLocalVar();
+}
+
+void UserFunctionCall::destructLocalDataObject() {
+    if (fn->resultVar())
+        fn->resultVar()->destructLocalVar(StackCtx_t::CURRENT, resultVarLoc);
+}
+
+void UserFunctionCall::forkLocalDataObject() {
+    if (fn->resultVar())
+        fn->resultVar()->forkLocalVar(StackCtx_t::CURRENT, resultVarLoc);
 }
 
 Variable::Variable(const VariableDecl& decl) :
@@ -1743,11 +1807,12 @@ StringVariable::StringVariable(ParserContext* ctx) :
 {
 }
 
-StringVariable::StringVariable(ParserContext* ctx, bool bConst) :
+StringVariable::StringVariable(ParserContext* ctx, bool bConst, bool bLocal) :
     Variable({
         .ctx = ctx,
         .isConst = bConst,
-        .memPos = 0,
+        .isLocal = bLocal,
+        .memPos = bLocal ? ctx->acquireLocalMemPos<String*>() : 0,
     })
 {
 }
@@ -1768,7 +1833,7 @@ void StringVariable::dump(int level) {
 }
 
 ConstStringVariable::ConstStringVariable(ParserContext* ctx, String _value)
-    : StringVariable(ctx,true), value(_value)
+    : StringVariable(ctx, true, false), value(_value)
 {
 }
 
@@ -1785,6 +1850,80 @@ String ConstStringVariable::evalStr() {
 void ConstStringVariable::dump(int level) {
     printIndents(level);
     printf("ConstStringVariable val='%s'\n", value.c_str());
+}
+
+LocalStringVariable::LocalStringVariable(ParserContext* ctx)
+    : StringVariable(ctx, false, true)
+{
+}
+
+void LocalStringVariable::assign(Expression* expr) {
+    assert(isLocalVar());
+    StringExpr* strExpr = dynamic_cast<StringExpr*>(expr);
+    *(context->execContext->dataStackVar<String*>(dataStackCtx, memPos)) = strExpr->evalStr();
+}
+
+String LocalStringVariable::evalStr() {
+    return *(context->execContext->dataStackVar<String*>(dataStackCtx, memPos));
+}
+
+String LocalStringVariable::evalStr(StackCtx_t ctx, LocalVarLoc loc) const {
+    return *(context->execContext->dataStackVar<String*>(ctx, loc.valueOffset));
+}
+
+void LocalStringVariable::dump(int level) {
+    printIndents(level);
+    printf("LocalStringVariable\n");
+}
+
+void LocalStringVariable::initLocalVar() {
+    String*& str =
+        context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
+
+    if (context->execContext->deployment <= VM_ROLLOUT_TESTING)
+        assert(str == NULL);
+
+    str = new String;
+    context->execContext->localDataObjCount++;
+}
+
+void LocalStringVariable::destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) {
+    String*& str =
+        context->execContext->dataStackVar<String*>(ctx, loc.valueOffset);
+    if (!str) return;
+    delete str;
+    str = NULL;
+    context->execContext->localDataObjCount--;
+}
+
+void LocalStringVariable::forkLocalVar() {
+    String*& str =
+        context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
+    if (!str) return;
+    String* clone = new String(*str);
+    str = clone;
+}
+
+void LocalStringVariable::forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) {
+    String*& str =
+        context->execContext->dataStackVar<String*>(ctx, loc.valueOffset);
+    if (!str) return;
+    String* clone = new String(*str);
+    str = clone;
+}
+
+LocalVarLoc LocalStringVariable::acquireLocalVarLoc() {
+    return (LocalVarLoc) {
+        .valueOffset      = context->acquireLocalMemPos<String*>(),
+        .unitFactorOffset = 0 // not used for string
+    };
+}
+
+void LocalStringVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+    String*& srcStr =
+        context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
+    context->execContext->dataStackVar<String*>(ctx, loc.valueOffset) = srcStr;
+    srcStr = NULL;
 }
 
 bool NumberBinaryOp::isFinal() const {
@@ -2486,9 +2625,21 @@ void ParserContext::registerBuiltInDynVariables(const std::map<String,VMDynVar*>
 
 ExecContext::ExecContext() :
     status(VM_EXEC_NOT_RUNNING), flags(STMT_SUCCESS), opStackFrame(-1),
-    suspendMicroseconds(0), instructionsCount(0)
+    suspendMicroseconds(0), instructionsCount(0), localDataObjCount(0),
+    deployment(VM_PRODUCTION)
 {
     exitRes.value = NULL;
+}
+
+ExecContext::~ExecContext() {
+    if (deployment <= VM_ROLLOUT_TESTING)
+        assert(localDataObjCount >= 0);
+
+    if (localDataObjCount > 0)
+        _destructLocalDataObjects();
+
+    if (deployment <= VM_ROLLOUT_TESTING)
+        assert(!localDataObjCount);
 }
 
 void ExecContext::copyPolyphonicDataFrom(VMExecContext* ectx) {
@@ -2518,6 +2669,44 @@ void ExecContext::forkTo(VMExecContext* ectx) const {
     child->dataStackPtr = dataStackPtr;
     child->suspendMicroseconds = 0;
     child->instructionsCount = 0;
+    child->localDataObjCount = localDataObjCount;
+
+    if (localDataObjCount > 0)
+        child->_forkLocalDataObjects();
+}
+
+void ExecContext::_destructLocalDataObjects() {
+    for (int opFrameIdx = opStackFrame; opFrameIdx >= 0; opFrameIdx--) {
+        OpStackFrame& opFrame = opStack[opFrameIdx];
+        StmtType_t stmtType = opFrame.statement->statementType();
+        if (stmtType == STMT_LIST) {
+            Statements* stmts = (Statements*) opFrame.statement;
+            //
+            stmts->destructLocalData();
+            //
+            if (stmts->needsNewDataStackFrame())
+                popDataStack(stmts);
+        }
+    }
+}
+
+void ExecContext::_forkLocalDataObjects() {
+    const int originalDataStackPtr = dataStackPtr;
+
+    for (int opFrameIdx = opStackFrame; opFrameIdx >= 0; opFrameIdx--) {
+        OpStackFrame& opFrame = opStack[opFrameIdx];
+        StmtType_t stmtType = opFrame.statement->statementType();
+        if (stmtType == STMT_LIST) {
+            Statements* stmts = (Statements*) opFrame.statement;
+            //
+            stmts->forkLocalData();
+            //
+            if (stmts->needsNewDataStackFrame())
+                popDataStack(stmts);
+        }
+    }
+
+    dataStackPtr = originalDataStackPtr;
 }
 
 } // namespace LinuxSampler

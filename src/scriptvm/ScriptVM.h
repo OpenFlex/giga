@@ -299,6 +299,31 @@ namespace LinuxSampler {
         std::map<String,VMDynVar*> builtInDynamicVariables() OVERRIDE;
 
         /**
+         * Sets the intended use case environment for this virtual machine
+         * instance.
+         *
+         * This is meant as hint to the virtual machine to adapt its behaviour
+         * accordingly. For instance when the VM runs in a test environment it
+         * might enable additional sanity checks at the price of decreasing
+         * performance, and aborting the VM at rather minor issues. Whereas in a
+         * production environment it might do the opposite and optimize for
+         * maximum performance, and ignoring minor issues for the sake of
+         * runtime stability.
+         *
+         * @param deployment - intended use case for this VM
+         *                     (default: VM_PRODUCTION)
+         */
+        void setDeploymentCase(VMDeploymentCase deployment);
+
+        /**
+         * Returns the current intended use case environment of this virtual
+         * machine instance.
+         *
+         * @see setDeploymentCase()
+         */
+        VMDeploymentCase getDeploymentCase() const;
+
+        /**
          * Enables or disables automatic suspension of scripts by the VM.
          * If automatic suspension is enabled then scripts are monitored
          * regarding their execution time and in case they are executing
@@ -358,6 +383,7 @@ namespace LinuxSampler {
         ParserContext* m_parserContext;
         bool m_autoSuspend;
         bool m_acceptExitRes;
+        VMDeploymentCase m_deployment;
         class CoreVMFunction_message* m_fnMessage;
         class CoreVMFunction_exit* m_fnExit;
         class CoreVMFunction_wait* m_fnWait;

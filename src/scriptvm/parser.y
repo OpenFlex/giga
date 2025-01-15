@@ -226,8 +226,6 @@ opt_result:
             PARSE_ERR(@4, (String("Function result array variable '") + name + "' must not be declared with negative array size.").c_str());
         } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
             PARSE_ERR(@4, "Units are not allowed as array size.");
-        } else if (name[0] == '@') {
-            PARSE_ERR(@3, "String type is not supported as function result variable.");
         } else if (name[0] == '~') {
             context->localVarTable[name] = new RealVariable({
                 .ctx = context,
@@ -253,6 +251,9 @@ opt_result:
                 .isLocal = true,
                 .elements = size
             });
+            $$ = $3;
+        } else if (name[0] == '@') {
+            context->localVarTable[name] = new LocalStringVariable(context);
             $$ = $3;
         } else {
             PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());

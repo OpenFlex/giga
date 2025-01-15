@@ -212,7 +212,7 @@ namespace LinuxSampler {
 
     ScriptVM::ScriptVM() :
         m_eventHandler(NULL), m_parserContext(NULL), m_autoSuspend(true),
-        m_acceptExitRes(false)
+        m_acceptExitRes(false), m_deployment(VM_PRODUCTION)
     {
         m_fnMessage = new CoreVMFunction_message;
         m_fnExit = new CoreVMFunction_exit(this);
@@ -580,6 +580,14 @@ namespace LinuxSampler {
         return m_parserContext->execContext;
     }
 
+    void ScriptVM::setDeploymentCase(VMDeploymentCase deployment) {
+        m_deployment = deployment;
+    }
+
+    VMDeploymentCase ScriptVM::getDeploymentCase() const {
+        return m_deployment;
+    }
+
     void ScriptVM::setAutoSuspendEnabled(bool b) {
         m_autoSuspend = b;
     }
@@ -617,6 +625,7 @@ namespace LinuxSampler {
 
         m_parserContext->execContext = ctx;
 
+        ctx->deployment = m_deployment;
         ctx->status = VM_EXEC_RUNNING;
         ctx->instructionsCount = 0;
         ctx->clearExitRes();

@@ -116,6 +116,13 @@ public:
 };
 typedef Ref<Node> NodeRef;
 
+class LocalDataObject : virtual public Node {
+public:
+    virtual void destructLocalDataObject() = 0;
+    virtual void forkLocalDataObject() = 0;
+};
+typedef Ref<LocalDataObject,Node> LocalDataObjectRef;
+
 class Statement;
 class Expression;
 
@@ -293,6 +300,9 @@ public:
     void assignExpr(VMExpr* expr) OVERRIDE { Expression* e = dynamic_cast<Expression*>(expr); if (e) assign(e); }
     bool isLocalVar() const { return bLocal; }
     virtual void initLocalVar() {}
+    virtual void destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
+    virtual void forkLocalVar() {}
+    virtual void forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
     virtual LocalVarLoc acquireLocalVarLoc() = 0;
     virtual void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) = 0;
 protected:
@@ -548,7 +558,7 @@ public:
     LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
-    StringVariable(ParserContext* ctx, bool bConst);
+    StringVariable(ParserContext* ctx, bool bConst, bool bLocal);
 };
 typedef Ref<StringVariable,Node> StringVariableRef;
 
@@ -561,6 +571,22 @@ public:
     void dump(int level = 0) OVERRIDE;
 };
 typedef Ref<ConstStringVariable,Node> ConstStringVariableRef;
+
+class LocalStringVariable : public StringVariable {
+public:
+    LocalStringVariable(ParserContext* ctx);
+    void assign(Expression* expr) OVERRIDE;
+    String evalStr() OVERRIDE;
+    String evalStr(StackCtx_t ctx, LocalVarLoc loc) const;
+    void dump(int level = 0) OVERRIDE;
+    void initLocalVar() OVERRIDE;
+    void destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    void forkLocalVar() OVERRIDE;
+    void forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    LocalVarLoc acquireLocalVarLoc() OVERRIDE;
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+};
+typedef Ref<LocalStringVariable,Node> LocalStringVariableRef;
 
 class BinaryOp : virtual public Expression {
 protected:
@@ -675,10 +701,11 @@ typedef Ref<LeafStatement,Node> LeafStatementRef;
 
 class Statements : public Statement {
     std::vector<StatementRef> stmts;
+    std::vector<LocalDataObject*> localObjs;
 public:
     Statements() {}
-    Statements(Ref<Statements,Node> arg) { stmts = arg->stmts; }
-    void add(StatementRef arg) { stmts.push_back(arg); }
+    Statements(Ref<Statements,Node> arg);
+    void add(StatementRef arg);
     void add(Ref<Statements,Node> arg);
     void dump(int level = 0) OVERRIDE;
     StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
@@ -690,7 +717,11 @@ public:
     virtual bool needsNewDataStackFrame() const { return localDataSize(); }
     uint dataStackFrameSize() const;
     virtual void constructLocalData() {}
-    virtual void destructLocalData() {}
+    virtual void destructLocalData();
+    virtual void forkLocalData();
+private:
+    void collectLocalDataObjects();
+    void collectLocalDataObjectsOf(Statement* stmt);
 };
 typedef Ref<Statements,Node> StatementsRef;
 
@@ -785,7 +816,11 @@ public:
 };
 typedef Ref<UserFunction,Node> UserFunctionRef;
 
-class UserFunctionCall FINAL : virtual public Statements, virtual public IntExpr, virtual public RealExpr, virtual public IntArrayExpr, virtual public RealArrayExpr {
+class UserFunctionCall FINAL :
+    virtual public Statements, virtual public IntExpr, virtual public RealExpr,
+    virtual public IntArrayExpr, virtual public RealArrayExpr,
+    virtual public StringExpr, virtual public LocalDataObject
+{
     String fnName;
     UserFunctionRef fn;
     LocalVarLoc resultVarLoc;
@@ -802,6 +837,7 @@ public:
     Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
+    String evalStr() OVERRIDE;
 
     vmint arraySize() const OVERRIDE;
     vmint evalIntElement(vmuint i) OVERRIDE;
@@ -819,6 +855,9 @@ public:
     bool isFinal() const OVERRIDE;
     void constructLocalData() OVERRIDE;
     void destructLocalData() OVERRIDE;
+    void forkLocalData() OVERRIDE;
+    void destructLocalDataObject() OVERRIDE;
+    void forkLocalDataObject() OVERRIDE;
 };
 typedef Ref<UserFunctionCall,Node> UserFunctionCallRef;
 
@@ -1263,9 +1302,11 @@ public:
             intLiteral({ .value = 0 }), realLiteral({ .value = 0.0 }),
             stringLiteral("") { }
     } exitRes;
+    int localDataObjCount;
+    VMDeploymentCase deployment;
 
     ExecContext();
-    virtual ~ExecContext() {}
+    virtual ~ExecContext();
 
     inline void pushOpStack(Statement* stmt) {
         opStackFrame++;
@@ -1359,12 +1400,17 @@ public:
     }
 
     inline void reset() {
+        if (localDataObjCount > 0)
+            _destructLocalDataObjects();
         opStack[0].statement = NULL;
         opStack[0].subindex  = -1;
         opStack[0].state     = -1;
         opStackFrame = -1;
         dataStackPtr = -1;
         flags = STMT_SUCCESS;
+        if (deployment <= VM_ROLLOUT_TESTING)
+            assert(!localDataObjCount);
+        localDataObjCount = 0;
     }
 
     inline void clearExitRes() {
@@ -1402,6 +1448,10 @@ public:
     VMExpr* exitResult() OVERRIDE {
         return exitRes.value;
     }
+
+private:
+    void _destructLocalDataObjects();
+    void _forkLocalDataObjects();
 };
 
 } // namespace LinuxSampler

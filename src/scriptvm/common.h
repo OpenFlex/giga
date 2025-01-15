@@ -172,6 +172,22 @@ namespace LinuxSampler {
         VM_ALWAYS,
     };
 
+    /**
+     * Considered use case environments for running an instance of a virtual
+     * machine.
+     *
+     * This provides an optional hint to the virtual machine of the purpose it's
+     * currently deployed for. It may use this information to adapt its
+     * behaviour accordingly.
+     *
+     * @see ScriptVM::setDeploymentCase()
+     */
+    enum VMDeploymentCase {
+        VM_AUTOMATED_TESTS,  ///< VM is running as part of fully automated test cases.
+        VM_ROLLOUT_TESTING,  ///< VM is currently being tested manually by a person, before rolling out an official release.
+        VM_PRODUCTION,       ///< VM is currently running in a production environment.
+    };
+
     // just symbol prototyping
     class VMIntExpr;
     class VMRealExpr;

@@ -142,6 +142,10 @@ void NKSPTest::testNKSPUserFunctionsMetricUnitPrefixReturnValue() {
     testUserFunctionsMetricUnitPrefixReturnValue();
 }
 
+void NKSPTest::testNKSPUserFunctionsStringReturnValue() {
+    testUserFunctionsStringReturnValue();
+}
+
 void NKSPTest::testNKSPBuiltInMinFunction() {
     testBuiltInMinFunction();
 }
