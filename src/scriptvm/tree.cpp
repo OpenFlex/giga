@@ -953,7 +953,7 @@ void UserFunctionCall::constructLocalData() {
 
 void UserFunctionCall::destructLocalData() {
     if (fn->resultVar())
-        fn->resultVar()->copyToVarLoc(StackCtx_t::PREVIOUS, resultVarLoc);
+        fn->resultVar()->moveToVarLoc(StackCtx_t::PREVIOUS, resultVarLoc);
     fn->destructLocalData();
 }
 
@@ -1038,7 +1038,7 @@ LocalVarLoc IntVariable::acquireLocalVarLoc() {
     };
 }
 
-void IntVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+void IntVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
     vmint value = evalInt();
     vmfloat ufactor = unitFactor();
     context->execContext->dataStackVar<vmint>(ctx, loc.valueOffset) = value;
@@ -1125,7 +1125,7 @@ LocalVarLoc RealVariable::acquireLocalVarLoc() {
     };
 }
 
-void RealVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+void RealVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
     context->execContext->dataStackVar<vmfloat>(ctx, loc.valueOffset) = evalReal();
     context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset) = unitFactor();
 }
@@ -1379,7 +1379,7 @@ LocalVarLoc IntArrayVariable::acquireLocalVarLoc() {
     };
 }
 
-void IntArrayVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+void IntArrayVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
     memcpy(
         &context->execContext->dataStackVar<vmint>(ctx, loc.valueOffset, nElements),
         &context->execContext->dataStackVar<vmint>(dataStackCtx, memPos, nElements),
@@ -1528,7 +1528,7 @@ LocalVarLoc RealArrayVariable::acquireLocalVarLoc() {
     };
 }
 
-void RealArrayVariable::copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
+void RealArrayVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
     memcpy(
         &context->execContext->dataStackVar<vmfloat>(ctx, loc.valueOffset, nElements),
         &context->execContext->dataStackVar<vmfloat>(dataStackCtx, memPos, nElements),

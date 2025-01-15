@@ -294,7 +294,7 @@ public:
     bool isLocalVar() const { return bLocal; }
     virtual void initLocalVar() {}
     virtual LocalVarLoc acquireLocalVarLoc() = 0;
-    virtual void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) = 0;
+    virtual void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) = 0;
 protected:
     Variable(const VariableDecl& decl);
 
@@ -329,7 +329,7 @@ public:
     vmint evalInt() OVERRIDE;
     void dump(int level = 0) OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
     vmint evalInt(StackCtx_t ctx, LocalVarLoc loc) const;
 };
 typedef Ref<IntVariable,Node> IntVariableRef;
@@ -342,7 +342,7 @@ public:
     vmfloat evalReal(StackCtx_t ctx, LocalVarLoc loc) const;
     void dump(int level = 0) OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<RealVariable,Node> RealVariableRef;
 
@@ -468,7 +468,7 @@ public:
     bool isPolyphonic() const OVERRIDE { return false; }
     void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
@@ -493,7 +493,7 @@ public:
     bool isPolyphonic() const OVERRIDE { return false; }
     void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<RealArrayVariable,Node> RealArrayVariableRef;
 
@@ -546,7 +546,7 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; }
     LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
     StringVariable(ParserContext* ctx, bool bConst);
 };
@@ -724,7 +724,7 @@ public:
     vmfloat unitFactor() const OVERRIDE { return VM_NO_FACTOR; }
     bool isFinal() const OVERRIDE { return false; }
     LocalVarLoc acquireLocalVarLoc() OVERRIDE { assert(false); }
-    void copyToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
+    void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 };
 typedef Ref<DynamicVariableCall,Node> DynamicVariableCallRef;
 
