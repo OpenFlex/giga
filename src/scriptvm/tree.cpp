@@ -922,6 +922,10 @@ String UserFunctionCall::evalCastToStr() {
         // see comment about required temporary above
         vmint i = evalInt();
         return ToString(i) + _unitToStr(this);
+    } else if (resultType == INT_ARR_EXPR) {
+        return IntArrayExpr::evalCastToStr();
+    } else if (resultType == REAL_ARR_EXPR) {
+        return RealArrayExpr::evalCastToStr();
     } else {
         return "";
     }

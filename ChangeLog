@@ -37,6 +37,8 @@ Version SVN trunk (?)
     - Bison: treat all NKSP grammar conflicts as error.
     - NKSP parser: throw parser error on whole-array assignment.
     - Fix metric unit prefixes being dropped on polyphonic variables.
+    - Fix int/real array user function result (always) incorrectly being casted
+      to an empty string.
 
 Version 2.3.1 (26 Mar 2024)
 
