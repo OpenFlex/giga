@@ -27,7 +27,7 @@ if which "bison" > /dev/null; then
         # Keep backward compatibility to Bison 2, therefore silence
         # Bison 3 warnings about deprecated features.
         # Treat all grammar conflicts as error.
-        BISON_CMD="`which bison` -Wno-deprecated -Werror=conflicts-sr -Werror=conflicts-rr"
+        BISON_CMD="`which bison` -Wno-deprecated -Werror=conflicts-sr -Werror=conflicts-rr -Wcounterexamples"
     else
         BISON_CMD=`which bison`
     fi
@@ -45,4 +45,6 @@ echo -n "Generating NKSP instrument script parser ... "
     $FLEX_CMD -o scanner.cpp scanner.l
     $BISON_CMD -o parser.tab.cpp --defines=parser.tab.h parser.y
 )
+res=$?
 echo "Done"
+exit $res
