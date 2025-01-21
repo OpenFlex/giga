@@ -100,7 +100,7 @@
 %type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_arr_assignment
-%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_assignment opt_expr userfunctioncall opt_arr_size
+%type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_expr_assignment opt_expr userfunctioncall opt_arr_size
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
 %type <varQualifier> opt_qualifiers qualifiers qualifier
@@ -391,7 +391,7 @@ caseclause:
     }
 
 variable_declaration:
-    DECLARE opt_qualifiers VARIABLE opt_assignment  {
+    DECLARE opt_qualifiers VARIABLE opt_expr_assignment  {
         $$ = new NoOperation; // just as default result value
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
@@ -863,7 +863,7 @@ qualifier:
         $$ = QUALIFIER_PATCH;
     }
 
-opt_assignment:
+opt_expr_assignment:
     /* epsilon (empty argument) */  {
         $$ = ExpressionRef();
     }
