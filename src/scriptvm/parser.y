@@ -99,7 +99,7 @@
 %type <nStatements> statements opt_statements
 %type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
-%type <nArgs> args opt_arr_assignment
+%type <nArgs> args opt_args_assignment
 %type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_expr_assignment opt_expr userfunctioncall opt_arr_size
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
@@ -554,7 +554,7 @@ variable_declaration:
             }
         }
     }
-    | DECLARE opt_qualifiers VARIABLE '[' opt_expr ']' opt_arr_assignment  {
+    | DECLARE opt_qualifiers VARIABLE '[' opt_expr ']' opt_args_assignment  {
         $$ = new NoOperation; // just as default result value
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
@@ -871,7 +871,7 @@ opt_expr_assignment:
         $$ = $2;
     }
 
-opt_arr_assignment:
+opt_args_assignment:
     /* epsilon (empty argument) */  {
         $$ = ArgsRef();
     }
