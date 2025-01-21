@@ -337,10 +337,10 @@ public:
     IntVariable(const VariableDecl& decl);
     void assign(Expression* expr) OVERRIDE;
     vmint evalInt() OVERRIDE;
+    vmint evalInt(StackCtx_t ctx, LocalVarLoc loc) const;
     void dump(int level = 0) OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
-    vmint evalInt(StackCtx_t ctx, LocalVarLoc loc) const;
 };
 typedef Ref<IntVariable,Node> IntVariableRef;
 
