@@ -8149,6 +8149,117 @@ end on
         .expectIntExitResult = ssize_t(size_t(-1) << 2)
     });
 
+    // initialization of int return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := 4
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := ( 4, 5 )
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted array-values assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := 5
+  $res := 6
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 6
+    });
+
+    // std unit tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := 7ms
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 7,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := 8kHz
+  $res := $res + 1kHz
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 9,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 9kHz
+  $res := $res + 2kHz
+end function
+
+function fnB -> $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 9 + 2,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 12dB
+  $res := $res + 3dB
+end function
+
+function fnB -> $res := call fnA
+  $res := $res + 5dB
+end function
+
+function fnC -> $res := call fnB
+  $res := $res + 9dB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12 + 3 + 5 + 9,
+        .expectExitResultUnitPrefix = { VM_DECI },
+        .expectExitResultUnit = VM_BEL
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8373,6 +8484,117 @@ end on
         .expectExitResultFinal = true
     });
 
+    // initialization of real return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := 4.1
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 4.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := ( 4.1, 2.0 )
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted array assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := 5.2
+  ~res := 6.1
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 6.1
+    });
+
+    // std unit tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := 7.5ms
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 7.5,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := 8.6kHz
+  ~res := ~res + 1.2kHz
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 8.6 + 1.2,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := 9.1kHz
+  ~res := ~res + 2.5kHz
+end function
+
+function fnB -> ~res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 9.1 + 2.5,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := 12.8dB
+  ~res := ~res + 3.2dB
+end function
+
+function fnB -> ~res := call fnA
+  ~res := ~res + 5.24dB
+end function
+
+function fnC -> ~res := call fnB
+  ~res := ~res + 9.6dB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 12.8 + 3.2 + 5.24 + 9.6,
+        .expectExitResultUnitPrefix = { VM_DECI },
+        .expectExitResultUnit = VM_BEL
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8546,6 +8768,74 @@ on init
 end on
 )NKSP_CODE",
         .expectParseError = true // illegal assignment to function call
+    });
+
+    // initialization of int-array return value(s) ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1] := ( 3 )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1] := ( 5, 6 )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // assigned values count not matching array size
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3] := ( 1, 2, 3 )
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3
+    });
+
+    // std unit tests (metric prefixes only supported for arrays) ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[1] := ( 2mc )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> %res[3] := ( 2mc, 5mc, 8mc )
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2 + 5 + 8,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
     });
 
     #if !SILENT_TEST
@@ -9308,6 +9598,74 @@ end on
         .expectStringExitResult = "-> 1.7",
     });
 
+    // initialization of real-array return value(s) ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1] := ( 4.2 )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 4.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1] := ( 4.2, 8.2 )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // assigned values count not matching array size
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3] := ( 1.23, 2.5, 3.94 )
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.23 + 2.5 + 3.94
+    });
+
+    // std unit tests (metric prefixes only supported for arrays) ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[1] := ( 3.42mc )
+end function
+
+on init
+  exit(call fnA[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 3.42,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ?res[3] := ( 2.1mc, 5.48mc, 8.6mc )
+end function
+
+on init
+  exit(call fnA[0] + call fnA[1] + call fnA[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1 + 5.48 + 8.6,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -9497,6 +9855,83 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "num1 num2 num3",
+    });
+
+    // initialization of string return value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res := "bar"
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res := ( "bar", "bla" )
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted array assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn -> @res := "one"
+  @res := @res & ",two"
+end function
+
+on init
+  exit(call strFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one,two",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res := "one"
+  @res := @res & ",two"
+end function
+
+function strFnB -> @res := call strFnA
+  @res := @res & ",three"
+end function
+
+on init
+  exit(call strFnB)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one,two,three",
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFnA -> @res := "one"
+  @res := @res & ",two"
+end function
+
+function strFnB -> @res := call strFnA
+  @res := @res & ",three"
+end function
+
+function strFnC -> @res := call strFnB
+  @res := @res & ",four"
+end function
+
+on init
+  exit(call strFnC)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one,two,three,four",
     });
 
     #if !SILENT_TEST

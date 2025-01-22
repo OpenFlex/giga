@@ -270,6 +270,7 @@ public:
     void dump(int level = 0) OVERRIDE;
     vmint argsCount() const OVERRIDE { return (vmint) args.size(); }
     VMExpr* arg(vmint i) OVERRIDE { return (i >= 0 && i < argsCount()) ? &*args.at(i) : NULL; }
+    ExpressionRef argRef(vmint i) const { return (i >= 0 && i < argsCount()) ? args.at(i) : ExpressionRef(); }
     bool isPolyphonic() const OVERRIDE;
 };
 typedef Ref<Args,Node> ArgsRef;
@@ -285,6 +286,7 @@ struct VariableDecl {
     vmint unitFactorMemPos;
     StdUnit_t unitType = VM_NO_UNIT;
     bool isFinal;
+    ExpressionRef initExpr;
 };
 
 struct LocalVarLoc {
@@ -300,6 +302,7 @@ public:
     void assignExpr(VMExpr* expr) OVERRIDE { Expression* e = dynamic_cast<Expression*>(expr); if (e) assign(e); }
     bool isLocalVar() const { return bLocal; }
     virtual void initLocalVar() {}
+    ExpressionRef initializationExpr() const { return initExpr; }
     virtual void destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
     virtual void forkLocalVar() {}
     virtual void forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
@@ -313,6 +316,7 @@ protected:
     bool bConst;
     bool bLocal;
     StackCtx_t dataStackCtx;
+    ExpressionRef initExpr;
 };
 typedef Ref<Variable,Node> VariableRef;
 
@@ -457,8 +461,18 @@ struct ArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-
     ArgsRef values;
 };
 
-//TODO: introduce common base class for IntArrayVariable and RealArrayVariable to eliminate existing code duplication
-class IntArrayVariable : public Variable, virtual public IntArrayExpr {
+//TODO: move common code of IntArrayVariable and RealArrayVariable to this base class to eliminate their code duplication
+class ArrayVariable : public Variable {
+    ArgsRef initValues;
+public:
+    virtual void assign(Args* args) = 0;
+    ArgsRef initializationArgs() const { return initValues; }
+protected:
+    ArrayVariable(const ArrayVarDef& decl);
+};
+typedef Ref<ArrayVariable,Node> ArrayVariableRef;
+
+class IntArrayVariable : public ArrayVariable, virtual public IntArrayExpr {
     ArrayList<vmint> values;
     ArrayList<vmfloat> unitFactors;
     vmint nElements;
@@ -470,6 +484,7 @@ public:
     vmint arraySize() const OVERRIDE;
     vmint evalIntElement(vmuint i) OVERRIDE;
     vmint evalIntElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
+    void assign(Args* args) OVERRIDE;
     void assignIntElement(vmuint i, vmint value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
@@ -482,8 +497,7 @@ public:
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
-//TODO: introduce common base class for IntArrayVariable and RealArrayVariable to eliminate existing code duplication
-class RealArrayVariable FINAL : public Variable, virtual public RealArrayExpr {
+class RealArrayVariable FINAL : public ArrayVariable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
     ArrayList<vmfloat> unitFactors;
     vmint nElements;
@@ -495,6 +509,7 @@ public:
     vmint arraySize() const OVERRIDE;
     vmfloat evalRealElement(vmuint i) OVERRIDE;
     vmfloat evalRealElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
+    void assign(Args* args) OVERRIDE;
     void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
     vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
@@ -559,6 +574,7 @@ public:
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE { assert(false); }
 protected:
     StringVariable(ParserContext* ctx, bool bConst, bool bLocal);
+    StringVariable(ParserContext* ctx, bool bConst, bool bLocal, ExpressionRef initExpr);
 };
 typedef Ref<StringVariable,Node> StringVariableRef;
 
@@ -574,7 +590,7 @@ typedef Ref<ConstStringVariable,Node> ConstStringVariableRef;
 
 class LocalStringVariable : public StringVariable {
 public:
-    LocalStringVariable(ParserContext* ctx);
+    LocalStringVariable(ParserContext* ctx, StringExprRef initExpr);
     void assign(Expression* expr) OVERRIDE;
     String evalStr() OVERRIDE;
     String evalStr(StackCtx_t ctx, LocalVarLoc loc) const;
@@ -705,6 +721,7 @@ class Statements : public Statement {
 public:
     Statements() {}
     Statements(Ref<Statements,Node> arg);
+    void addFirst(StatementRef arg);
     void add(StatementRef arg);
     void add(Ref<Statements,Node> arg);
     void dump(int level = 0) OVERRIDE;
@@ -808,7 +825,7 @@ class UserFunction : public Subroutine {
     VariableRef resVar;
 public:
     UserFunction(ParserContext* ctx, StatementsRef statements);
-    void assignResultVar(VariableRef var) { resVar = var; }
+    void assignResultVar(VariableRef var);
     Variable* resultVar() { return resVar ? &*resVar : NULL; }
     void constructLocalData() OVERRIDE;
     bool hasDependencyStatement() const OVERRIDE { return false; }
@@ -946,6 +963,19 @@ public:
     Statement* dependencyStatement(uint i) OVERRIDE { return value->preEvalStatement(i); }
 };
 typedef Ref<Assignment,Node> AssignmentRef;
+
+class ArrayArgsAssignment FINAL : public LeafStatement {
+    ArrayVariableRef variable;
+    ArgsRef values;
+public:
+    ArrayArgsAssignment(ArrayVariableRef variable, ArgsRef values);
+    void dump(int level = 0) OVERRIDE;
+    StmtFlags_t exec() OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return (variable && variable->isPolyphonic()) || (values && values->isPolyphonic()); }
+    bool hasDependencyStatement() const OVERRIDE { return values->hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return values->preEvalStatement(i); }
+};
+typedef Ref<ArrayArgsAssignment,Node> ArrayArgsAssignmentRef;
 
 class If FINAL : public BranchStatement {
     IntExprRef condition;

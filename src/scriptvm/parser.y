@@ -207,13 +207,15 @@ opt_result:
     /* epsilon (empty argument) */  {
         $$ = NULL;
     }
-    | '-' '>' VARIABLE opt_arr_size  {
+    | '-' '>' VARIABLE opt_arr_size opt_args_assignment  {
         $$ = NULL; // just as default result value
         const char* name = $3;
         IntExprRef sizeExpr = $4;
         vmint size =
             (sizeExpr && sizeExpr->isConstExpr() && sizeExpr->exprType() == INT_EXPR) ?
                 sizeExpr->evalInt() : 0;
+        ArgsRef initArgs = $5;
+        const ExprType_t declType = exprTypeOfVarName(name);
         if (sizeExpr && sizeExpr->isFinal())
             PARSE_WRN(@4, "Final operator '!' is meaningless here.");
         if (sizeExpr && !sizeExpr->isConstExpr()) {
@@ -226,34 +228,92 @@ opt_result:
             PARSE_ERR(@4, (String("Function result array variable '") + name + "' must not be declared with negative array size.").c_str());
         } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
             PARSE_ERR(@4, "Units are not allowed as array size.");
+        } else if (initArgs && !isArray(declType) && initArgs->argsCount() > 1) {
+            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as scalar type, assigned value is array type though.").c_str());
+        } else if (initArgs && !isArray(declType) && initArgs->arg(0)->exprType() != declType) {
+            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initArgs->arg(0)->exprType()) + " expression assigned though.").c_str());
+        } else if (initArgs && isArray(declType) && initArgs->argsCount() != size) {
+            PARSE_ERR(@5, (String("Function result array variable '") + name +
+                          "' was declared with size " + ToString(size) +
+                          " but " + ToString(initArgs->argsCount()) +
+                          " values were assigned." ).c_str());
         } else if (name[0] == '~') {
             context->localVarTable[name] = new RealVariable({
                 .ctx = context,
-                .isLocal = true
+                .isLocal = true,
+                .unitType = initArgs ? initArgs->arg(0)->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal = initArgs ? initArgs->arg(0)->asNumber()->isFinal() : false,
+                .initExpr = initArgs ? initArgs->argRef(0) : ExpressionRef()
             });
             $$ = $3;
         } else if (name[0] == '$') {
             context->localVarTable[name] = new IntVariable({
                 .ctx = context,
-                .isLocal = true
-            });
-            $$ = $3;
-        } else if (name[0] == '?') {
-            context->localVarTable[name] = new RealArrayVariable({
-                .ctx = context,
                 .isLocal = true,
-                .elements = size
+                .unitType = initArgs ? initArgs->arg(0)->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal = initArgs ? initArgs->arg(0)->asNumber()->isFinal() : false,
+                .initExpr = initArgs ? initArgs->argRef(0) : ExpressionRef()
             });
             $$ = $3;
-        } else if (name[0] == '%') {
-            context->localVarTable[name] = new IntArrayVariable({
-                .ctx = context,
-                .isLocal = true,
-                .elements = size
-            });
-            $$ = $3;
+        } else if (name[0] == '?' || name[0] == '%') {
+            bool argsOK = true;
+            if (initArgs) {
+                for (vmint i = 0; i < initArgs->argsCount(); ++i) {
+                    if (initArgs->arg(i)->exprType() != scalarTypeOfArray(declType)) {
+                        PARSE_ERR(
+                            @5,
+                            (String("Function result array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " is not a " +
+                            typeStr(scalarTypeOfArray(declType)) +
+                            " expression.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    } else if (initArgs->arg(i)->asNumber()->unitType()) {
+                        PARSE_ERR(
+                            @5,
+                            (String("Function result array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " contains a unit type, only metric prefixes are allowed for arrays.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    } else if (initArgs->arg(i)->asNumber()->isFinal()) {
+                        PARSE_ERR(
+                            @5,
+                            (String("Function result array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " declared as 'final' value.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    }
+                }
+            }
+            if (argsOK) {
+                if (name[0] == '?') {
+                    context->localVarTable[name] = new RealArrayVariable({
+                        .ctx = context,
+                        .isLocal = true,
+                        .elements = size,
+                        .values = initArgs
+                    });
+                    $$ = $3;
+                } else if (name[0] == '%') {
+                    context->localVarTable[name] = new IntArrayVariable({
+                        .ctx = context,
+                        .isLocal = true,
+                        .elements = size,
+                        .values = initArgs
+                    });
+                    $$ = $3;
+                }
+            }
         } else if (name[0] == '@') {
-            context->localVarTable[name] = new LocalStringVariable(context);
+            context->localVarTable[name] = new LocalStringVariable(
+                context, initArgs ? initArgs->argRef(0) : ExpressionRef()
+            );
             $$ = $3;
         } else {
             PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
@@ -875,8 +935,13 @@ opt_args_assignment:
     /* epsilon (empty argument) */  {
         $$ = ArgsRef();
     }
-    | ASSIGNMENT '(' args ')'  {
+    | ASSIGNMENT '(' args ',' arg ')'  {
         $$ = $3;
+        $$->add($5);
+    }
+    | ASSIGNMENT arg  {
+        $$ = new Args();
+        $$->add($2);
     }
 
 assignment:

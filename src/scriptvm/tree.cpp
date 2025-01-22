@@ -542,6 +542,23 @@ StmtFlags_t Assignment::exec() {
     return STMT_SUCCESS;
 }
 
+ArrayArgsAssignment::ArrayArgsAssignment(ArrayVariableRef variable, ArgsRef values)
+   : variable(variable), values(values)
+{
+}
+
+void ArrayArgsAssignment::dump(int level) {
+    printIndents(level);
+    printf("ArrayArgsAssignment\n");
+}
+
+StmtFlags_t ArrayArgsAssignment::exec() {
+    if (!variable)
+        return StmtFlags_t(STMT_ABORT_SIGNALLED | STMT_ERROR_OCCURRED);
+    variable->assign(&*values);
+    return STMT_SUCCESS;
+}
+
 Subroutine::Subroutine(ParserContext* ctx, StatementsRef statements) :
     Statements(statements), localDataSz(ctx->localDataSizePadded())
 {
@@ -560,6 +577,20 @@ void Subroutine::dump(int level) {
 UserFunction::UserFunction(ParserContext* ctx, StatementsRef statements)
     : Subroutine(ctx, statements)
 {
+}
+
+void UserFunction::assignResultVar(VariableRef var) {
+    resVar = var;
+    if (dynamic_cast<ArrayVariable*>(&*var)) {
+        ArrayVariable* arrayVar = dynamic_cast<ArrayVariable*>(&*var);
+        ArgsRef args = arrayVar->initializationArgs();
+        if (args && args->argsCount())
+            addFirst(new ArrayArgsAssignment(var, args));
+    } else {
+        ExpressionRef expr = var->initializationExpr();
+        if (expr)
+            addFirst(new Assignment(var, expr));
+    }
 }
 
 void UserFunction::constructLocalData() {
@@ -593,6 +624,11 @@ OnInit::OnInit(ParserContext* ctx, StatementsRef globalStatements, StatementsRef
 Statements::Statements(Ref<Statements,Node> arg) {
     this->stmts = arg->stmts;
     collectLocalDataObjects();
+}
+
+void Statements::addFirst(StatementRef arg) {
+    this->stmts.insert(this->stmts.begin(), arg);
+    collectLocalDataObjectsOf(&*arg);
 }
 
 void Statements::add(StatementRef arg) {
@@ -1023,7 +1059,8 @@ void UserFunctionCall::forkLocalDataObject() {
 
 Variable::Variable(const VariableDecl& decl) :
     context(decl.ctx), memPos(decl.memPos), bConst(decl.isConst),
-    bLocal(decl.isLocal), dataStackCtx(StackCtx_t::CURRENT)
+    bLocal(decl.isLocal), dataStackCtx(StackCtx_t::CURRENT),
+    initExpr(decl.initExpr)
 {
 }
 
@@ -1088,6 +1125,7 @@ IntVariable::IntVariable(const VariableDecl& decl) :
         ),
         .unitType = decl.unitType,
         .isFinal = decl.isFinal,
+        .initExpr = decl.initExpr
     }),
     Unit(decl.unitType)
 {
@@ -1175,6 +1213,7 @@ RealVariable::RealVariable(const VariableDecl& decl) :
         ),
         .unitType = decl.unitType,
         .isFinal = decl.isFinal,
+        .initExpr = decl.initExpr
     }),
     Unit(decl.unitType)
 {
@@ -1369,8 +1408,23 @@ void PolyphonicRealVariable::dump(int level) {
     printf("PolyphonicRealVariable\n");
 }
 
-IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
+ArrayVariable::ArrayVariable(const ArrayVarDef& decl) :
     Variable({
+        .ctx = decl.ctx,
+        .isPolyphonic = decl.isPolyphonic,
+        .isConst = decl.isConst,
+        .isLocal = decl.isLocal,
+        .elements = decl.elements,
+        .memPos = decl.memPos,
+        .unitFactorMemPos = decl.unitFactorMemPos,
+        .unitType = decl.unitType,
+        .isFinal = decl.isFinal,
+    }), initValues(decl.values)
+{
+}
+
+IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
+    ArrayVariable({
         .ctx = decl.ctx,
         .isPolyphonic = false,
         .isConst = decl.isConst,
@@ -1384,6 +1438,7 @@ IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
         .unitFactorMemPos = 0,
         .unitType = VM_NO_UNIT,
         .isFinal = false,
+        .values = decl.values
     }),
     nElements(decl.elements),
     unitFactorMemPos(
@@ -1475,6 +1530,17 @@ vmint IntArrayVariable::evalIntElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc
     return (&context->execContext->dataStackVar<vmint>(ctx, loc.valueOffset, nElements))[i];
 }
 
+void IntArrayVariable::assign(Args* args) {
+    assert(isLocalVar());
+    for (vmint i = 0; i < args->argsCount(); ++i) {
+        if (i >= nElements) return;
+        vmint   value  = args->arg(i)->asInt()->evalInt();
+        vmfloat factor = args->arg(i)->asInt()->unitFactor();
+        (&context->execContext->dataStackVar<vmint>(dataStackCtx, memPos, nElements))[i] = value;
+        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i] = factor;
+    }
+}
+
 void IntArrayVariable::assignIntElement(vmuint i, vmint value) {
     if (isLocalVar()) {
         if (i >= nElements) return;
@@ -1525,7 +1591,7 @@ void IntArrayVariable::dump(int level) {
 }
 
 RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
-    Variable({
+    ArrayVariable({
         .ctx = decl.ctx,
         .isPolyphonic = false,
         .isConst = decl.isConst,
@@ -1539,6 +1605,7 @@ RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
         .unitFactorMemPos = 0,
         .unitType = VM_NO_UNIT,
         .isFinal = false,
+        .values = decl.values
     }),
     nElements(decl.elements),
     unitFactorMemPos(
@@ -1622,6 +1689,17 @@ vmfloat RealArrayVariable::evalRealElement(vmuint i) {
 vmfloat RealArrayVariable::evalRealElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const {
     if (i >= nElements) return 0;
     return (&context->execContext->dataStackVar<vmfloat>(ctx, loc.valueOffset, nElements))[i];
+}
+
+void RealArrayVariable::assign(Args* args) {
+    assert(isLocalVar());
+    for (vmint i = 0; i < args->argsCount(); ++i) {
+        if (i >= nElements) return;
+        vmfloat value  = args->arg(i)->asReal()->evalReal();
+        vmfloat factor = args->arg(i)->asReal()->unitFactor();
+        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, memPos, nElements))[i] = value;
+        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i] = factor;
+    }
 }
 
 void RealArrayVariable::assignRealElement(vmuint i, vmfloat value) {
@@ -1817,6 +1895,17 @@ StringVariable::StringVariable(ParserContext* ctx, bool bConst, bool bLocal) :
 {
 }
 
+StringVariable::StringVariable(ParserContext* ctx, bool bConst, bool bLocal, ExpressionRef initExpr) :
+    Variable({
+        .ctx = ctx,
+        .isConst = bConst,
+        .isLocal = bLocal,
+        .memPos = bLocal ? ctx->acquireLocalMemPos<String*>() : 0,
+        .initExpr = initExpr
+    })
+{
+}
+
 void StringVariable::assign(Expression* expr) {
     StringExpr* strExpr = dynamic_cast<StringExpr*>(expr);
     (*context->globalStrMemory)[memPos] = strExpr->evalStr();
@@ -1852,8 +1941,8 @@ void ConstStringVariable::dump(int level) {
     printf("ConstStringVariable val='%s'\n", value.c_str());
 }
 
-LocalStringVariable::LocalStringVariable(ParserContext* ctx)
-    : StringVariable(ctx, false, true)
+LocalStringVariable::LocalStringVariable(ParserContext* ctx, StringExprRef initExpr)
+    : StringVariable(ctx, false, true, initExpr)
 {
 }
 

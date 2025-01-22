@@ -46,6 +46,14 @@ Version SVN trunk (?)
       the VM of the use case environment the VM instance is currently running
       for (for now, either automated test cases, manual rollout testing, or
       production environment).
+    - NKSP language: add support for immediate initialization of user-function
+      return values directly at declaration, which also introduces support for
+      returning standard measuring units from user-functions (except of array
+      types which are in general limited in NKSP to support metric unit
+      prefixes only). As a side effect of this feature, this also relaxes the
+      language as for initializing an array of size one with one value, which
+      now also allows to assign a simple scalar (without brackets which are
+      usually required to denote a list of values for initializing an array).
 
 Version 2.3.1 (26 Mar 2024)
 
