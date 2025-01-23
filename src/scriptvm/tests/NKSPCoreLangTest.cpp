@@ -8260,6 +8260,72 @@ end on
         .expectExitResultUnit = VM_BEL
     });
 
+    // returning 'final' int value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := 21
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> $res := !22
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 22,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 23
+end function
+
+function fnB -> $res := call fnA
+end function
+
+function fnC -> $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 23,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := !24
+end function
+
+function fnB -> $res := call fnA
+end function
+
+function fnC -> $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 24,
+        .expectExitResultFinal = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8593,6 +8659,72 @@ end on
         .expectRealExitResult = 12.8 + 3.2 + 5.24 + 9.6,
         .expectExitResultUnitPrefix = { VM_DECI },
         .expectExitResultUnit = VM_BEL
+    });
+
+    // returning 'final' real value ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := 21.1
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 21.1,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn -> ~res := !21.2
+end function
+
+on init
+  exit(call fooFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 21.2,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := 23.1
+end function
+
+function fnB -> ~res := call fnA
+end function
+
+function fnC -> ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 23.1,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := !24.1
+end function
+
+function fnB -> ~res := call fnA
+end function
+
+function fnC -> ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 24.1,
+        .expectExitResultFinal = true
     });
 
     #if !SILENT_TEST
