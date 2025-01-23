@@ -215,6 +215,9 @@ opt_result:
             (sizeExpr && sizeExpr->isConstExpr() && sizeExpr->exprType() == INT_EXPR) ?
                 sizeExpr->evalInt() : 0;
         ArgsRef initArgs = $5;
+        ExpressionRef initScalar =
+            (initArgs && initArgs->argsCount() == 1) ?
+                initArgs->argRef(0) : ExpressionRef();
         const ExprType_t declType = exprTypeOfVarName(name);
         if (sizeExpr && sizeExpr->isFinal())
             PARSE_WRN(@4, "Final operator '!' is meaningless here.");
@@ -230,8 +233,8 @@ opt_result:
             PARSE_ERR(@4, "Units are not allowed as array size.");
         } else if (initArgs && !isArray(declType) && initArgs->argsCount() > 1) {
             PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as scalar type, assigned value is array type though.").c_str());
-        } else if (initArgs && !isArray(declType) && initArgs->arg(0)->exprType() != declType) {
-            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initArgs->arg(0)->exprType()) + " expression assigned though.").c_str());
+        } else if (initScalar && !isArray(declType) && initScalar->exprType() != declType) {
+            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initScalar->exprType()) + " expression assigned though.").c_str());
         } else if (initArgs && isArray(declType) && initArgs->argsCount() != size) {
             PARSE_ERR(@5, (String("Function result array variable '") + name +
                           "' was declared with size " + ToString(size) +
@@ -241,25 +244,26 @@ opt_result:
             context->localVarTable[name] = new RealVariable({
                 .ctx = context,
                 .isLocal = true,
-                .unitType = initArgs ? initArgs->arg(0)->asNumber()->unitType() : VM_NO_UNIT,
-                .isFinal = initArgs ? initArgs->arg(0)->asNumber()->isFinal() : false,
-                .initExpr = initArgs ? initArgs->argRef(0) : ExpressionRef()
+                .unitType = initScalar ? initScalar->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
+                .initExpr = initScalar
             });
             $$ = $3;
         } else if (name[0] == '$') {
             context->localVarTable[name] = new IntVariable({
                 .ctx = context,
                 .isLocal = true,
-                .unitType = initArgs ? initArgs->arg(0)->asNumber()->unitType() : VM_NO_UNIT,
-                .isFinal = initArgs ? initArgs->arg(0)->asNumber()->isFinal() : false,
-                .initExpr = initArgs ? initArgs->argRef(0) : ExpressionRef()
+                .unitType = initScalar ? initScalar->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
+                .initExpr = initScalar
             });
             $$ = $3;
         } else if (name[0] == '?' || name[0] == '%') {
             bool argsOK = true;
             if (initArgs) {
                 for (vmint i = 0; i < initArgs->argsCount(); ++i) {
-                    if (initArgs->arg(i)->exprType() != scalarTypeOfArray(declType)) {
+                    VMExpr* arg = initArgs->arg(i);
+                    if (arg->exprType() != scalarTypeOfArray(declType)) {
                         PARSE_ERR(
                             @5,
                             (String("Function result array variable '") + name +
@@ -270,7 +274,7 @@ opt_result:
                         );
                         argsOK = false;
                         break;
-                    } else if (initArgs->arg(i)->asNumber()->unitType()) {
+                    } else if (arg->asNumber()->unitType()) {
                         PARSE_ERR(
                             @5,
                             (String("Function result array variable '") + name +
@@ -279,7 +283,7 @@ opt_result:
                         );
                         argsOK = false;
                         break;
-                    } else if (initArgs->arg(i)->asNumber()->isFinal()) {
+                    } else if (arg->asNumber()->isFinal()) {
                         PARSE_ERR(
                             @5,
                             (String("Function result array variable '") + name +
@@ -312,7 +316,7 @@ opt_result:
             }
         } else if (name[0] == '@') {
             context->localVarTable[name] = new LocalStringVariable(
-                context, initArgs ? initArgs->argRef(0) : ExpressionRef()
+                context, initScalar
             );
             $$ = $3;
         } else {
