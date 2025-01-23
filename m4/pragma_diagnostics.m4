@@ -25,6 +25,7 @@ AC_DEFUN([ACX_CXX_PRAGMA_DIAGNOSTICS],
 #include <stdlib.h>
 
 int foo(int a, int b) {
+    /* not supported by GCC ATM (see https://gcc.gnu.org/bugzilla/show_bug.cgi?id=60875) */
     int i =
         _Pragma("GCC diagnostic push")
         _Pragma("GCC diagnostic ignored \"-Winvalid-offsetof\"")
