@@ -8,23 +8,25 @@ SCRIPTS_DIR=`dirname $0`
 NETWORK_SRC_DIR="$SCRIPTS_DIR/../src/network"
 
 echo -n "Searching for a parser generator..."
+BISON_BIN=NONE
 BISON_CMD=NONE
 if which "bison" > /dev/null; then
+    BISON_BIN=`which bison`
     bison_version=`bison --version | head -n 1 | sed -e 's/[^0-9.]*\([-0-9.]\+\)$/\1/'`
     bison_version_major=`echo $bison_version | cut -d. -f1`
     bison_version_minor=`echo $bison_version | cut -d. -f2`
     if [ "$bison_version_major" -gt "2" ]; then
         # Keep backward compatibility to Bison 2, therefore silence
         # Bison 3 warnings about deprecated features.
-        BISON_CMD="`which bison` -Wno-deprecated"
+        BISON_CMD="$BISON_BIN -Wno-deprecated"
     else
-        BISON_CMD=`which bison`
+        BISON_CMD="$BISON_BIN"
     fi
 else
     echo "Error: You need GNU Bison to generate the LSCP parser !"
     exit -1
 fi
-echo "OK ($BISON_CMD)"
+echo "OK ($BISON_BIN)"
 
 echo "Generating LSCP parser..."
 (
