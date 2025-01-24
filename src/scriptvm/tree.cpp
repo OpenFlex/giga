@@ -1419,17 +1419,69 @@ ArrayVariable::ArrayVariable(const ArrayVarDef& decl) :
         .unitFactorMemPos = decl.unitFactorMemPos,
         .unitType = decl.unitType,
         .isFinal = decl.isFinal,
-    }), initValues(decl.values)
+    }),
+    nElements(decl.elements),
+    initValues(decl.values)
 {
 }
 
+NumberArrayVariable::NumberArrayVariable(const ArrayVarDef& decl) :
+    ArrayVariable(decl),
+    unitFactorMemPos(
+        (!decl.ctx || !decl.isLocal) ? 0 :
+            (decl.acquireLocalMemPos) ?
+                decl.ctx->acquireLocalMemPos<vmfloat>(decl.elements) : -1
+    )
+{
+}
+
+inline static void _initUnitFactors(vmfloat* unitFactors, vmint n) {
+    //TODO: add faster implementation (w)memset()-alike
+    for (vmint i = 0; i < n; ++i)
+        unitFactors[i] = VM_NO_FACTOR;
+}
+
+void NumberArrayVariable::initLocalVar() {
+    assert(isLocalVar());
+    _initUnitFactors(
+        &context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements),
+        nElements
+    );
+}
+
+vmfloat NumberArrayVariable::unitFactorOfElement(vmuint i) const {
+    if (isLocalVar()) {
+        if (i >= nElements) return VM_NO_FACTOR;
+        return (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i];
+    } else {
+        if (i >= unitFactors.size()) return VM_NO_FACTOR;
+        return unitFactors[i];
+    }
+}
+
+vmfloat NumberArrayVariable::unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const {
+    if (i >= nElements) return VM_NO_FACTOR;
+    return (&context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset, nElements))[i];
+}
+
+void NumberArrayVariable::assignElementUnitFactor(vmuint i, vmfloat factor) {
+    if (isLocalVar()) {
+        if (i >= nElements) return;
+        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i] = factor;
+    } else {
+        if (i >= unitFactors.size()) return;
+        unitFactors[i] = factor;
+    }
+}
+
 IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
-    ArrayVariable({
+    NumberArrayVariable({
         .ctx = decl.ctx,
         .isPolyphonic = false,
         .isConst = decl.isConst,
         .isLocal = decl.isLocal,
-        .elements = 0,
+        .acquireLocalMemPos = decl.acquireLocalMemPos,
+        .elements = decl.elements,
         .memPos = (
             (!decl.ctx || !decl.isLocal) ? 0 :
                 (decl.acquireLocalMemPos) ?
@@ -1439,13 +1491,7 @@ IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
         .unitType = VM_NO_UNIT,
         .isFinal = false,
         .values = decl.values
-    }),
-    nElements(decl.elements),
-    unitFactorMemPos(
-        (!decl.ctx || !decl.isLocal) ? 0 :
-            (decl.acquireLocalMemPos) ?
-                decl.ctx->acquireLocalMemPos<vmfloat>(decl.elements) : -1
-    )
+    })
 {
     const vmint size = decl.elements;
     if (!size || decl.isLocal) return;
@@ -1475,20 +1521,6 @@ IntArrayVariable::IntArrayVariable(const ArrayVarDef& decl) :
         this->values[i] = 0;
         this->unitFactors[i] = VM_NO_FACTOR;
     }
-}
-
-inline static void _initUnitFactors(vmfloat* unitFactors, vmint n) {
-    //TODO: add faster implementation (w)memset()-alike
-    for (vmint i = 0; i < n; ++i)
-        unitFactors[i] = VM_NO_FACTOR;
-}
-
-void IntArrayVariable::initLocalVar() {
-    assert(isLocalVar());
-    _initUnitFactors(
-        &context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements),
-        nElements
-    );
 }
 
 LocalVarLoc IntArrayVariable::acquireLocalVarLoc() {
@@ -1551,31 +1583,6 @@ void IntArrayVariable::assignIntElement(vmuint i, vmint value) {
     }
 }
 
-vmfloat IntArrayVariable::unitFactorOfElement(vmuint i) const {
-    if (isLocalVar()) {
-        if (i >= nElements) return VM_NO_FACTOR;
-        return (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i];
-    } else {
-        if (i >= unitFactors.size()) return VM_NO_FACTOR;
-        return unitFactors[i];
-    }
-}
-
-vmfloat IntArrayVariable::unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const {
-    if (i >= nElements) return VM_NO_FACTOR;
-    return (&context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset, nElements))[i];
-}
-
-void IntArrayVariable::assignElementUnitFactor(vmuint i, vmfloat factor) {
-    if (isLocalVar()) {
-        if (i >= nElements) return;
-        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i] = factor;
-    } else {
-        if (i >= unitFactors.size()) return;
-        unitFactors[i] = factor;
-    }
-}
-
 void IntArrayVariable::dump(int level) {
     printIndents(level);
     printf("IntArray(");
@@ -1591,12 +1598,13 @@ void IntArrayVariable::dump(int level) {
 }
 
 RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
-    ArrayVariable({
+    NumberArrayVariable({
         .ctx = decl.ctx,
         .isPolyphonic = false,
         .isConst = decl.isConst,
         .isLocal = decl.isLocal,
-        .elements = 0,
+        .acquireLocalMemPos = decl.acquireLocalMemPos,
+        .elements = decl.elements,
         .memPos = (
             (!decl.ctx || !decl.isLocal) ? 0 :
                 (decl.acquireLocalMemPos) ?
@@ -1606,13 +1614,7 @@ RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
         .unitType = VM_NO_UNIT,
         .isFinal = false,
         .values = decl.values
-    }),
-    nElements(decl.elements),
-    unitFactorMemPos(
-        (!decl.ctx || !decl.isLocal) ? 0 :
-            (decl.acquireLocalMemPos) ?
-                decl.ctx->acquireLocalMemPos<vmfloat>(decl.elements) : -1
-    )
+    })
 {
     const vmint size = decl.elements;
     if (!size || decl.isLocal) return;
@@ -1642,14 +1644,6 @@ RealArrayVariable::RealArrayVariable(const ArrayVarDef& decl) :
         this->values[i] = (vmfloat) 0;
         this->unitFactors[i] = VM_NO_FACTOR;
     }
-}
-
-void RealArrayVariable::initLocalVar() {
-    assert(isLocalVar());
-    _initUnitFactors(
-        &context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements),
-        nElements
-    );
 }
 
 LocalVarLoc RealArrayVariable::acquireLocalVarLoc() {
@@ -1709,31 +1703,6 @@ void RealArrayVariable::assignRealElement(vmuint i, vmfloat value) {
     } else {
         if (i >= values.size()) return;
         values[i] = value;
-    }
-}
-
-vmfloat RealArrayVariable::unitFactorOfElement(vmuint i) const {
-    if (isLocalVar()) {
-        if (i >= nElements) return VM_NO_FACTOR;
-        return (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i];
-    } else {
-        if (i >= unitFactors.size()) return VM_NO_FACTOR;
-        return unitFactors[i];
-    }
-}
-
-vmfloat RealArrayVariable::unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const {
-    if (i >= nElements) return VM_NO_FACTOR;
-    return (&context->execContext->dataStackVar<vmfloat>(ctx, loc.unitFactorOffset, nElements))[i];
-}
-
-void RealArrayVariable::assignElementUnitFactor(vmuint i, vmfloat factor) {
-    if (isLocalVar()) {
-        if (i >= nElements) return;
-        (&context->execContext->dataStackVar<vmfloat>(dataStackCtx, unitFactorMemPos, nElements))[i] = factor;
-    } else {
-        if (i >= unitFactors.size()) return;
-        unitFactors[i] = factor;
     }
 }
 

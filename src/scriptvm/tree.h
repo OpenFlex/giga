@@ -186,14 +186,19 @@ public:
 };
 typedef Ref<ArrayExpr,Node> ArrayExprRef;
 
-class IntArrayExpr : virtual public VMIntArrayExpr, virtual public ArrayExpr {
+class NumberArrayExpr : virtual public ArrayExpr, virtual public VMNumberArrayExpr {
+public:
+};
+typedef Ref<NumberArrayExpr,Node> NumberArrayExprRef;
+
+class IntArrayExpr : virtual public NumberArrayExpr, virtual public VMIntArrayExpr {
 public:
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     String evalCastToStr() OVERRIDE;
 };
 typedef Ref<IntArrayExpr,Node> IntArrayExprRef;
 
-class RealArrayExpr : virtual public VMRealArrayExpr, virtual public ArrayExpr {
+class RealArrayExpr : virtual public NumberArrayExpr, virtual public VMRealArrayExpr {
 public:
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     String evalCastToStr() OVERRIDE;
@@ -461,62 +466,62 @@ struct ArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-
     ArgsRef values;
 };
 
-//TODO: move common code of IntArrayVariable and RealArrayVariable to this base class to eliminate their code duplication
-class ArrayVariable : public Variable {
+class ArrayVariable : public Variable, virtual public ArrayExpr {
+protected:
+    vmint nElements;
     ArgsRef initValues;
 public:
     virtual void assign(Args* args) = 0;
     ArgsRef initializationArgs() const { return initValues; }
+    bool isPolyphonic() const OVERRIDE { return false; }
 protected:
     ArrayVariable(const ArrayVarDef& decl);
 };
 typedef Ref<ArrayVariable,Node> ArrayVariableRef;
 
-class IntArrayVariable : public ArrayVariable, virtual public IntArrayExpr {
-    ArrayList<vmint> values;
+class NumberArrayVariable : public ArrayVariable, virtual public NumberArrayExpr {
+protected:
     ArrayList<vmfloat> unitFactors;
-    vmint nElements;
     vmint unitFactorMemPos;
 public:
+    vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
+    vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
+    void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
+    void initLocalVar() OVERRIDE;
+protected:
+    NumberArrayVariable(const ArrayVarDef& decl);
+};
+typedef Ref<NumberArrayVariable,Node> NumberArrayVariableRef;
+
+class IntArrayVariable : public NumberArrayVariable, virtual public IntArrayExpr {
+    ArrayList<vmint> values;
+public:
     IntArrayVariable(const ArrayVarDef& decl);
-    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     ExprType_t exprType() const OVERRIDE { return INT_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
     vmint evalIntElement(vmuint i) OVERRIDE;
     vmint evalIntElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
+    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     void assign(Args* args) OVERRIDE;
     void assignIntElement(vmuint i, vmint value) OVERRIDE;
-    vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
-    vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
-    void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
-    bool isPolyphonic() const OVERRIDE { return false; }
-    void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<IntArrayVariable,Node> IntArrayVariableRef;
 
-class RealArrayVariable FINAL : public ArrayVariable, virtual public RealArrayExpr {
+class RealArrayVariable FINAL : public NumberArrayVariable, virtual public RealArrayExpr {
     ArrayList<vmfloat> values;
-    ArrayList<vmfloat> unitFactors;
-    vmint nElements;
-    vmint unitFactorMemPos;
 public:
     RealArrayVariable(const ArrayVarDef& decl);
-    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     ExprType_t exprType() const OVERRIDE { return REAL_ARR_EXPR; }
     vmint arraySize() const OVERRIDE;
     vmfloat evalRealElement(vmuint i) OVERRIDE;
     vmfloat evalRealElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
+    void assign(Expression* expr) OVERRIDE { assert(false); } //TODO: implement whole-array assignment
     void assign(Args* args) OVERRIDE;
     void assignRealElement(vmuint i, vmfloat value) OVERRIDE;
-    vmfloat unitFactorOfElement(vmuint i) const OVERRIDE;
-    vmfloat unitFactorOfElement(vmuint i, StackCtx_t ctx, LocalVarLoc loc) const;
-    void assignElementUnitFactor(vmuint i, vmfloat factor) OVERRIDE;
     void dump(int level = 0) OVERRIDE;
-    bool isPolyphonic() const OVERRIDE { return false; }
-    void initLocalVar() OVERRIDE;
     LocalVarLoc acquireLocalVarLoc() OVERRIDE;
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
