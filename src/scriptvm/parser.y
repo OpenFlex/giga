@@ -99,7 +99,7 @@
 %type <nStatements> statements opt_statements
 %type <nStatement> statement assignment variable_declaration
 %type <nFunctionCall> functioncall
-%type <nArgs> args opt_args_assignment
+%type <nArgs> args opt_args opt_args_assignment
 %type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_expr_assignment opt_expr userfunctioncall opt_arr_size
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
@@ -779,10 +779,10 @@ userfunctioncall:
     }
 
 functioncall:
-    IDENTIFIER '(' args ')'  {
+    IDENTIFIER opt_args  {
         const char* name = $1;
-        //printf("function call of '%s' with args\n", name);
-        ArgsRef args = $3;
+        //printf("function call of '%s'\n", name);
+        ArgsRef args = $2;
         VMFunction* fn = context->functionProvider->functionByName(name);
         if (context->userFunctionByName(name)) {
             PARSE_ERR(@1, (String("Missing 'call' keyword before user defined function name '") + name + "'.").c_str());
@@ -794,95 +794,64 @@ functioncall:
             PARSE_DROP(@$);
             $$ = new NoFunctionCall;
         } else if (args->argsCount() < fn->minRequiredArgs()) {
-            PARSE_ERR(@3, (String("Built-in function '") + name + "' requires at least " + ToString(fn->minRequiredArgs()) + " arguments.").c_str());
+            PARSE_ERR(@2, (String("Built-in function '") + name + "' requires at least " + ToString(fn->minRequiredArgs()) + " arguments.").c_str());
             $$ = new FunctionCall(name, args, NULL);
         } else if (args->argsCount() > fn->maxAllowedArgs()) {
-            PARSE_ERR(@3, (String("Built-in function '") + name + "' accepts max. " + ToString(fn->maxAllowedArgs()) + " arguments.").c_str());
+            PARSE_ERR(@2, (String("Built-in function '") + name + "' accepts max. " + ToString(fn->maxAllowedArgs()) + " arguments.").c_str());
             $$ = new FunctionCall(name, args, NULL);
         } else {
             bool argsOK = true;
             for (vmint i = 0; i < args->argsCount(); ++i) {
                 if (!fn->acceptsArgType(i, args->arg(i)->exprType())) {
-                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects " + acceptedArgTypesStr(fn, i) + " type, but type " + typeStr(args->arg(i)->exprType()) + " was given instead.").c_str());
+                    PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects " + acceptedArgTypesStr(fn, i) + " type, but type " + typeStr(args->arg(i)->exprType()) + " was given instead.").c_str());
                     argsOK = false;
                     break;
                 } else if (fn->modifiesArg(i) && !args->arg(i)->isModifyable()) {
-                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects an assignable variable.").c_str());
+                    PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects an assignable variable.").c_str());
                     argsOK = false;
                     break;
                 } else if (isNumber(args->arg(i)->exprType()) && !fn->acceptsArgUnitType(i, args->arg(i)->asNumber()->unitType())) {
                     if (args->arg(i)->asNumber()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asNumber()->unitType()) +  ".").c_str());
+                        PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect unit " + unitTypeStr(args->arg(i)->asNumber()->unitType()) +  ".").c_str());
                     else
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects a unit.").c_str());
+                        PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' expects a unit.").c_str());
                     argsOK = false;
                     break;
                 } else if (isNumber(args->arg(i)->exprType()) && args->arg(i)->asNumber()->hasUnitFactorEver() && !fn->acceptsArgUnitPrefix(i, args->arg(i)->asNumber()->unitType())) {
                     if (args->arg(i)->asNumber()->unitType())
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asNumber()->unitType()) + ".").c_str());
+                        PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix for unit" + unitTypeStr(args->arg(i)->asNumber()->unitType()) + ".").c_str());
                     else
-                        PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix.").c_str());
+                        PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a unit prefix.").c_str());
                     argsOK = false;
                     break;
                 } else if (!fn->acceptsArgFinal(i) && isNumber(args->arg(i)->exprType()) && args->arg(i)->asNumber()->isFinal()) {
-                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a \"final\" value.").c_str());
+                    PARSE_ERR(@2, (String("Argument ") + ToString(i+1) + " of built-in function '" + name + "' does not expect a \"final\" value.").c_str());
                     argsOK = false;
                     break;
                 }
             }
-            if (argsOK) {
+            if (args->argsCount() && argsOK) {
                 // perform built-in function's own, custom arguments checks (if any)
                 fn->checkArgs(&*args, [&](String err) {
-                    PARSE_ERR(@3, (String("Built-in function '") + name + "()': " + err).c_str());
+                    PARSE_ERR(@2, (String("Built-in function '") + name + "()': " + err).c_str());
                     argsOK = false;
                 }, [&](String wrn) {
-                    PARSE_WRN(@3, (String("Built-in function '") + name + "()': " + wrn).c_str());
+                    PARSE_WRN(@2, (String("Built-in function '") + name + "()': " + wrn).c_str());
                 });
             }
             $$ = new FunctionCall(name, args, argsOK ? fn : NULL);
         }
     }
-    | IDENTIFIER '(' ')' {
-        const char* name = $1;
-        //printf("function call of '%s' (with empty args)\n", name);
-        ArgsRef args = new Args;
-        VMFunction* fn = context->functionProvider->functionByName(name);
-        if (context->userFunctionByName(name)) {
-            PARSE_ERR(@1, (String("Missing 'call' keyword before user defined function name '") + name + "'.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else if (!fn) {
-            PARSE_ERR(@1, (String("No built-in function with name '") + name + "'.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else if (context->functionProvider->isFunctionDisabled(fn,context)) {
-            PARSE_DROP(@$);
-            $$ = new NoFunctionCall;
-        } else if (fn->minRequiredArgs() > 0) {
-            PARSE_ERR(@3, (String("Built-in function '") + name + "' requires at least " + ToString(fn->minRequiredArgs()) + " arguments.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else {
-            $$ = new FunctionCall(name, args, fn);
-        }
+
+opt_args:
+    /* epsilon (empty argument) */  {
+        $$ = new Args();
     }
-    | IDENTIFIER  {
-        const char* name = $1;
-        //printf("function call of '%s' (without args)\n", name);
-        ArgsRef args = new Args;
-        VMFunction* fn = context->functionProvider->functionByName(name);
-        if (context->userFunctionByName(name)) {
-            PARSE_ERR(@1, (String("Missing 'call' keyword before user defined function name '") + name + "'.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else if (!fn) {
-            PARSE_ERR(@1, (String("No built-in function with name '") + name + "'.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else if (context->functionProvider->isFunctionDisabled(fn,context)) {
-            PARSE_DROP(@$);
-            $$ = new NoFunctionCall;
-        } else if (fn->minRequiredArgs() > 0) {
-            PARSE_ERR(@1, (String("Built-in function '") + name + "' requires at least " + ToString(fn->minRequiredArgs()) + " arguments.").c_str());
-            $$ = new FunctionCall(name, args, NULL);
-        } else {
-            $$ = new FunctionCall(name, args, fn);
-        }
+    | '(' ')'  {
+        $$ = new Args();
+    }
+    | '(' args ')'  {
+        $$ = $2;
     }
 
 args:
