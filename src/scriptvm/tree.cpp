@@ -89,7 +89,7 @@ void InnerExpr::addInnerExpr(Ref<Expression,Node> exp) {
 }
 
 void InnerExpr::addInnerExpr(Ref<Expression,Node> exp1,
-                              Ref<Expression,Node> exp2)
+                             Ref<Expression,Node> exp2)
 {
     assert(exp1 && exp2);
     this->preEvalStmts.reserve(
