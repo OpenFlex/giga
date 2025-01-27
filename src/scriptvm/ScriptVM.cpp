@@ -110,6 +110,12 @@ namespace LinuxSampler {
                 #endif
                 Statements* stmts = (Statements*) statement;
                 StackSizeReq max = {};
+                if (stmts->hasDependencyStatement()) {
+                    for (int i = 0; stmts->dependencyStatement(i); ++i) {
+                        StackSizeReq size = _requiredMaxStackSizeFor( stmts->dependencyStatement(i), depth+1 );
+                        max.maxUp(size);
+                    }
+                }
                 for (int i = 0; stmts->statement(i); ++i) {
                     StackSizeReq size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
                     max.maxUp(size);
@@ -678,24 +684,36 @@ namespace LinuxSampler {
                     printf("-> STMT_LIST subidx=%d\n", frame.subindex);
                     #endif
                     Statements* stmts = (Statements*) frame.statement;
-                    if (!frame.subindex) {
-                        if (stmts->needsNewDataStackFrame())
-                            ctx->pushDataStack(stmts);
-                        stmts->constructLocalData();
-                    }
-                    if (stmts->statement(frame.subindex)) {
+                    if (!frame.state) {
+                        if (!stmts->hasDependencyStatement() || !stmts->dependencyStatement(frame.subindex)) {
+                            frame.subindex = 0;
+                            frame.state = 1;
+                            goto list_state_1;
+                        }
                         ctx->pushOpStack(
-                            stmts->statement(frame.subindex++)
+                            stmts->dependencyStatement(frame.subindex++)
                         );
                     } else {
-                        #if DEBUG_SCRIPTVM_CORE
-                        _printIndents(frameIdx);
-                        printf("[END OF LIST] subidx=%d\n", frame.subindex);
-                        #endif
-                        stmts->destructLocalData();
-                        if (stmts->needsNewDataStackFrame())
-                            ctx->popDataStack(stmts);
-                        ctx->popOpStack();
+                        list_state_1:
+                        if (!frame.subindex) {
+                            if (stmts->needsNewDataStackFrame())
+                                ctx->pushDataStack(stmts);
+                            stmts->constructLocalData();
+                        }
+                        if (stmts->statement(frame.subindex)) {
+                            ctx->pushOpStack(
+                                stmts->statement(frame.subindex++)
+                            );
+                        } else {
+                            #if DEBUG_SCRIPTVM_CORE
+                            _printIndents(frameIdx);
+                            printf("[END OF LIST] subidx=%d\n", frame.subindex);
+                            #endif
+                            stmts->destructLocalData();
+                            if (stmts->needsNewDataStackFrame())
+                                ctx->popDataStack(stmts);
+                            ctx->popOpStack();
+                        }
                     }
                     break;
                 }

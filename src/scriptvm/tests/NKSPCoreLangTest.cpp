@@ -10071,6 +10071,467 @@ end on
     #endif
 }
 
+static void testUserFunctionsArgsBasic() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions arguments basics\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $res
+
+function fooFn()
+  $res := 100
+end function
+
+on init
+  call fooFn()
+  exit($res)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 100
+    });
+
+    // integer arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $res
+
+function fooFn($i)
+  $res := $i
+end function
+
+on init
+  call fooFn(101)
+  exit($res)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 101
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call fooFn(102))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 102
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($i, $i) -> $res
+end function
+
+on init
+  exit(call fooFn(103, 104))
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of function parameter
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($i) -> $i
+end function
+
+on init
+  exit(call fooFn(104))
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of function parameter
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($a, $b) -> $res
+  $res := $a + $b
+end function
+
+on init
+  exit(call fooFn(104, 105))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 104 + 105
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($a, $b, $c) -> $res
+  $res := $a + $b + $c
+end function
+
+on init
+  exit(call fooFn(106, 107, 108))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 106 + 107 + 108
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($a, $b, $c) -> $res
+end function
+
+on init
+  exit(call fooFn(109))
+end on
+)NKSP_CODE",
+        .expectParseError = true // too few arguments provided
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($a, $b, $c) -> $res
+end function
+
+on init
+  exit(call fooFn(109, 110))
+end on
+)NKSP_CODE",
+        .expectParseError = true // too few arguments provided
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn($a, $b, $c) -> $res
+end function
+
+on init
+  exit(call fooFn(109, 110, 111, 112))
+end on
+)NKSP_CODE",
+        .expectParseError = true // too many arguments provided
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res
+  $res := 103
+end function
+
+function fnB($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit( call fnB( call fnA ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 103
+    });
+
+    // expected function call times ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit( $fnACalls + call fnB( call fnA ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($a, $b) -> $res
+  $res := $a + $b
+end function
+
+on init
+  exit( $fnACalls + call fnB( call fnA, call fnA ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit( $fnACalls + call fnB( call fnB( call fnA ) ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($a, $b) -> $res
+  $res := $a + $b
+end function
+
+function fnC($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit( $fnACalls + call fnC( call fnB( call fnA, call fnA ) ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($a, $b, $c) -> $res
+  $res := $a + $b + $c
+end function
+
+function fnC($i) -> $res
+  $res := $i
+end function
+
+on init
+  exit( $fnACalls + call fnC( call fnB( call fnA, call fnA, call fnA ) ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnACalls
+
+function fnA -> $res
+  inc($fnACalls)
+end function
+
+function fnB($a, $b, $c) -> $res
+  $res := $a + $b + $c
+end function
+
+on init
+  exit( $fnACalls + call fnB( call fnA, call fnA, call fnA ) )
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3
+    });
+
+    // real number arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~res
+
+function fooFn(~f)
+  ~res := ~f
+end function
+
+on init
+  call fooFn(201.2)
+  exit(~res)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 201.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~f) -> ~res
+  ~res := ~f
+end function
+
+on init
+  exit( call fooFn(201.3) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 201.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~f, ~f) -> ~res
+end function
+
+on init
+  exit( call fooFn(201.4, 201.5) )
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~res) -> ~res
+end function
+
+on init
+  exit( call fooFn(201.6) )
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~a, ~b) -> ~res
+  ~res := ~a + ~b
+end function
+
+on init
+  exit(call fooFn(202.1, 202.2))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 202.1 + 202.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~a, ~b, ~c) -> ~res
+  ~res := ~a + ~b + ~c
+end function
+
+on init
+  exit( call fooFn(203.1, 204.2, 205.3) )
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 203.1 + 204.2 + 205.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~a, ~b) -> ~res
+end function
+
+on init
+  exit( call fooFn(203.0) )
+end on
+)NKSP_CODE",
+        .expectParseError = true // too few arguments provided
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fooFn(~a, ~b) -> ~res
+end function
+
+on init
+  exit( call fooFn(203.0, 204.0, 205.0) )
+end on
+)NKSP_CODE",
+        .expectParseError = true // too many arguments provided
+    });
+
+    // string arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @res
+
+function strFn(@s)
+  @res := @s
+end function
+
+on init
+  call strFn("foo")
+  exit(@res)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn(@s) -> @res
+  @res := @s
+end function
+
+on init
+  exit( call strFn("bar") )
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn(@a, @b) -> @res
+  @res := @a & " and " & @b
+end function
+
+on init
+  exit( call strFn("one", "two") )
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one and two"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function strFn(@a, @b, @c) -> @res
+  @res := @a & " and " & @b & " and " & @c
+end function
+
+on init
+  exit( call strFn("one", "two", "three") )
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "one and two and three"
+    });
+
+    // mixed argument types ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function mixedFn($a, @b, ~c) -> @res
+  @res := $a & " " & @b & " " & ~c
+end function
+
+on init
+  exit( call mixedFn(45, "bla", 78.1) )
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "45 bla 78.1"
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInMaxFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in max() function\n";
@@ -14493,6 +14954,7 @@ int main() {
     testUserFunctionsRealArrayReturnValue();
     testUserFunctionsMetricUnitPrefixReturnValue();
     testUserFunctionsStringReturnValue();
+    testUserFunctionsArgsBasic();
     testBuiltInMinFunction();
     testBuiltInMaxFunction();
     testBuiltInAbsFunction();

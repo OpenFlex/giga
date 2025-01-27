@@ -579,6 +579,10 @@ UserFunction::UserFunction(ParserContext* ctx, StatementsRef statements)
 {
 }
 
+void UserFunction::assignParams(ParamsRef params) {
+    this->parms = params;
+}
+
 void UserFunction::assignResultVar(VariableRef var) {
     resVar = var;
     if (dynamic_cast<ArrayVariable*>(&*var)) {
@@ -594,8 +598,17 @@ void UserFunction::assignResultVar(VariableRef var) {
 }
 
 void UserFunction::constructLocalData() {
+    for (vmint i = 0; i < parms->paramsCount(); ++i)
+        parms->param(i)->initLocalVar();
     if (resVar)
         resVar->initLocalVar();
+}
+
+void UserFunction::destructLocalData() {
+    Subroutine::destructLocalData();
+
+    for (vmint i = 0; i < parms->paramsCount(); ++i)
+        parms->param(i)->destructLocalVar();
 }
 
 EventHandler::EventHandler(ParserContext* ctx, StatementsRef statements)
@@ -912,12 +925,13 @@ String FunctionCall::evalCastToStr() {
     }
 }
 
-UserFunctionCall::UserFunctionCall(const char* function, UserFunctionRef _fn) :
+UserFunctionCall::UserFunctionCall(const char* function, UserFunctionRef _fn,
+                                   ArgsRef _args) :
     Unit(
          (_fn->resultVar() && dynamic_cast<NumberVariable*>(_fn->resultVar())) ?
             dynamic_cast<NumberVariable*>(_fn->resultVar())->unitType() : VM_NO_UNIT
     ),
-    fnName(function), fn(_fn)
+    fnName(function), fn(_fn), args(_args), dataStackCtx(StackCtx_t::CURRENT)
 {
     if (fn->resultVar())
         resultVarLoc = fn->resultVar()->acquireLocalVarLoc();
@@ -935,17 +949,17 @@ void UserFunctionCall::dump(int level) {
 
 vmint UserFunctionCall::evalInt() {
     IntVariable* intVar = dynamic_cast<IntVariable*>(fn->resultVar());
-    return intVar->evalInt(StackCtx_t::CURRENT, resultVarLoc);
+    return intVar->evalInt(dataStackCtx, resultVarLoc);
 }
 
 vmfloat UserFunctionCall::evalReal() {
     RealVariable* realVar = dynamic_cast<RealVariable*>(fn->resultVar());
-    return realVar->evalReal(StackCtx_t::CURRENT, resultVarLoc);
+    return realVar->evalReal(dataStackCtx, resultVarLoc);
 }
 
 String UserFunctionCall::evalStr() {
     LocalStringVariable* strVar = dynamic_cast<LocalStringVariable*>(fn->resultVar());
-    return strVar->evalStr(StackCtx_t::CURRENT, resultVarLoc);
+    return strVar->evalStr(dataStackCtx, resultVarLoc);
 }
 
 vmint UserFunctionCall::arraySize() const {
@@ -956,7 +970,7 @@ vmint UserFunctionCall::arraySize() const {
 
 vmint UserFunctionCall::evalIntElement(vmuint i) {
     IntArrayVariable* intArrayVar = dynamic_cast<IntArrayVariable*>(fn->resultVar());
-    return intArrayVar->evalIntElement(i, StackCtx_t::CURRENT, resultVarLoc);
+    return intArrayVar->evalIntElement(i, dataStackCtx, resultVarLoc);
 }
 
 void UserFunctionCall::assignIntElement(vmuint i, vmint value) {
@@ -965,7 +979,7 @@ void UserFunctionCall::assignIntElement(vmuint i, vmint value) {
 
 vmfloat UserFunctionCall::evalRealElement(vmuint i) {
     RealArrayVariable* realArrayVar = dynamic_cast<RealArrayVariable*>(fn->resultVar());
-    return realArrayVar->evalRealElement(i, StackCtx_t::CURRENT, resultVarLoc);
+    return realArrayVar->evalRealElement(i, dataStackCtx, resultVarLoc);
 }
 
 void UserFunctionCall::assignRealElement(vmuint i, vmfloat value) {
@@ -977,10 +991,10 @@ vmfloat UserFunctionCall::unitFactorOfElement(vmuint i) const {
     //FIXME: get rid of this branch by adding a common subclass to IntArrayVariable and RealArrayVariable
     if (dynamic_cast<RealArrayVariable*>(self->fn->resultVar())) {
         RealArrayVariable* realArrayVar = dynamic_cast<RealArrayVariable*>(self->fn->resultVar());
-        return realArrayVar->unitFactorOfElement(i, StackCtx_t::CURRENT, resultVarLoc);
+        return realArrayVar->unitFactorOfElement(i, dataStackCtx, resultVarLoc);
     } else {
         IntArrayVariable* intArrayVar = dynamic_cast<IntArrayVariable*>(self->fn->resultVar());
-        return intArrayVar->unitFactorOfElement(i, StackCtx_t::CURRENT, resultVarLoc);
+        return intArrayVar->unitFactorOfElement(i, dataStackCtx, resultVarLoc);
     }
 }
 
@@ -1023,7 +1037,7 @@ bool UserFunctionCall::isPolyphonic() const {
 vmfloat UserFunctionCall::unitFactor() const {
     UserFunctionCall* self = const_cast<UserFunctionCall*>(this);
     NumberVariable* numVar = dynamic_cast<NumberVariable*>(self->fn->resultVar());
-    return numVar->unitFactor(StackCtx_t::CURRENT, resultVarLoc);
+    return numVar->unitFactor(dataStackCtx, resultVarLoc);
 }
 
 bool UserFunctionCall::isFinal() const {
@@ -1034,6 +1048,20 @@ bool UserFunctionCall::isFinal() const {
 
 void UserFunctionCall::constructLocalData() {
     fn->constructLocalData();
+
+    Params* params = fn->params();
+    for (vmint i = 0; i < args->argsCount(); ++i) {
+        VMExpr* arg = args->arg(i);
+        Expression* expr = dynamic_cast<Expression*>(arg);
+        DataStackUser* dsu = dynamic_cast<DataStackUser*>(arg);
+        if (dsu) {
+            dsu->setDataStackCtx(StackCtx_t::PREVIOUS);
+            params->param(i)->assign(expr);
+            dsu->setDataStackCtx(StackCtx_t::CURRENT);
+        } else {
+            params->param(i)->assign(expr);
+        }
+    }
 }
 
 void UserFunctionCall::destructLocalData() {
@@ -1043,6 +1071,10 @@ void UserFunctionCall::destructLocalData() {
 }
 
 void UserFunctionCall::forkLocalData() {
+    Params* params = fn->params();
+    for (vmint i = 0; i < params->paramsCount(); ++i)
+        params->param(i)->forkLocalVar();
+
     if (fn->resultVar())
         fn->resultVar()->forkLocalVar();
 }
@@ -1945,6 +1977,15 @@ void LocalStringVariable::initLocalVar() {
     context->execContext->localDataObjCount++;
 }
 
+void LocalStringVariable::destructLocalVar() {
+    String*& str =
+        context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
+    if (!str) return;
+    delete str;
+    str = NULL;
+    context->execContext->localDataObjCount--;
+}
+
 void LocalStringVariable::destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) {
     String*& str =
         context->execContext->dataStackVar<String*>(ctx, loc.valueOffset);
@@ -1982,6 +2023,19 @@ void LocalStringVariable::moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) {
         context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
     context->execContext->dataStackVar<String*>(ctx, loc.valueOffset) = srcStr;
     srcStr = NULL;
+}
+
+void Params::add(const char* paramName, VariableRef paramVar) {
+    assert(paramVar);
+    params.push_back({
+        .name = paramName,
+        .var  = paramVar
+    });
+}
+
+void Params::dump(int level) {
+    printIndents(level);
+    printf("Params\n");
 }
 
 bool NumberBinaryOp::isFinal() const {

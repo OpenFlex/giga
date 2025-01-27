@@ -146,6 +146,10 @@ void NKSPTest::testNKSPUserFunctionsStringReturnValue() {
     testUserFunctionsStringReturnValue();
 }
 
+void NKSPTest::testNKSPUserFunctionsArgsBasic() {
+    testUserFunctionsArgsBasic();
+}
+
 void NKSPTest::testNKSPBuiltInMinFunction() {
     testBuiltInMinFunction();
 }

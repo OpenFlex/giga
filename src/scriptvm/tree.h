@@ -116,7 +116,14 @@ public:
 };
 typedef Ref<Node> NodeRef;
 
-class LocalDataObject : virtual public Node {
+class DataStackUser : virtual public Node {
+public:
+    virtual void setDataStackCtx(StackCtx_t ctx) = 0;
+};
+typedef Ref<DataStackUser,Node> DataStackUserRef;
+
+//TODO: right now only deriving class is UserFunctionCall, so this base class might be dropped if no other deriving class is added in future
+class LocalDataObject : virtual public DataStackUser {
 public:
     virtual void destructLocalDataObject() = 0;
     virtual void forkLocalDataObject() = 0;
@@ -299,7 +306,7 @@ struct LocalVarLoc {
     int unitFactorOffset = -1;
 };
 
-class Variable : virtual public VMVariable, virtual public Expression {
+class Variable : virtual public VMVariable, virtual public Expression, virtual public DataStackUser {
 public:
     bool isConstExpr() const OVERRIDE { return bConst; }
     bool isAssignable() const OVERRIDE { return !bConst; }
@@ -308,11 +315,13 @@ public:
     bool isLocalVar() const { return bLocal; }
     virtual void initLocalVar() {}
     ExpressionRef initializationExpr() const { return initExpr; }
+    virtual void destructLocalVar() {}
     virtual void destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
     virtual void forkLocalVar() {}
     virtual void forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) {}
     virtual LocalVarLoc acquireLocalVarLoc() = 0;
     virtual void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) = 0;
+    void setDataStackCtx(StackCtx_t ctx) OVERRIDE { dataStackCtx = ctx; }
 protected:
     Variable(const VariableDecl& decl);
 
@@ -601,6 +610,7 @@ public:
     String evalStr(StackCtx_t ctx, LocalVarLoc loc) const;
     void dump(int level = 0) OVERRIDE;
     void initLocalVar() OVERRIDE;
+    void destructLocalVar() OVERRIDE;
     void destructLocalVar(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
     void forkLocalVar() OVERRIDE;
     void forkLocalVar(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
@@ -608,6 +618,23 @@ public:
     void moveToVarLoc(StackCtx_t ctx, LocalVarLoc loc) OVERRIDE;
 };
 typedef Ref<LocalStringVariable,Node> LocalStringVariableRef;
+
+class Params FINAL : public Node {
+public:
+    void add(const char* paramName, VariableRef paramVar);
+    void dump(int level = 0) OVERRIDE;
+    bool isPolyphonic() const OVERRIDE { return false; };
+    vmint paramsCount() const { return (vmint) params.size(); }
+    String paramName(vmint i) const { return (i >= 0 && i < paramsCount()) ? params.at(i).name : ""; }
+    Variable* param(vmint i) { return (i >= 0 && i < paramsCount()) ? &*params.at(i).var : NULL; }
+private:
+    struct Param {
+        String name;
+        VariableRef var;
+    };
+    std::vector<Param> params;
+};
+typedef Ref<Params,Node> ParamsRef;
 
 class BinaryOp : virtual public Expression {
 protected:
@@ -827,12 +854,16 @@ public:
 typedef Ref<Subroutine,Node> SubroutineRef;
 
 class UserFunction : public Subroutine {
+    ParamsRef parms;
     VariableRef resVar;
 public:
     UserFunction(ParserContext* ctx, StatementsRef statements);
+    void assignParams(ParamsRef params);
     void assignResultVar(VariableRef var);
+    Params* params() { return &*parms; }
     Variable* resultVar() { return resVar ? &*resVar : NULL; }
     void constructLocalData() OVERRIDE;
+    void destructLocalData() OVERRIDE;
     bool hasDependencyStatement() const OVERRIDE { return false; }
     Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
 };
@@ -845,9 +876,11 @@ class UserFunctionCall FINAL :
 {
     String fnName;
     UserFunctionRef fn;
+    ArgsRef args;
     LocalVarLoc resultVarLoc;
+    StackCtx_t dataStackCtx;
 public:
-    UserFunctionCall(const char* function, UserFunctionRef fn);
+    UserFunctionCall(const char* function, UserFunctionRef fn, ArgsRef args);
     //FIXME: needs a Ref<> object to register itself to Expression subclass, so this can't be done directly in the constructor unfortunately
     void initUserFunctionCall(Ref<UserFunctionCall,Node> self);
     void initUserFunctionCall(UserFunctionCall* self) = delete;
@@ -855,8 +888,8 @@ public:
     void dump(int level = 0) OVERRIDE;
     uint localDataSize() const OVERRIDE { return fn->localDataSize(); }
     Statement* statement(uint i) OVERRIDE { return fn->statement(i); }
-    bool hasDependencyStatement() const OVERRIDE { return hasPreEvalStatement(); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
+    bool hasDependencyStatement() const OVERRIDE { return args->hasPreEvalStatement(); }
+    Statement* dependencyStatement(uint i) OVERRIDE { return args->preEvalStatement(i); }
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     String evalStr() OVERRIDE;
@@ -880,6 +913,7 @@ public:
     void forkLocalData() OVERRIDE;
     void destructLocalDataObject() OVERRIDE;
     void forkLocalDataObject() OVERRIDE;
+    void setDataStackCtx(StackCtx_t ctx) OVERRIDE { dataStackCtx = ctx; }
 };
 typedef Ref<UserFunctionCall,Node> UserFunctionCallRef;
 

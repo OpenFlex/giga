@@ -47,6 +47,7 @@ struct _YYSTYPE {
     LinuxSampler::FunctionCallRef nFunctionCall;
     LinuxSampler::ArgsRef nArgs;
     LinuxSampler::ExpressionRef nExpression;
+    LinuxSampler::ParamsRef nParams;
     LinuxSampler::CaseBranch nCaseBranch;
     LinuxSampler::CaseBranches nCaseBranches;
     LinuxSampler::Qualifier_t varQualifier;

@@ -54,6 +54,8 @@ Version SVN trunk (?)
       language as for initializing an array of size one with one value, which
       now also allows to assign a simple scalar (without brackets which are
       usually required to denote a list of values for initializing an array).
+    - NKSP language: add support for user-function arguments, limited to scalar
+      types for now (integer, real number and string).
 
 Version 2.3.1 (26 Mar 2024)
 

@@ -104,7 +104,8 @@
 %type <nCaseBranch> caseclause
 %type <nCaseBranches> caseclauses
 %type <varQualifier> opt_qualifiers qualifiers qualifier
-%type <sValue> opt_result
+%type <sValue> opt_result param
+%type <nParams> opt_params params
 
 %start script
 
@@ -185,16 +186,18 @@ eventhandler:
     }
 
 function_declaration:
-    FUNCTION IDENTIFIER opt_result opt_statements END FUNCTION  {
+    FUNCTION IDENTIFIER opt_params opt_result opt_statements END FUNCTION  {
         const char* name = $2;
-        const char* resultName = $3;
+        const char* resultName = $4;
+        ParamsRef params = $3;
         if (context->functionProvider->functionByName(name)) {
             PARSE_ERR(@2, (String("There is already a built-in function with name '") + name + "'.").c_str());
         } else if (context->userFunctionByName(name)) {
             PARSE_ERR(@2, (String("There is already a user defined function with name '") + name + "'.").c_str());
         } else {
-            UserFunctionRef fn = new UserFunction(context, $4);
+            UserFunctionRef fn = new UserFunction(context, $5);
             context->userFnTable[name] = fn;
+            fn->assignParams(params);
             if (resultName) {
                 VariableRef resultVar = context->localVar(resultName);
                 assert(resultVar);
@@ -221,7 +224,9 @@ opt_result:
         const ExprType_t declType = exprTypeOfVarName(name);
         if (sizeExpr && sizeExpr->isFinal())
             PARSE_WRN(@4, "Final operator '!' is meaningless here.");
-        if (sizeExpr && !sizeExpr->isConstExpr()) {
+        if (context->localVarTable.count(name)) {
+            PARSE_ERR(@3, (String("Redeclaration of function result variable '") + name + "'.").c_str());
+        } else if (sizeExpr && !sizeExpr->isConstExpr()) {
             PARSE_ERR(@4, (String("Function result array variable '") + name + "' must be declared with constant array size.").c_str());
         } else if (sizeExpr && sizeExpr->exprType() != INT_EXPR) {
             PARSE_ERR(@4, (String("Size of result array variable '") + name + "' declared with non integer expression.").c_str());
@@ -321,6 +326,65 @@ opt_result:
             $$ = $3;
         } else {
             PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
+        }
+    }
+
+opt_params:
+    /* epsilon (empty argument) */  {
+        $$ = new Params();
+    }
+    | '(' ')'  {
+        $$ = new Params();
+    }
+    | '(' params ')'  {
+        $$ = $2;
+    }
+
+params:
+    param  {
+        $$ = new Params();
+        if ($1) {
+            VariableRef var = context->localVarTable[$1];
+            $$->add($1, var);
+        }
+    }
+    | params ',' param  {
+        $$ = $1;
+        if ($3) {
+            VariableRef var = context->localVarTable[$3];
+            $$->add($3, var);
+        }
+    }
+
+param:
+    VARIABLE  {
+        $$ = NULL; // just as default result value
+        const char* name = $1;
+        if (context->localVarTable.count(name)) {
+            PARSE_ERR(@1, (String("Redeclaration of function argument '") + name + "'.").c_str());
+        } else if (name[0] == '~') {
+            context->localVarTable[name] = new RealVariable({
+                .ctx = context,
+                .isLocal = true,
+            });
+            $$ = $1;
+        } else if (name[0] == '$') {
+            context->localVarTable[name] = new IntVariable({
+                .ctx = context,
+                .isLocal = true,
+            });
+            $$ = $1;
+        } else if (name[0] == '?') {
+            PARSE_ERR(@1, "Real array type is not allowed for arguments of user declared functions.");
+        } else if (name[0] == '%') {
+            PARSE_ERR(@1, "Integer array type is not allowed for arguments of user declared functions.");
+        } else if (name[0] == '@') {
+            context->localVarTable[name] = new LocalStringVariable(
+                context, StringExprRef()
+            );
+            $$ = $1;
+        } else {
+            PARSE_ERR(@1, (String("Function argument '") + name + "' declared with unknown type.").c_str());
         }
     }
 
@@ -761,20 +825,38 @@ variable_declaration:
     }
 
 userfunctioncall:
-    CALL IDENTIFIER  {
+    CALL IDENTIFIER opt_args  {
         const char* name = $2;
+        ArgsRef args = $3;
         UserFunctionRef fn = context->userFunctionByName(name);
         if (context->functionProvider->functionByName(name)) {
             PARSE_ERR(@1, (String("Keyword 'call' must only be used for user defined functions, not for any built-in function like '") + name + "'.").c_str());
-            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()));
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
         } else if (!fn) {
             PARSE_ERR(@2, (String("No user defined function with name '") + name + "'.").c_str());
-            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()));
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
+        } else if (args->argsCount() != fn->params()->paramsCount()) {
+            PARSE_ERR(@3, (String("User declared function '") + name + "' expects " + ToString(fn->params()->paramsCount()) + " arguments, " + ToString(args->argsCount()) + " were provided though.").c_str());
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
         } else {
-            UserFunctionCallRef fnCall = new UserFunctionCall(name, fn);
-            //FIXME: get rid of this initUserFunctionCall() call
-            fnCall->initUserFunctionCall(fnCall);
-            $$ = fnCall;
+            bool argsOK = true;
+            for (vmint i = 0; i < args->argsCount(); ++i) {
+                VMExpr* arg = args->arg(i);
+                Variable* param = fn->params()->param(i);
+                if (arg->exprType() != param->exprType()) {
+                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of user declared function '" + name + "' expects type " + typeStr(param->exprType()) + ", passed type is " + typeStr(arg->exprType()) + " though.").c_str());
+                    argsOK = false;
+                    break;
+                }
+            }
+            if (!argsOK) {
+                $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
+            } else {
+                UserFunctionCallRef fnCall = new UserFunctionCall(name, fn, args);
+                //FIXME: get rid of this initUserFunctionCall() call
+                fnCall->initUserFunctionCall(fnCall);
+                $$ = fnCall;
+            }
         }
     }
 
