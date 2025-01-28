@@ -10819,6 +10819,136 @@ end on
         .expectIntExitResult = 0 + 317 + 318 + 319
     });
 
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 501 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res := 8
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 8 + 501 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 501 + 502 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res := 9
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 9 + 501 + 502 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502, 503))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 501 + 502 + 503
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 315, $c := 316) -> $res := 10
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502, 503))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 10 + 501 + 502 + 503
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 501 + 502 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b, $c := 316) -> $res := 11
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 11 + 501 + 502 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502, 503))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 501 + 502 + 503
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b, $c := 316) -> $res := 12
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(501, 502, 503))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 12 + 501 + 502 + 503
+    });
+
     // real numbers arguments ...
 
     runScript({
