@@ -353,16 +353,10 @@ params:
         const char* name = $3;
         if (name) {
             VariableRef var = context->localVarTable[name];
-            if ($$->paramsCount()) {
-                if ($$->lastParam()->initializationExpr() &&
-                    !var->initializationExpr())
-                {
-                    PARSE_ERR(@3, (String("Missing default value for function argument '") + name + "'.").c_str());
-                } else if (!$$->lastParam()->initializationExpr() &&
-                           var->initializationExpr())
-                {
-                    PARSE_ERR(@1, (String("Missing default value for function argument '") + $$->lastParamName() + "'.").c_str());
-                }
+            if ($$->paramsCount() && $$->lastParam()->initializationExpr() &&
+                !var->initializationExpr())
+            {
+                PARSE_ERR(@3, (String("Missing default value for function argument '") + name + "'.").c_str());
             }
             $$->add(name, var);
         }

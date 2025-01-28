@@ -10610,7 +10610,19 @@ on init
   exit(call myFn(1, 2, 3))
 end on
 )NKSP_CODE",
-        .expectParseError = true // missing default value for function argument
+        .expectParseError = false // OK: optional arguments are defined last in the argument list
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b, $c := 3) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2, 3))
+end on
+)NKSP_CODE",
+        .expectParseError = false // OK: optional argument defined last in the argument list
     });
 
     runScript({

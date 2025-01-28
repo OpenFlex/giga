@@ -631,7 +631,6 @@ public:
     Variable* param(vmint i) { return (i >= 0 && i < paramsCount()) ? &*params.at(i).var : NULL; }
     VariableRef paramRef(vmint i) { return (i >= 0 && i < paramsCount()) ? params.at(i).var : VariableRef(); }
     Variable* lastParam() { return paramsCount() ? param(paramsCount() - 1) : NULL; }
-    String lastParamName() { return paramName(paramsCount() - 1); }
 private:
     struct Param {
         String name;
