@@ -197,12 +197,12 @@ function_declaration:
         } else {
             UserFunctionRef fn = new UserFunction(context, $5);
             context->userFnTable[name] = fn;
-            fn->assignParams(params);
             if (resultName) {
                 VariableRef resultVar = context->localVar(resultName);
                 assert(resultVar);
                 fn->assignResultVar(resultVar);
             }
+            fn->assignParams(params);
         }
     }
 
@@ -350,28 +350,55 @@ params:
     }
     | params ',' param  {
         $$ = $1;
-        if ($3) {
-            VariableRef var = context->localVarTable[$3];
-            $$->add($3, var);
+        const char* name = $3;
+        if (name) {
+            VariableRef var = context->localVarTable[name];
+            if ($$->paramsCount()) {
+                if ($$->lastParam()->initializationExpr() &&
+                    !var->initializationExpr())
+                {
+                    PARSE_ERR(@3, (String("Missing default value for function argument '") + name + "'.").c_str());
+                } else if (!$$->lastParam()->initializationExpr() &&
+                           var->initializationExpr())
+                {
+                    PARSE_ERR(@1, (String("Missing default value for function argument '") + $$->lastParamName() + "'.").c_str());
+                }
+            }
+            $$->add(name, var);
         }
     }
 
 param:
-    VARIABLE  {
+    VARIABLE opt_args_assignment  {
         $$ = NULL; // just as default result value
         const char* name = $1;
+        ArgsRef initArgs = $2;
+        ExpressionRef initScalar =
+            (initArgs && initArgs->argsCount() == 1) ?
+                initArgs->argRef(0) : ExpressionRef();
+        const ExprType_t declType = exprTypeOfVarName(name);
         if (context->localVarTable.count(name)) {
             PARSE_ERR(@1, (String("Redeclaration of function argument '") + name + "'.").c_str());
+        } else if (initArgs && !isArray(declType) && initArgs->argsCount() > 1) {
+            PARSE_ERR(@2, (String("Function argument '") + name + "' declared as scalar type, assigned value is array type though.").c_str());
+        } else if (initScalar && !isArray(declType) && initScalar->exprType() != declType) {
+            PARSE_ERR(@2, (String("Function argument '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initScalar->exprType()) + " expression assigned though.").c_str());
         } else if (name[0] == '~') {
             context->localVarTable[name] = new RealVariable({
                 .ctx = context,
                 .isLocal = true,
+                .unitType = initScalar ? initScalar->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
+                .initExpr = initScalar
             });
             $$ = $1;
         } else if (name[0] == '$') {
             context->localVarTable[name] = new IntVariable({
                 .ctx = context,
                 .isLocal = true,
+                .unitType = initScalar ? initScalar->asNumber()->unitType() : VM_NO_UNIT,
+                .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
+                .initExpr = initScalar
             });
             $$ = $1;
         } else if (name[0] == '?') {
@@ -380,7 +407,7 @@ param:
             PARSE_ERR(@1, "Integer array type is not allowed for arguments of user declared functions.");
         } else if (name[0] == '@') {
             context->localVarTable[name] = new LocalStringVariable(
-                context, StringExprRef()
+                context, initScalar
             );
             $$ = $1;
         } else {
@@ -835,16 +862,33 @@ userfunctioncall:
         } else if (!fn) {
             PARSE_ERR(@2, (String("No user defined function with name '") + name + "'.").c_str());
             $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
-        } else if (args->argsCount() != fn->params()->paramsCount()) {
-            PARSE_ERR(@3, (String("User declared function '") + name + "' expects " + ToString(fn->params()->paramsCount()) + " arguments, " + ToString(args->argsCount()) + " were provided though.").c_str());
+        } else if (args->argsCount() < fn->params()->minRequiredArgs()) {
+            PARSE_ERR(@3, (String("User declared function '") + name + "' requires " + ToString(fn->params()->minRequiredArgs()) + " arguments, " + ToString(args->argsCount()) + " were provided though.").c_str());
+            $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
+        } else if (args->argsCount() > fn->params()->maxAllowedArgs()) {
+            PARSE_ERR(@3, (String("User declared function '") + name + "' accepts not more than " + ToString(fn->params()->maxAllowedArgs()) + " arguments, " + ToString(args->argsCount()) + " were provided though.").c_str());
             $$ = new UserFunctionCall("<invalid>", new UserFunction(context, new Statements()), new Args());
         } else {
             bool argsOK = true;
             for (vmint i = 0; i < args->argsCount(); ++i) {
                 VMExpr* arg = args->arg(i);
                 Variable* param = fn->params()->param(i);
+                NumberVariable* numParam = dynamic_cast<NumberVariable*>(param);
+                String paramName = fn->params()->paramName(i);
                 if (arg->exprType() != param->exprType()) {
-                    PARSE_ERR(@3, (String("Argument ") + ToString(i+1) + " of user declared function '" + name + "' expects type " + typeStr(param->exprType()) + ", passed type is " + typeStr(arg->exprType()) + " though.").c_str());
+                    PARSE_ERR(@3, (String("Argument '") + paramName + "' of user declared function '" + name + "' expects type " + typeStr(param->exprType()) + ", passed type is " + typeStr(arg->exprType()) + " though.").c_str());
+                    argsOK = false;
+                    break;
+                } else if (isNumber(arg->exprType()) && arg->asNumber()->unitType() != numParam->unitType()) {
+                    if (numParam->unitType()) {
+                        PARSE_ERR(@3, (String("Argument '") + paramName + "' of user declared function '" + name + "' expects unit " + unitTypeStr(numParam->unitType()) + ", passed argument has unit type " + unitTypeStr(arg->asNumber()->unitType()) + " though.").c_str());
+                    } else {
+                        PARSE_ERR(@3, (String("Argument '") + paramName + "' of user declared function '" + name + "' does not expect any unit, passed argument has unit type " + unitTypeStr(arg->asNumber()->unitType()) + " though.").c_str());
+                    }
+                    argsOK = false;
+                    break;
+                } else if (isNumber(arg->exprType()) && arg->asNumber()->isFinal() != numParam->isFinal()) {
+                    PARSE_ERR(@3, (String("Argument '") + paramName + "' of user declared function '" + name + "' was declared as " + String(numParam->isFinal() ? "final" : "not final") + ", passed argument is " + String(arg->asNumber()->isFinal() ? "final" : "not final") + " though.").c_str());
                     argsOK = false;
                     break;
                 }

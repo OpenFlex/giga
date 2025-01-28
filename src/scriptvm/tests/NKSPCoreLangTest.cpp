@@ -10532,6 +10532,934 @@ end on
     #endif
 }
 
+static void testUserFunctionsArgsInit() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions arguments initialization\n";
+    #endif
+
+    // integer arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 301) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 301
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 302) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call myFn(303))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 303
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 1, $b) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2))
+end on
+)NKSP_CODE",
+        .expectParseError = true // missing default value for function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 1, $b := 2, $c) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2, 3))
+end on
+)NKSP_CODE",
+        .expectParseError = true // missing default value for function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 2, $c) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2, 3))
+end on
+)NKSP_CODE",
+        .expectParseError = true // missing default value for function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a, $b := 2, $c := 3) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2, 3))
+end on
+)NKSP_CODE",
+        .expectParseError = true // missing default value for function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 1, $b, $c := 3) -> $res
+end function
+
+on init
+  exit(call myFn(1, 2, 3))
+end on
+)NKSP_CODE",
+        .expectParseError = true // missing default value for function argument
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 305, $b := 306) -> $res := 1
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 305 + 306
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 305, $b := 306) -> $res
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 305 + 306
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 307, $b := 308) -> $res := 2
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn(309))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2 + 309 + 308
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 307, $b := 308) -> $res
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn(309))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 309 + 308
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 310, $b := 311) -> $res := 3
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn(312, 313))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3 + 312 + 313
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 310, $b := 311) -> $res
+  $res := $res + $a + $b
+end function
+
+on init
+  exit(call myFn(312, 313))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 312 + 313
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res := 4
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 4 + 314 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 314 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res := 5
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 5 + 317 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 317 + 315 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res := 6
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317, 318))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 6 + 317 + 318 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317, 318))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 317 + 318 + 316
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res := 7
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317, 318, 319))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 7 + 317 + 318 + 319
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 314, $b := 315, $c := 316) -> $res
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(317, 318, 319))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 317 + 318 + 319
+    });
+
+    // real numbers arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1) -> ~res
+  ~res := ~res + ~a
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 1.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1) -> ~res := 10.1
+  ~res := ~res + ~a
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.1 + 1.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1) -> ~res
+  ~res := ~res + ~a
+end function
+
+on init
+  exit(call myFn(2.1))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1) -> ~res := 10.2
+  ~res := ~res + ~a
+end function
+
+on init
+  exit(call myFn(2.1))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.2 + 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 1.1 + 2.1 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res := 10.1
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.1 + 1.1 + 2.1 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 20.4 + 2.1 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res := 10.2
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.2 + 20.4 + 2.1 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4, 21.5))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 20.4 + 21.5 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res := 10.3
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4, 21.5))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.3 + 20.4 + 21.5 + 3.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4, 21.5, 22.6))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 20.4 + 21.5 + 22.6
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(~a := 1.1, ~b := 2.1, ~c := 3.1) -> ~res := 10.4
+  ~res := ~res + ~a + ~b + ~c
+end function
+
+on init
+  exit(call myFn(20.4, 21.5, 22.6))
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 10.4 + 20.4 + 21.5 + 22.6
+    });
+
+    // string arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa") -> @res
+  @res := @res & "," & @a
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",aa"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa") -> @res := "xx"
+  @res := @res & "," & @a
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xx,aa"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa") -> @res
+  @res := @res & "," & @a
+end function
+
+on init
+  exit(call myFn("foo"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa") -> @res := "xx"
+  @res := @res & "," & @a
+end function
+
+on init
+  exit(call myFn("foo"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xx,foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",aa,bbb,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res := "xxx"
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn())
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xxx,aa,bbb,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",foo,bbb,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res := "xxx"
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xxx,foo,bbb,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo", "bar"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",foo,bar,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res := "xxx"
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo", "bar"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xxx,foo,bar,ccc"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo", "bar", "thing"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ",foo,bar,thing"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn(@a := "aa", @b := "bbb", @c := "ccc") -> @res := "xxx"
+  @res := @res & "," & @a & "," & @b & "," & @c
+end function
+
+on init
+  exit(call myFn("foo", "bar", "thing"))
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "xxx,foo,bar,thing"
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsArgsStdUnits() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions arguments std units\n";
+    #endif
+
+    // integer arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted std unit assignment to $res which does not have a unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted std unit addition to $res which does not have a unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401) -> $res := 1ms
+  $res := $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted assignment without std unit to $res which does have a std unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401) -> $res := 1ms
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempted addition without std unit to $res which does have a std unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res := 0s
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 401,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res := 1ms
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1401,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res := 0s
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn(21ms))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 21,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res := 0s
+end function
+
+on init
+  exit(call myFn(21))
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempt to pass argument without std unit to argument expecting std unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i) -> $res
+end function
+
+on init
+  exit(call myFn(21s))
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempt to pass argument with std unit to argument not expecting any std unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401) -> $res
+end function
+
+on init
+  exit(call myFn(21s))
+end on
+)NKSP_CODE",
+        .expectParseError = true // attempt to pass argument with std unit to argument not expecting any std unit
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($i := 401us) -> $res := 1ms
+  $res := $res + $i
+end function
+
+on init
+  exit(call myFn(21ms))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 21,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 0s
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 101 + 102 + 103,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 0s
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 200 + 102 + 103,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 1ms
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1000 + 200 + 102 + 103,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 0s
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us, 201us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 200 + 201 + 103,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 1ms
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us, 201us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1000 + 200 + 201 + 103,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 0s
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us, 201us, 202us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 200 + 201 + 202,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := 101us, $b := 102us, $c := 103us) -> $res := 1ms
+  $res := $res + $a + $b + $c
+end function
+
+on init
+  exit(call myFn(200us, 201us, 202us))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1000 + 200 + 201 + 202,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testUserFunctionsArgsFinalness() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: user functions arguments finalness\n";
+    #endif
+
+    // 'final' ('!') operator on integer arguments ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn -> $res
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a) -> $res
+  $res := $a
+end function
+
+on init
+  exit(call myFn(400))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 400,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := !100) -> $res := !0
+  $res := $a
+end function
+
+on init
+  exit(call myFn)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 100,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function myFn($a := !100) -> $res := !0
+  $res := $a
+end function
+
+on init
+  exit(call myFn(!401))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 401,
+        .expectExitResultFinal = true
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInMaxFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in max() function\n";
@@ -14955,6 +15883,9 @@ int main() {
     testUserFunctionsMetricUnitPrefixReturnValue();
     testUserFunctionsStringReturnValue();
     testUserFunctionsArgsBasic();
+    testUserFunctionsArgsInit();
+    testUserFunctionsArgsStdUnits();
+    testUserFunctionsArgsFinalness();
     testBuiltInMinFunction();
     testBuiltInMaxFunction();
     testBuiltInAbsFunction();

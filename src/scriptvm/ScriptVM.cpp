@@ -699,6 +699,7 @@ namespace LinuxSampler {
                             if (stmts->needsNewDataStackFrame())
                                 ctx->pushDataStack(stmts);
                             stmts->constructLocalData();
+                            frame.subindex = stmts->startStatement();
                         }
                         if (stmts->statement(frame.subindex)) {
                             ctx->pushOpStack(

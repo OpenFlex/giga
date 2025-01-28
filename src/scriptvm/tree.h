@@ -625,8 +625,13 @@ public:
     void dump(int level = 0) OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return false; };
     vmint paramsCount() const { return (vmint) params.size(); }
+    vmint minRequiredArgs() const;
+    vmint maxAllowedArgs() const { return paramsCount(); }
     String paramName(vmint i) const { return (i >= 0 && i < paramsCount()) ? params.at(i).name : ""; }
     Variable* param(vmint i) { return (i >= 0 && i < paramsCount()) ? &*params.at(i).var : NULL; }
+    VariableRef paramRef(vmint i) { return (i >= 0 && i < paramsCount()) ? params.at(i).var : VariableRef(); }
+    Variable* lastParam() { return paramsCount() ? param(paramsCount() - 1) : NULL; }
+    String lastParamName() { return paramName(paramsCount() - 1); }
 private:
     struct Param {
         String name;
@@ -754,10 +759,12 @@ public:
     Statements() {}
     Statements(Ref<Statements,Node> arg);
     void addFirst(StatementRef arg);
+    void addAtPos(StatementRef arg, size_t pos);
     void add(StatementRef arg);
     void add(Ref<Statements,Node> arg);
     void dump(int level = 0) OVERRIDE;
     StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
+    virtual uint startStatement() const { return 0; }
     virtual Statement* statement(uint i);
     bool hasDependencyStatement() const OVERRIDE { return false; }
     Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
@@ -856,8 +863,12 @@ typedef Ref<Subroutine,Node> SubroutineRef;
 class UserFunction : public Subroutine {
     ParamsRef parms;
     VariableRef resVar;
+    uint minRequiredArgs;
+    uint startStmt;
 public:
     UserFunction(ParserContext* ctx, StatementsRef statements);
+    uint startStatement() const OVERRIDE { return startStmt; }
+    void setArgumentsPassed(uint n);
     void assignParams(ParamsRef params);
     void assignResultVar(VariableRef var);
     Params* params() { return &*parms; }
@@ -887,6 +898,7 @@ public:
     String functionName() const { return fnName; }
     void dump(int level = 0) OVERRIDE;
     uint localDataSize() const OVERRIDE { return fn->localDataSize(); }
+    uint startStatement() const OVERRIDE { return fn->startStatement(); }
     Statement* statement(uint i) OVERRIDE { return fn->statement(i); }
     bool hasDependencyStatement() const OVERRIDE { return args->hasPreEvalStatement(); }
     Statement* dependencyStatement(uint i) OVERRIDE { return args->preEvalStatement(i); }

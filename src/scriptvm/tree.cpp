@@ -575,15 +575,34 @@ void Subroutine::dump(int level) {
 }
 
 UserFunction::UserFunction(ParserContext* ctx, StatementsRef statements)
-    : Subroutine(ctx, statements)
+    : Subroutine(ctx, statements), minRequiredArgs(0), startStmt(0)
 {
 }
 
-void UserFunction::assignParams(ParamsRef params) {
-    this->parms = params;
+void UserFunction::setArgumentsPassed(uint n) {
+    // skip function argument(s) default value assignment instruction(s) appropriately
+    startStmt = n - minRequiredArgs;
 }
 
+// CAUTION: sequence matters! assignResultVar() (if any) must be called before assignParams() (if any)
+void UserFunction::assignParams(ParamsRef params) {
+    this->parms = params;
+    this->minRequiredArgs = (uint) params->minRequiredArgs();
+    uint stmtPos = 0;
+    for (vmint i = 0; i < params->paramsCount(); ++i) {
+        VariableRef var = params->paramRef(i);
+        ExpressionRef expr = var->initializationExpr();
+        if (!expr) continue;
+        // exact, final statement position in the statements list is vital,
+        // because we skip those default assignment instructions if function
+        // call passed its own values for function's argument(s)
+        addAtPos(new Assignment(var, expr), stmtPos++);
+    }
+}
+
+// CAUTION: sequence matters! assignResultVar() (if any) must be called before assignParams() (if any)
 void UserFunction::assignResultVar(VariableRef var) {
+    assert(!this->parms); // verify call sequence: 1. assignResultVar(), 2. assignParams()
     resVar = var;
     if (dynamic_cast<ArrayVariable*>(&*var)) {
         ArrayVariable* arrayVar = dynamic_cast<ArrayVariable*>(&*var);
@@ -641,6 +660,11 @@ Statements::Statements(Ref<Statements,Node> arg) {
 
 void Statements::addFirst(StatementRef arg) {
     this->stmts.insert(this->stmts.begin(), arg);
+    collectLocalDataObjectsOf(&*arg);
+}
+
+void Statements::addAtPos(StatementRef arg, size_t pos) {
+    this->stmts.insert(this->stmts.begin() + pos, arg);
     collectLocalDataObjectsOf(&*arg);
 }
 
@@ -1062,6 +1086,7 @@ void UserFunctionCall::constructLocalData() {
             params->param(i)->assign(expr);
         }
     }
+    fn->setArgumentsPassed( (uint) args->argsCount() );
 }
 
 void UserFunctionCall::destructLocalData() {
@@ -2036,6 +2061,13 @@ void Params::add(const char* paramName, VariableRef paramVar) {
 void Params::dump(int level) {
     printIndents(level);
     printf("Params\n");
+}
+
+vmint Params::minRequiredArgs() const {
+    for (vmint i = 0; i < params.size(); ++i)
+        if (params[i].var->initializationExpr())
+            return i;
+    return params.size();
 }
 
 bool NumberBinaryOp::isFinal() const {

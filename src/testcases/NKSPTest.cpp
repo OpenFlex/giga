@@ -122,6 +122,18 @@ void NKSPTest::testNKSPUserFunctionsBasics() {
     testUserFunctionsBasics();
 }
 
+void NKSPTest::testNKSPUserFunctionsArgsInit() {
+    testUserFunctionsArgsInit();
+}
+
+void NKSPTest::testNKSPUserFunctionsArgsStdUnits() {
+    testUserFunctionsArgsStdUnits();
+}
+
+void NKSPTest::testNKSPUserFunctionsArgsFinalness() {
+    testUserFunctionsArgsFinalness();
+}
+
 void NKSPTest::testNKSPUserFunctionsIntReturnValue() {
     testUserFunctionsIntReturnValue();
 }

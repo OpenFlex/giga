@@ -45,6 +45,9 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPUserFunctionsMetricUnitPrefixReturnValue);
     CPPUNIT_TEST(testNKSPUserFunctionsStringReturnValue);
     CPPUNIT_TEST(testNKSPUserFunctionsArgsBasic);
+    CPPUNIT_TEST(testNKSPUserFunctionsArgsInit);
+    CPPUNIT_TEST(testNKSPUserFunctionsArgsStdUnits);
+    CPPUNIT_TEST(testNKSPUserFunctionsArgsFinalness);
     CPPUNIT_TEST(testNKSPBuiltInMinFunction);
     CPPUNIT_TEST(testNKSPBuiltInMaxFunction);
     CPPUNIT_TEST(testNKSPBuiltInAbsFunction);
@@ -120,6 +123,9 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPUserFunctionsMetricUnitPrefixReturnValue();
         void testNKSPUserFunctionsStringReturnValue();
         void testNKSPUserFunctionsArgsBasic();
+        void testNKSPUserFunctionsArgsInit();
+        void testNKSPUserFunctionsArgsStdUnits();
+        void testNKSPUserFunctionsArgsFinalness();
         void testNKSPBuiltInMinFunction();
         void testNKSPBuiltInMaxFunction();
         void testNKSPBuiltInAbsFunction();
