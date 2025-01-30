@@ -876,6 +876,8 @@ public:
     void destructLocalData() OVERRIDE;
     bool hasDependencyStatement() const OVERRIDE { return false; }
     Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+private:
+    typedef Subroutine Super;
 };
 typedef Ref<UserFunction,Node> UserFunctionRef;
 

@@ -624,7 +624,7 @@ void UserFunction::constructLocalData() {
 }
 
 void UserFunction::destructLocalData() {
-    Subroutine::destructLocalData();
+    Super::destructLocalData();
 
     for (vmint i = 0; i < parms->paramsCount(); ++i)
         parms->param(i)->destructLocalVar();
