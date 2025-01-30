@@ -8188,6 +8188,41 @@ end on
         .expectIntExitResult = 6
     });
 
+    // nested function calls ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 6
+end function
+
+function fnB -> $res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 6
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 7
+end function
+
+function fnB -> $res := call fnA
+end function
+
+function fnC -> $res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 7
+    });
+
     // std unit tests ...
 
     runScript({
@@ -8506,6 +8541,41 @@ on init
 end on
 )NKSP_CODE",
         .expectParseError = true // illegal assignment to function call
+    });
+
+    // nested function calls ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := 4.1
+end function
+
+function fnB -> ~res := call fnA
+end function
+
+on init
+  exit(call fnB)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 4.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> ~res := 4.2
+end function
+
+function fnB -> ~res := call fnA
+end function
+
+function fnC -> ~res := call fnB
+end function
+
+on init
+  exit(call fnC)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 4.2
     });
 
     // operator tests on real return value ...
@@ -10947,6 +11017,80 @@ on init
 end on
 )NKSP_CODE",
         .expectIntExitResult = 12 + 501 + 502 + 503
+    });
+
+    // nested function calls ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 20
+end function
+
+function fnB($i := call fnA) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call fnB())
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 20
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 20
+end function
+
+function fnB($i := call fnA) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call fnB(100))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 100
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 21
+end function
+
+function fnB($i := call fnA) -> $res
+  $res := $i
+end function
+
+function fnC($i := call fnB) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call fnC())
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+function fnA -> $res := 21
+end function
+
+function fnB($i := call fnA) -> $res
+  $res := $i
+end function
+
+function fnC($i := call fnB) -> $res
+  $res := $i
+end function
+
+on init
+  exit(call fnC(101))
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 101
     });
 
     // real numbers arguments ...
