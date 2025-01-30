@@ -7068,7 +7068,7 @@ static void testStringVarDeclaration() {
     std::cout << "UNIT TEST: string var declaration\n";
     #endif
 
-runScript({
+    runScript({
         .code = R"NKSP_CODE(
 on init
   declare @a
