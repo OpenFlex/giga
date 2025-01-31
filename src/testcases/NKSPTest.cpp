@@ -118,6 +118,26 @@ void NKSPTest::testNKSPStringVarDeclaration() {
     testStringVarDeclaration();
 }
 
+void NKSPTest::testNKSPLocalIntVarDeclaration() {
+    testLocalIntVarDeclaration();
+}
+
+void NKSPTest::testNKSPLocalIntArrayVarDeclaration() {
+    testLocalIntArrayVarDeclaration();
+}
+
+void NKSPTest::testNKSPLocalRealVarDeclaration() {
+    testLocalRealVarDeclaration();
+}
+
+void NKSPTest::testNKSPLocalRealArrayVarDeclaration() {
+    testLocalRealArrayVarDeclaration();
+}
+
+void NKSPTest::testNKSPLocalStringVarDeclaration() {
+    testLocalStringVarDeclaration();
+}
+
 void NKSPTest::testNKSPUserFunctionsBasics() {
     testUserFunctionsBasics();
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014-2017 Christian Schoenebeck and Andreas Persson
+ * Copyright (c) 2018-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -375,6 +376,7 @@ UNIT     (s|(Hz)|B)
 "const" return CONST_; // note: "CONST" is already defined for C/C++ compilers on Windows by default
 "polyphonic" return POLYPHONIC;
 "patch" return PATCH;
+"local" return LOCAL;
 "mod" return MOD;
 "function" return FUNCTION;
 "call" return CALL;

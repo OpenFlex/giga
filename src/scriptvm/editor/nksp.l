@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2020 Christian Schoenebeck
+ * Copyright (c) 2015-2025 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -266,7 +266,7 @@ end {
     return yyextra->token.baseType;
 }
 
-declare|while|if|or|and|not|else|case|select|to|mod|const|polyphonic|function|call|synchronized|patch {
+declare|while|if|or|and|not|else|case|select|to|mod|const|polyphonic|function|call|synchronized|patch|local {
     yyextra->token = KeywordToken(yytext);
     return yyextra->token.baseType;
 }

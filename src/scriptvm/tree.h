@@ -48,6 +48,7 @@ enum Qualifier_t {
     QUALIFIER_CONST = 1,
     QUALIFIER_POLYPHONIC = (1<<1),
     QUALIFIER_PATCH = (1<<2),
+    QUALIFIER_LOCAL = (1<<3),
 };
 
 struct PatchVarBlock {
@@ -95,6 +96,7 @@ inline String qualifierStr(Qualifier_t qualifier) {
         case QUALIFIER_CONST:         return "const";
         case QUALIFIER_POLYPHONIC:    return "polyphonic";
         case QUALIFIER_PATCH:         return "patch";
+        case QUALIFIER_LOCAL:         return "local";
     }
     return "unknown";
 }
@@ -604,7 +606,7 @@ typedef Ref<ConstStringVariable,Node> ConstStringVariableRef;
 
 class LocalStringVariable : public StringVariable {
 public:
-    LocalStringVariable(ParserContext* ctx, StringExprRef initExpr);
+    LocalStringVariable(ParserContext* ctx, StringExprRef initExpr = StringExprRef());
     void assign(Expression* expr) OVERRIDE;
     String evalStr() OVERRIDE;
     String evalStr(StackCtx_t ctx, LocalVarLoc loc) const;
@@ -629,6 +631,7 @@ public:
     vmint maxAllowedArgs() const { return paramsCount(); }
     String paramName(vmint i) const { return (i >= 0 && i < paramsCount()) ? params.at(i).name : ""; }
     Variable* param(vmint i) { return (i >= 0 && i < paramsCount()) ? &*params.at(i).var : NULL; }
+    const Variable* param(vmint i) const { return (i >= 0 && i < paramsCount()) ? &*params.at(i).var : NULL; }
     VariableRef paramRef(vmint i) { return (i >= 0 && i < paramsCount()) ? params.at(i).var : VariableRef(); }
     Variable* lastParam() { return paramsCount() ? param(paramsCount() - 1) : NULL; }
 private:
@@ -852,10 +855,17 @@ typedef Ref<NoFunctionCall,Node> NoFunctionCallRef;
 
 class Subroutine : public Statements {
     uint localDataSz;
+protected:
+    std::vector<VariableRef> localVars;
 public:
     Subroutine(ParserContext* ctx, StatementsRef statements);
     void dump(int level = 0) OVERRIDE;
+    void assignLocalVariables(ParserContext* ctx);
     uint localDataSize() const OVERRIDE { return localDataSz; }
+    void constructLocalData() OVERRIDE;
+    void destructLocalData() OVERRIDE;
+private:
+    typedef Statements Super;
 };
 typedef Ref<Subroutine,Node> SubroutineRef;
 
@@ -870,12 +880,15 @@ public:
     void setArgumentsPassed(uint n);
     void assignParams(ParamsRef params);
     void assignResultVar(VariableRef var);
+    void assignLocalVariables(ParserContext* ctx);
     Params* params() { return &*parms; }
     Variable* resultVar() { return resVar ? &*resVar : NULL; }
     void constructLocalData() OVERRIDE;
     void destructLocalData() OVERRIDE;
     bool hasDependencyStatement() const OVERRIDE { return false; }
     Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+protected:
+    bool isFunctionParam(const Variable* localVar) const;
 private:
     typedef Subroutine Super;
 };
@@ -1259,6 +1272,8 @@ public:
     vmint polyphonicUnitFactorCount;
     uint localDataSize;
 
+    bool globalScope;
+
     StatementsRef globalStatements;
     EventHandlersRef handlers;
 
@@ -1285,7 +1300,7 @@ public:
         globalIntVarCount(0), globalRealVarCount(0), globalStrVarCount(0),
         globalUnitFactorCount(0),
         polyphonicIntVarCount(0), polyphonicRealVarCount(0),
-        polyphonicUnitFactorCount(0), localDataSize(0),
+        polyphonicUnitFactorCount(0), localDataSize(0), globalScope(false),
         globalIntMemory(NULL), globalRealMemory(NULL), globalStrMemory(NULL),
         globalUnitFactorMemory(NULL),
         requiredMaxStackSize(-1), requiredMaxDataStackSize(-1),

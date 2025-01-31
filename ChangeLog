@@ -59,6 +59,8 @@ Version SVN trunk (?)
     - NKSP: add support for default values for user-function arguments
       (this also adds support for passing std measuring units as arguments to
       user declared function)
+    - NKSP language: add support for local variables (by declaring them with
+      new specifier keyword 'local').
 
 Version 2.3.1 (26 Mar 2024)
 

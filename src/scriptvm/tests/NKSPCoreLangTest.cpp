@@ -7320,6 +7320,1353 @@ end on
     #endif
 }
 
+static void testLocalIntVarDeclaration() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: local int var declaration\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := 1
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a
+  $a := 1
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a
+  $a := $a + 1
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a
+  declare local $a
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of local variable
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare polyphonic local $a
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // declaring polyphonic and local is pointless
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare local $a
+
+on init
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // local variables cannot be declared in global scope
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+on init
+  declare local $a
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+on init
+  declare local $a := 2
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+on init
+  declare local $a
+  $a := 2
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+on init
+  declare local $a
+  $a := $a + 2
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+function myFn
+  declare local $a := 2
+end function
+
+on init
+  call myFn
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+function myFn
+  declare local $a
+  $a := 2
+end function
+
+on init
+  call myFn
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a
+
+function myFn
+  declare local $a := 2
+end function
+
+on init
+  call myFn
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a
+
+function myFn
+  declare local $a
+  $a := 2
+end function
+
+on init
+  call myFn
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a
+declare $b
+
+function myFn
+  declare local $a := 2
+  $a := $a + 3
+  $b := $a
+end function
+
+on init
+  call myFn
+  exit($b)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+declare $b
+
+function myFn
+  declare local $a
+  $a := $a + 3
+  $b := $a
+end function
+
+on init
+  call myFn
+  exit($b)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnARes
+declare $fnBRes
+declare $fnCRes
+declare $fnDRes
+
+function fnA
+  declare local $a
+  declare local $b
+  declare local $c
+  declare local $d
+
+  $a := $a + 1
+  $b := $b + 2
+  $c := $c + 3
+  $d := $d + 4
+
+  $fnARes := $a + $b + $c + $d
+end function
+
+function fnB
+  declare local $a
+  declare local $b
+  declare local $c
+
+  call fnA
+
+  $a := $a + 5
+  $b := $b + 6
+  $c := $c + 7
+
+  $fnBRes := $fnARes + $a + $b + $c
+end function
+
+function fnC
+  declare local $a
+  declare local $b
+
+  $a := $a + 8
+  $b := $b + 9
+
+  call fnB
+
+  $fnCRes := $fnBRes + $a + $b
+end function
+
+function fnD
+  declare local $a
+
+  call fnC
+
+  $a := $a + 10
+
+  $fnDRes := $fnCRes + $a
+end function
+
+on init
+  declare local $a
+  declare local $b
+  declare local $c
+  declare local $d
+
+  $a := $a + 11
+
+  call fnD
+
+  $b := $b + 12
+  $c := $c + 13
+  $d := $d + $fnDRes + $a + $b + $c
+
+  exit($d)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testLocalIntArrayVarDeclaration() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: local int-array var declaration\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[1]
+  exit(%a[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3]
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3]
+  %a[0] := %a[0] + 1
+  %a[1] := %a[1] + 2
+  %a[2] := %a[2] + 3
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3]
+  %a[0] := %a[0] + 1
+  %a[1] := %a[1] + 2
+  %a[2] := %a[2] + 3
+  exit(%a[0] & %a[1] & %a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "123"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3] := ( 1, 2, 3 )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3] := ( 1, 2, 3 )
+  %a[0] := %a[0] + 10
+  %a[1] := %a[1] + 11
+  %a[2] := %a[2] + 12
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3 + 10 + 11 + 12
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %a[3] := ( 1, 2, 3 )
+
+on init
+  declare local %a[3] := ( 4, 5, 6 )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 4 + 5 + 6
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %a[3] := ( 1, 2, 3 )
+
+on init
+  declare local %a[3] := ( 4, 5, 6 )
+  exit(%a[0] & %a[1] & %a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "456"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %a[3] := ( 1, 2, 3 )
+
+function myFn
+  declare local %a[3] := ( 4, 5, 6 )
+end function
+
+on init
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %a[3] := ( 1, 2, 3 )
+
+function myFn
+  declare local %a[3] := ( 4, 5, 6 )
+end function
+
+on init
+  exit(%a[0] & %a[1] & %a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "123"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+
+function fnA
+  declare local %a[3] := ( 1, 2, 3 )
+  declare local %b[3] := ( 4, 5, 6 )
+  declare local %c[3]
+
+  %c[0] := %a[0] + %b[0]
+  %c[1] := %a[1] + %b[1]
+  %c[2] := %a[2] + %b[2]
+
+  @fnARes := @fnARes & %c[0] & "-" & %c[1] & "-" & %c[2]
+end function
+
+on init
+  call fnA
+  exit(@fnARes)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5-7-9"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %fnARes[3]
+declare %fnBRes[3]
+
+function fnA
+  declare local %a[3] := ( 1, 2, 3 )
+  declare local %b[3] := ( 4, 5, 6 )
+
+  %fnARes[0] := %fnARes[0] + %a[0] + %b[0]
+  %fnARes[1] := %fnARes[1] + %a[1] + %b[1]
+  %fnARes[2] := %fnARes[2] + %a[2] + %b[2]
+end function
+
+function fnB
+  declare local %a[3] := ( 7, 8, 9 )
+  declare local %b[3] := ( 10, 11, 12 )
+  declare local %c[3]
+
+  %c[0] := %c[0] + %a[0] + %b[0]
+  %c[1] := %c[1] + %a[1] + %b[1]
+  %c[2] := %c[2] + %a[2] + %b[2]
+
+  call fnA
+
+  %fnBRes[0] := %fnBRes[0] + %c[0]
+  %fnBRes[1] := %fnBRes[1] + %c[1]
+  %fnBRes[2] := %fnBRes[2] + %c[2]
+end function
+
+on init
+  declare local %a[2]
+  declare local @res
+
+  %a[0] := 13
+  %a[1] := 14
+
+  call fnB
+
+  @res := @res & %fnARes[0] & "-" & %fnARes[1] & "-" & %fnARes[2] & ","
+               & %fnBRes[0] & "-" & %fnBRes[1] & "-" & %fnBRes[2] & ","
+               & %a[0] & "-" & %a[1]
+
+  exit(@res)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5-7-9,17-19-21,13-14"
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testLocalRealVarDeclaration() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: local real var declaration\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := 1.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a
+  ~a := 1.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a
+  ~a := ~a + 1.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a
+  declare local ~a
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of local variable
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare polyphonic local ~a
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // declaring polyphonic and local is pointless
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare local ~a
+
+on init
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // local variables cannot be declared in global scope
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+on init
+  declare local ~a
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+on init
+  declare local ~a := 2.1
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+on init
+  declare local ~a
+  ~a := 2.1
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+on init
+  declare local ~a
+  ~a := ~a + 2.1
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+function myFn
+  declare local ~a := 2.1
+end function
+
+on init
+  call myFn
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+function myFn
+  declare local ~a
+  ~a := 2.1
+end function
+
+on init
+  call myFn
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function myFn
+  declare local ~a := 2.1
+end function
+
+on init
+  call myFn
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+
+function myFn
+  declare local ~a
+  ~a := 2.1
+end function
+
+on init
+  call myFn
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a
+declare ~b
+
+function myFn
+  declare local ~a := 2.1
+  ~a := ~a + 3.4
+  ~b := ~a
+end function
+
+on init
+  call myFn
+  exit(~b)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+declare ~b
+
+function myFn
+  declare local ~a
+  ~a := ~a + 3.4
+  ~b := ~a
+end function
+
+on init
+  call myFn
+  exit(~b)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0.0 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~fnARes
+declare ~fnBRes
+declare ~fnCRes
+declare ~fnDRes
+
+function fnA
+  declare local ~a
+  declare local ~b
+  declare local ~c
+  declare local ~d
+
+  ~a := ~a + 1.0
+  ~b := ~b + 2.1
+  ~c := ~c + 3.2
+  ~d := ~d + 4.3
+
+  ~fnARes := ~a + ~b + ~c + ~d
+end function
+
+function fnB
+  declare local ~a
+  declare local ~b
+  declare local ~c
+
+  call fnA
+
+  ~a := ~a + 5.4
+  ~b := ~b + 6.5
+  ~c := ~c + 7.6
+
+  ~fnBRes := ~fnARes + ~a + ~b + ~c
+end function
+
+function fnC
+  declare local ~a
+  declare local ~b
+
+  ~a := ~a + 8.7
+  ~b := ~b + 9.8
+
+  call fnB
+
+  ~fnCRes := ~fnBRes + ~a + ~b
+end function
+
+function fnD
+  declare local ~a
+
+  call fnC
+
+  ~a := ~a + 10.9
+
+  ~fnDRes := ~fnCRes + ~a
+end function
+
+on init
+  declare local ~a
+  declare local ~b
+  declare local ~c
+  declare local ~d
+
+  ~a := ~a + 11.01
+
+  call fnD
+
+  ~b := ~b + 12.02
+  ~c := ~c + 13.03
+  ~d := ~d + ~fnDRes + ~a + ~b + ~c
+
+  exit(~d)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.0 + 2.1 + 3.2 + 4.3 + 5.4 + 6.5 + 7.6 + 8.7 + 9.8 + 10.9 + 11.01 + 12.02 + 13.03
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testLocalRealArrayVarDeclaration() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: local real-array var declaration\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[1]
+  exit(?a[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3]
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3]
+  ?a[0] := ?a[0] + 1.2
+  ?a[1] := ?a[1] + 2.3
+  ?a[2] := ?a[2] + 3.4
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3]
+  ?a[0] := ?a[0] + 1.2
+  ?a[1] := ?a[1] + 2.3
+  ?a[2] := ?a[2] + 3.4
+  exit(?a[0] & " " & ?a[1] & " " & ?a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "1.2 2.3 3.4"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3] := ( 1.2, 2.3, 3.4 )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3] := ( 1.2, 2.3, 3.4 )
+  ?a[0] := ?a[0] + 10.1
+  ?a[1] := ?a[1] + 11.2
+  ?a[2] := ?a[2] + 12.3
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4 + 10.1 + 11.2 + 12.3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?a[3] := ( 1.2, 2.3, 3.4 )
+
+on init
+  declare local ?a[3] := ( 4.5, 5.6, 6.7 )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 4.5 + 5.6 + 6.7
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?a[3] := ( 1.2, 2.3, 3.4 )
+
+on init
+  declare local ?a[3] := ( 4.5, 5.6, 6.7 )
+  exit(?a[0] & " " & ?a[1] & " " & ?a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "4.5 5.6 6.7"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?a[3] := ( 1.2, 2.3, 3.4 )
+
+function myFn
+  declare local ?a[3] := ( 4.5, 5.6, 6.7 )
+end function
+
+on init
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?a[3] := ( 1.2, 2.3, 3.4 )
+
+function myFn
+  declare local ?a[3] := ( 4.5, 5.6, 6.7 )
+end function
+
+on init
+  exit(?a[0] & " " & ?a[1] & " " & ?a[2])
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "1.2 2.3 3.4"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+
+function fnA
+  declare local ?a[3] := ( 1.0, 2.1, 3.2 )
+  declare local ?b[3] := ( 4.3, 5.4, 6.5 )
+  declare local ?c[3]
+
+  ?c[0] := ?a[0] + ?b[0]
+  ?c[1] := ?a[1] + ?b[1]
+  ?c[2] := ?a[2] + ?b[2]
+
+  @fnARes := @fnARes & ?c[0] & "-" & ?c[1] & "-" & ?c[2]
+end function
+
+on init
+  call fnA
+  exit(@fnARes)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5.3-7.5-9.7"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?fnARes[3]
+declare ?fnBRes[3]
+
+function fnA
+  declare local ?a[3] := ( 1.0, 2.1, 3.2 )
+  declare local ?b[3] := ( 4.3, 5.4, 6.5 )
+
+  ?fnARes[0] := ?fnARes[0] + ?a[0] + ?b[0]
+  ?fnARes[1] := ?fnARes[1] + ?a[1] + ?b[1]
+  ?fnARes[2] := ?fnARes[2] + ?a[2] + ?b[2]
+end function
+
+function fnB
+  declare local ?a[3] := ( 7.6, 8.7, 9.8 )
+  declare local ?b[3] := ( 10.9, 11.01, 12.02 )
+  declare local ?c[3]
+
+  ?c[0] := ?c[0] + ?a[0] + ?b[0]
+  ?c[1] := ?c[1] + ?a[1] + ?b[1]
+  ?c[2] := ?c[2] + ?a[2] + ?b[2]
+
+  call fnA
+
+  ?fnBRes[0] := ?fnBRes[0] + ?c[0]
+  ?fnBRes[1] := ?fnBRes[1] + ?c[1]
+  ?fnBRes[2] := ?fnBRes[2] + ?c[2]
+end function
+
+on init
+  declare local ?a[2]
+  declare local @res
+
+  ?a[0] := 13.03
+  ?a[1] := 14.04
+
+  call fnB
+
+  @res := @res & ?fnARes[0] & "-" & ?fnARes[1] & "-" & ?fnARes[2] & ","
+               & ?fnBRes[0] & "-" & ?fnBRes[1] & "-" & ?fnBRes[2] & ","
+               & ?a[0] & "-" & ?a[1]
+
+  exit(@res)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5.3-7.5-9.7,18.5-19.71-21.82,13.03-14.04"
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
+static void testLocalStringVarDeclaration() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: local string var declaration\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local @a
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ""
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local @a := "hello"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "hello"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local @a
+  @a := "hello"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "hello"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local @a
+  @a := @a & "hello"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "hello"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local @a
+  declare local @a
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // redeclaration of local variable
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare local @a
+
+on init
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // local variables cannot be declared in global scope
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+on init
+  declare local @a
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ""
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+on init
+  declare local @a := "bar"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+on init
+  declare local @a
+  @a := "bar"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+on init
+  declare local @a
+  @a := @a & "bar"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bar"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+function myFn
+  declare local @a := "bar"
+end function
+
+on init
+  call myFn
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "foo"
+
+function myFn
+  declare local @a
+  @a := "bar"
+end function
+
+on init
+  call myFn
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a
+
+function myFn
+  declare local @a := "bar"
+end function
+
+on init
+  call myFn
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ""
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a
+
+function myFn
+  declare local @a
+  @a := "bar"
+end function
+
+on init
+  call myFn
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = ""
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a
+declare @b
+
+function myFn
+  declare local @a := "foo"
+  @a := @a & "bar"
+  @b := @a
+end function
+
+on init
+  call myFn
+  exit(@b)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foobar"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "bla"
+declare @b
+
+function myFn
+  declare local @a
+  @a := @a & "foo"
+  @b := @a
+end function
+
+on init
+  call myFn
+  exit(@b)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+declare @fnBRes
+declare @fnCRes
+declare @fnDRes
+
+function fnA
+  declare local @a
+  declare local @b
+  declare local @c
+  declare local @d
+
+  @a := @a & "one"
+  @b := @b & "two"
+  @c := @c & "three"
+  @d := @d & "four"
+
+  @fnARes := @a & @b & @c & @d
+end function
+
+function fnB
+  declare local @a
+  declare local @b
+  declare local @c
+
+  call fnA
+
+  @a := @a & "five"
+  @b := @b & "six"
+  @c := @c & "seven"
+
+  @fnBRes := @fnARes & @a & @b & @c
+end function
+
+function fnC
+  declare local @a
+  declare local @b
+
+  @a := @a & "eight"
+  @b := @b & "nine"
+
+  call fnB
+
+  @fnCRes := @fnBRes & @a & @b
+end function
+
+function fnD
+  declare local @a
+
+  call fnC
+
+  @a := @a & "ten"
+
+  @fnDRes := @fnCRes & @a
+end function
+
+on init
+  declare local @a
+  declare local @b
+  declare local @c
+  declare local @d
+
+  @a := @a & "eleven"
+
+  call fnD
+
+  @b := @b & "twelve"
+  @c := @c & "thirteen"
+  @d := @d & @fnDRes & @a & @b & @c
+
+  exit(@d)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "onetwothreefourfivesixseveneightnineteneleventwelvethirteen"
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testBuiltInMinFunction() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: built-in min() function\n";
@@ -16161,6 +17508,11 @@ int main() {
     testRealVarDeclaration();
     testRealArrayVarDeclaration();
     testStringVarDeclaration();
+    testLocalIntVarDeclaration();
+    testLocalIntArrayVarDeclaration();
+    testLocalRealVarDeclaration();
+    testLocalRealArrayVarDeclaration();
+    testLocalStringVarDeclaration();
     testUserFunctionsBasics();
     testUserFunctionsIntReturnValue();
     testUserFunctionsRealReturnValue();

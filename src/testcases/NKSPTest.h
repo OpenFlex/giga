@@ -37,6 +37,11 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPRealVarDeclaration);
     CPPUNIT_TEST(testNKSPRealArrayVarDeclaration);
     CPPUNIT_TEST(testNKSPStringVarDeclaration);
+    CPPUNIT_TEST(testNKSPLocalIntVarDeclaration);
+    CPPUNIT_TEST(testNKSPLocalIntArrayVarDeclaration);
+    CPPUNIT_TEST(testNKSPLocalRealVarDeclaration);
+    CPPUNIT_TEST(testNKSPLocalRealArrayVarDeclaration);
+    CPPUNIT_TEST(testNKSPLocalStringVarDeclaration);
     CPPUNIT_TEST(testNKSPUserFunctionsBasics);
     CPPUNIT_TEST(testNKSPUserFunctionsIntReturnValue);
     CPPUNIT_TEST(testNKSPUserFunctionsRealReturnValue);
@@ -115,6 +120,11 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPRealVarDeclaration();
         void testNKSPRealArrayVarDeclaration();
         void testNKSPStringVarDeclaration();
+        void testNKSPLocalIntVarDeclaration();
+        void testNKSPLocalIntArrayVarDeclaration();
+        void testNKSPLocalRealVarDeclaration();
+        void testNKSPLocalRealArrayVarDeclaration();
+        void testNKSPLocalStringVarDeclaration();
         void testNKSPUserFunctionsBasics();
         void testNKSPUserFunctionsIntReturnValue();
         void testNKSPUserFunctionsRealReturnValue();

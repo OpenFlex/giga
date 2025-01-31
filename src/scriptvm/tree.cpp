@@ -574,6 +574,26 @@ void Subroutine::dump(int level) {
     printf("}\n");
 }
 
+void Subroutine::assignLocalVariables(ParserContext* ctx) {
+    this->localVars.reserve(ctx->localVarTable.size());
+    for (const auto& localVar : ctx->localVarTable)
+        this->localVars.push_back(localVar.second);
+}
+
+void Subroutine::constructLocalData() {
+    Super::constructLocalData();
+
+    for (VariableRef localVar : this->localVars)
+        localVar->initLocalVar();
+}
+
+void Subroutine::destructLocalData() {
+    Super::destructLocalData();
+
+    for (VariableRef localVar : this->localVars)
+        localVar->destructLocalVar();
+}
+
 UserFunction::UserFunction(ParserContext* ctx, StatementsRef statements)
     : Subroutine(ctx, statements), minRequiredArgs(0), startStmt(0)
 {
@@ -616,11 +636,33 @@ void UserFunction::assignResultVar(VariableRef var) {
     }
 }
 
+void UserFunction::assignLocalVariables(ParserContext* ctx) {
+    const ssize_t n =
+        ssize_t(ctx->localVarTable.size()) - this->parms->paramsCount() -
+        (resVar ? 1 : 0);
+    assert(n >= 0);
+    this->localVars.reserve(n);
+    for (const auto& localVar : ctx->localVarTable)
+        if (localVar.second != resVar && !isFunctionParam(&*localVar.second))
+            this->localVars.push_back(localVar.second);
+}
+
+bool UserFunction::isFunctionParam(const Variable* localVar) const {
+    for (vmint i = 0; i < this->parms->paramsCount(); ++i) {
+        const Variable* var = this->parms->param(i);
+        if (&*var == localVar)
+            return true;
+    }
+    return false;
+}
+
 void UserFunction::constructLocalData() {
     for (vmint i = 0; i < parms->paramsCount(); ++i)
         parms->param(i)->initLocalVar();
     if (resVar)
         resVar->initLocalVar();
+
+    Super::constructLocalData();
 }
 
 void UserFunction::destructLocalData() {

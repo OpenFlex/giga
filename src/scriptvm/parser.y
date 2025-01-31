@@ -73,6 +73,7 @@
 %token CONST_ "keyword 'const'"
 %token POLYPHONIC "keyword 'polyphonic'"
 %token PATCH "keyword 'patch'"
+%token LOCAL "keyword 'local'"
 %token WHILE "keyword 'while'"
 %token SYNCHRONIZED "keyword 'synchronized'"
 %token IF "keyword 'if'"
@@ -97,7 +98,7 @@
 %type <nEventHandlers> script sections
 %type <nEventHandler> section eventhandler
 %type <nStatements> statements opt_statements
-%type <nStatement> statement assignment variable_declaration
+%type <nStatement> statement assignment variable_declaration global_variable_declaration
 %type <nFunctionCall> functioncall
 %type <nArgs> args opt_args opt_args_assignment
 %type <nExpression> arg expr logical_or_expr logical_and_expr bitwise_or_expr bitwise_and_expr rel_expr add_expr mul_expr unary_expr concat_expr opt_expr_assignment opt_expr userfunctioncall opt_arr_size
@@ -127,7 +128,7 @@ sections:
     }
 
 section:
-    variable_declaration  {
+    global_variable_declaration  {
         if (!isNoOperation($1)) {
             if (!context->globalStatements)
                 context->globalStatements = new Statements();
@@ -141,7 +142,14 @@ section:
     }
     | eventhandler  {
         $$ = $1;
+        $$->assignLocalVariables(context);
         context->dropLocalVariables();
+    }
+
+global_variable_declaration:
+    { context->globalScope = true; }  variable_declaration  {
+        $$ = $2;
+        context->globalScope = false;
     }
 
 eventhandler:
@@ -203,6 +211,7 @@ function_declaration:
                 fn->assignResultVar(resultVar);
             }
             fn->assignParams(params);
+            fn->assignLocalVariables(context);
         }
     }
 
@@ -545,18 +554,25 @@ variable_declaration:
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
         const bool qPatch      = $2 & QUALIFIER_PATCH;
+        const bool qLocal      = $2 & QUALIFIER_LOCAL;
         const char* name = $3;
         ExpressionRef expr = $4;
         //printf("declared var '%s'\n", name);
         const ExprType_t declType = exprTypeOfVarName(name);
         if (qPatch)
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
-        if (context->variableByName(name)) {
-            PARSE_ERR(@3, (String("Redeclaration of variable '") + name + "'.").c_str());
+        if (qLocal && context->globalScope) {
+            PARSE_ERR(@2, (String("Variable '") + name + "' cannot be declared as local variable in global scope.").c_str());
+        } else if (qLocal && context->localVar(name)) {
+            PARSE_ERR(@3, (String("Redeclaration of local variable '") + name + "'.").c_str());
+        } else if (!qLocal && context->globalVar(name)) {
+            PARSE_ERR(@3, (String("Redeclaration of global variable '") + name + "'.").c_str());
         } else if (qConst && !expr) {
             PARSE_ERR(@2, (String("Variable '") + name + "' declared const without value assignment.").c_str());
         } else if (qConst && qPolyphonic) {
             PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both const and polyphonic.").c_str());
+        } else if (qLocal && qPolyphonic) {
+            PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both local and polyphonic.").c_str());
         } else {
             if (!expr) {
                 if (qPolyphonic) {
@@ -573,15 +589,30 @@ variable_declaration:
                     }
                 } else {
                     if (name[0] == '@') {
-                        context->vartable[name] = new StringVariable(context);
+                        if (qLocal)
+                            context->localVarTable[name] = new LocalStringVariable(context);
+                        else
+                            context->vartable[name] = new StringVariable(context);
                     } else if (name[0] == '~') {
-                        context->vartable[name] = new RealVariable({
-                            .ctx = context
-                        });
+                        if (qLocal)
+                            context->localVarTable[name] = new RealVariable({
+                                .ctx = context,
+                                .isLocal = true
+                            });
+                        else
+                            context->vartable[name] = new RealVariable({
+                                .ctx = context
+                            });
                     } else if (name[0] == '$') {
-                        context->vartable[name] = new IntVariable({
-                            .ctx = context
-                        });
+                        if (qLocal)
+                            context->localVarTable[name] = new IntVariable({
+                                .ctx = context,
+                                .isLocal = true
+                            });
+                        else
+                            context->vartable[name] = new IntVariable({
+                                .ctx = context
+                            });
                     } else if (name[0] == '?') {
                         PARSE_ERR(@3, (String("Real number array variable '") + name + "' declaration requires array size.").c_str());
                     } else if (name[0] == '%') {
@@ -606,16 +637,22 @@ variable_declaration:
                         else
                             PARSE_ERR(@4, (String("Assignment to const string variable '") + name + "' requires const expression.").c_str());
                         ConstStringVariableRef var = new ConstStringVariable(context, s);
-                        context->vartable[name] = var;
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                     } else {
+                        StringVariableRef var =
+                            (qLocal) ? new LocalStringVariable(context)
+                                     : new StringVariable(context);
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                         if (strExpr->isConstExpr()) {
                             s = strExpr->evalStr();
-                            StringVariableRef var = new StringVariable(context);
-                            context->vartable[name] = var;
                             $$ = new Assignment(var, new StringLiteral(s));
                         } else {
-                            StringVariableRef var = new StringVariable(context);
-                            context->vartable[name] = var;
                             $$ = new Assignment(var, strExpr);
                         }
                     }
@@ -637,10 +674,14 @@ variable_declaration:
                             .unitType = realExpr->unitType(),
                             .isFinal = realExpr->isFinal()
                         });
-                        context->vartable[name] = var;
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                     } else {
                         RealVariableRef var = new RealVariable({
                             .ctx = context,
+                            .isLocal = qLocal,
                             .unitType = realExpr->unitType(),
                             .isFinal = realExpr->isFinal()
                         });
@@ -654,7 +695,10 @@ variable_declaration:
                         } else {
                             $$ = new Assignment(var, realExpr);
                         }
-                        context->vartable[name] = var;
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                     }
                 } else if (expr->exprType() == INT_EXPR) {
                     if (name[0] != '$')
@@ -674,10 +718,14 @@ variable_declaration:
                             .unitType = intExpr->unitType(),
                             .isFinal = intExpr->isFinal()
                         });
-                        context->vartable[name] = var;
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                     } else {
                         IntVariableRef var = new IntVariable({
                             .ctx = context,
+                            .isLocal = qLocal,
                             .unitType = intExpr->unitType(),
                             .isFinal = intExpr->isFinal()
                         });
@@ -691,7 +739,10 @@ variable_declaration:
                         } else {
                             $$ = new Assignment(var, intExpr);
                         }
-                        context->vartable[name] = var;
+                        if (qLocal)
+                            context->localVarTable[name] = var;
+                        else
+                            context->vartable[name] = var;
                     }
                 } else if (expr->exprType() == EMPTY_EXPR) {
                     PARSE_ERR(@4, "Expression does not result in a value.");
@@ -708,6 +759,7 @@ variable_declaration:
         const bool qConst      = $2 & QUALIFIER_CONST;
         const bool qPolyphonic = $2 & QUALIFIER_POLYPHONIC;
         const bool qPatch      = $2 & QUALIFIER_PATCH;
+        const bool qLocal      = $2 & QUALIFIER_LOCAL;
         const char* name = $3;
         if (qPatch)
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
@@ -715,8 +767,12 @@ variable_declaration:
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
         } else if ($5 && $5->exprType() != INT_EXPR) {
             PARSE_ERR(@5, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
-        } else if (context->variableByName(name)) {
-            PARSE_ERR(@3, (String("Redeclaration of variable '") + name + "'.").c_str());
+        } else if (qLocal && context->globalScope) {
+            PARSE_ERR(@2, (String("Array variable '") + name + "' cannot be declared as local variable in global scope.").c_str());
+        } else if (qLocal && context->localVar(name)) {
+            PARSE_ERR(@3, (String("Redeclaration of local variable '") + name + "'.").c_str());
+        } else if (!qLocal && context->globalVar(name)) {
+            PARSE_ERR(@3, (String("Redeclaration of global variable '") + name + "'.").c_str());
         } else if (qConst && !$7) {
             PARSE_ERR(@2, (String("Array variable '") + name + "' declared const without value assignment.").c_str());
         } else if (qPolyphonic) {
@@ -736,15 +792,29 @@ variable_declaration:
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
                 if (!args) {
                     if (name[0] == '?') {
-                        context->vartable[name] = new RealArrayVariable({
-                            .ctx = context,
-                            .elements = size
-                        });
+                        if (qLocal)
+                            context->localVarTable[name] = new RealArrayVariable({
+                                .ctx = context,
+                                .isLocal = true,
+                                .elements = size
+                            });
+                        else
+                            context->vartable[name] = new RealArrayVariable({
+                                .ctx = context,
+                                .elements = size
+                            });
                     } else if (name[0] == '%') {
-                        context->vartable[name] = new IntArrayVariable({
-                            .ctx = context,
-                            .elements = size
-                        });
+                        if (qLocal)
+                            context->localVarTable[name] = new IntArrayVariable({
+                                .ctx = context,
+                                .isLocal = true,
+                                .elements = size
+                            });
+                        else
+                            context->vartable[name] = new IntArrayVariable({
+                                .ctx = context,
+                                .elements = size
+                            });
                     } else {
                         PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
                     }
@@ -824,20 +894,29 @@ variable_declaration:
                             }
                         }
                         if (argsOK) {
+                            VariableRef var;
                             if (declType == REAL_EXPR)
-                                context->vartable[name] = new RealArrayVariable({
+                                var = new RealArrayVariable({
                                     .ctx = context,
                                     .isConst = qConst,
+                                    .isLocal = qLocal,
                                     .elements = size,
                                     .values = args,
                                 });
                             else
-                                context->vartable[name] = new IntArrayVariable({
+                                var = new IntArrayVariable({
                                     .ctx = context,
                                     .isConst = qConst,
+                                    .isLocal = qLocal,
                                     .elements = size,
                                     .values = args,
                                 });
+                            if (qLocal) {
+                                context->localVarTable[name] = var;
+                                $$ = new ArrayArgsAssignment(var, args);
+                            } else {
+                                context->vartable[name] = var;
+                            }
                         }
                     }
                 }
@@ -1014,6 +1093,9 @@ qualifier:
     }
     | PATCH  {
         $$ = QUALIFIER_PATCH;
+    }
+    | LOCAL  {
+        $$ = QUALIFIER_LOCAL;
     }
 
 opt_expr_assignment:
