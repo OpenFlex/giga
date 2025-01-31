@@ -1260,7 +1260,7 @@ public:
     std::set<String> builtinPreprocessorConditions;
     std::set<String> userPreprocessorConditions;
 
-    std::map<String,VariableRef> vartable;
+    std::map<String,VariableRef> globalVarTable;
     std::map<String,VariableRef> localVarTable;
     std::map<String,UserFunctionRef> userFnTable;
     vmint globalIntVarCount;

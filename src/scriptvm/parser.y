@@ -579,11 +579,11 @@ variable_declaration:
                     if (name[0] != '$' && name[0] != '~') {
                         PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
                     } else if (name[0] == '~') {
-                        context->vartable[name] = new PolyphonicRealVariable({
+                        context->globalVarTable[name] = new PolyphonicRealVariable({
                             .ctx = context
                         });
                     } else {
-                        context->vartable[name] = new PolyphonicIntVariable({
+                        context->globalVarTable[name] = new PolyphonicIntVariable({
                             .ctx = context
                         });
                     }
@@ -592,7 +592,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = new LocalStringVariable(context);
                         else
-                            context->vartable[name] = new StringVariable(context);
+                            context->globalVarTable[name] = new StringVariable(context);
                     } else if (name[0] == '~') {
                         if (qLocal)
                             context->localVarTable[name] = new RealVariable({
@@ -600,7 +600,7 @@ variable_declaration:
                                 .isLocal = true
                             });
                         else
-                            context->vartable[name] = new RealVariable({
+                            context->globalVarTable[name] = new RealVariable({
                                 .ctx = context
                             });
                     } else if (name[0] == '$') {
@@ -610,7 +610,7 @@ variable_declaration:
                                 .isLocal = true
                             });
                         else
-                            context->vartable[name] = new IntVariable({
+                            context->globalVarTable[name] = new IntVariable({
                                 .ctx = context
                             });
                     } else if (name[0] == '?') {
@@ -640,7 +640,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                     } else {
                         StringVariableRef var =
                             (qLocal) ? new LocalStringVariable(context)
@@ -648,7 +648,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                         if (strExpr->isConstExpr()) {
                             s = strExpr->evalStr();
                             $$ = new Assignment(var, new StringLiteral(s));
@@ -677,7 +677,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                     } else {
                         RealVariableRef var = new RealVariable({
                             .ctx = context,
@@ -698,7 +698,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                     }
                 } else if (expr->exprType() == INT_EXPR) {
                     if (name[0] != '$')
@@ -721,7 +721,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                     } else {
                         IntVariableRef var = new IntVariable({
                             .ctx = context,
@@ -742,7 +742,7 @@ variable_declaration:
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
-                            context->vartable[name] = var;
+                            context->globalVarTable[name] = var;
                     }
                 } else if (expr->exprType() == EMPTY_EXPR) {
                     PARSE_ERR(@4, "Expression does not result in a value.");
@@ -799,7 +799,7 @@ variable_declaration:
                                 .elements = size
                             });
                         else
-                            context->vartable[name] = new RealArrayVariable({
+                            context->globalVarTable[name] = new RealArrayVariable({
                                 .ctx = context,
                                 .elements = size
                             });
@@ -811,7 +811,7 @@ variable_declaration:
                                 .elements = size
                             });
                         else
-                            context->vartable[name] = new IntArrayVariable({
+                            context->globalVarTable[name] = new IntArrayVariable({
                                 .ctx = context,
                                 .elements = size
                             });
@@ -915,7 +915,7 @@ variable_declaration:
                                 context->localVarTable[name] = var;
                                 $$ = new ArrayArgsAssignment(var, args);
                             } else {
-                                context->vartable[name] = var;
+                                context->globalVarTable[name] = var;
                             }
                         }
                     }

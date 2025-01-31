@@ -2597,8 +2597,8 @@ UserFunctionRef ParserContext::userFunctionByName(const String& name) {
 VariableRef ParserContext::variableByName(const String& name) {
     if (localVarTable.count(name))
         return localVarTable.find(name)->second;
-    if (vartable.count(name))
-        return vartable.find(name)->second;
+    if (globalVarTable.count(name))
+        return globalVarTable.find(name)->second;
     return VariableRef();
 }
 
@@ -2610,13 +2610,13 @@ VariableRef ParserContext::localVar(const String& name) {
 }
 
 VariableRef ParserContext::globalVar(const String& name) {
-    if (!vartable.count(name)) {
+    if (!globalVarTable.count(name)) {
         //printf("No global var '%s'\n", name.c_str());
-        //for (std::map<String,VariableRef>::const_iterator it = vartable.begin(); it != vartable.end(); ++it)
+        //for (std::map<String,VariableRef>::const_iterator it = globalVarTable.begin(); it != globalVarTable.end(); ++it)
         //    printf("-> var '%s'\n", it->first.c_str());
         return VariableRef();
     }
-    return vartable.find(name)->second;
+    return globalVarTable.find(name)->second;
 }
 
 IntVariableRef ParserContext::globalIntVar(const String& name) {
@@ -2767,7 +2767,7 @@ void ParserContext::registerBuiltInConstIntVariables(const std::map<String,vmint
         ConstIntVariableRef ref = new ConstIntVariable({
             .value = it->second
         });
-        vartable[it->first] = ref;
+        globalVarTable[it->first] = ref;
     }
 }
 
@@ -2778,7 +2778,7 @@ void ParserContext::registerBuiltInConstRealVariables(const std::map<String,vmfl
         ConstRealVariableRef ref = new ConstRealVariable({
             .value = it->second
         });
-        vartable[it->first] = ref;
+        globalVarTable[it->first] = ref;
     }
 }
 
@@ -2787,7 +2787,7 @@ void ParserContext::registerBuiltInIntVariables(const std::map<String,VMIntPtr*>
          it != vars.end(); ++it)
     {
         BuiltInIntVariableRef ref = new BuiltInIntVariable(it->first, it->second);
-        vartable[it->first] = ref;
+        globalVarTable[it->first] = ref;
     }
 }
 
@@ -2796,7 +2796,7 @@ void ParserContext::registerBuiltInIntArrayVariables(const std::map<String,VMInt
          it != vars.end(); ++it)
     {
         BuiltInIntArrayVariableRef ref = new BuiltInIntArrayVariable(it->first, it->second);
-        vartable[it->first] = ref;
+        globalVarTable[it->first] = ref;
     }
 }
 
@@ -2805,7 +2805,7 @@ void ParserContext::registerBuiltInDynVariables(const std::map<String,VMDynVar*>
          it != vars.end(); ++it)
     {
         DynamicVariableCallRef ref = new DynamicVariableCall(it->first, this, it->second);
-        vartable[it->first] = ref;
+        globalVarTable[it->first] = ref;
     }
 }
 
