@@ -7742,6 +7742,7 @@ function myFn
 end function
 
 on init
+  call myFn
   exit(%a[0] + %a[1] + %a[2])
 end on
 )NKSP_CODE",
@@ -7757,6 +7758,7 @@ function myFn
 end function
 
 on init
+  call myFn
   exit(%a[0] & %a[1] & %a[2])
 end on
 )NKSP_CODE",
@@ -8263,6 +8265,7 @@ function myFn
 end function
 
 on init
+  call myFn
   exit(?a[0] + ?a[1] + ?a[2])
 end on
 )NKSP_CODE",
@@ -8278,6 +8281,7 @@ function myFn
 end function
 
 on init
+  call myFn
   exit(?a[0] & " " & ?a[1] & " " & ?a[2])
 end on
 )NKSP_CODE",
