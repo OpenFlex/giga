@@ -7630,6 +7630,199 @@ end on
         .expectIntExitResult = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13
     });
 
+    // const local int ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := 1
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const $a := 1
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // const variable without assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+
+function myFn
+  declare const local $a := 2
+end function
+
+on init
+  call myFn
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $a := 1
+declare $myFnRes
+
+function myFn
+  declare const local $a := 2
+  $myFnRes := $a
+end function
+
+on init
+  call myFn
+  exit($myFnRes)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnARes
+declare $fnBRes
+declare $fnCRes
+declare $fnDRes
+
+function fnA
+  declare const local $a := 1
+  declare const local $b := 2
+  declare const local $c := 3
+  declare const local $d := 4
+
+  $fnARes := $a + $b + $c + $d
+end function
+
+function fnB
+  declare const local $a := 5
+  declare const local $b := 6
+  declare const local $c := 7
+
+  call fnA
+
+  $fnBRes := $fnARes + $a + $b + $c
+end function
+
+function fnC
+  declare const local $a := 8
+  declare const local $b := 9
+
+  call fnB
+
+  $fnCRes := $fnBRes + $a + $b
+end function
+
+function fnD
+  declare const local $a := 10
+
+  call fnC
+
+  $fnDRes := $fnCRes + $a
+end function
+
+on init
+  declare const local $a := 11
+  declare const local $b := 12
+  declare const local $c := 13
+  declare local $d
+
+  call fnD
+
+  $d := $d + $fnDRes + $a + $b + $c
+
+  exit($d)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $fnARes
+declare $fnBRes
+declare $fnCRes
+declare $fnDRes
+
+function fnA
+  declare local $a
+  declare const local $b := 2
+  declare const local $c := 3
+  declare local $d
+
+  $a := $a + 1
+  $d := $d + 4
+
+  $fnARes := $a + $b + $c + $d
+end function
+
+function fnB
+  declare const local $a := 5
+  declare local $b
+  declare const local $c := 7
+
+  $b := $b + 6
+
+  call fnA
+
+  $fnBRes := $fnARes + $a + $b + $c
+end function
+
+function fnC
+  declare const local $a := 8
+  declare local $b
+
+  $b := $b + 9
+
+  call fnB
+
+  $fnCRes := $fnBRes + $a + $b
+end function
+
+function fnD
+  declare const local $a := 10
+
+  call fnC
+
+  $fnDRes := $fnCRes + $a
+end function
+
+on init
+  declare const local $a := 11
+  declare const local $b := 12
+  declare local $c
+  declare local $d
+
+  $c := $c + 13
+
+  call fnD
+
+  $d := $d + $fnDRes + $a + $b + $c
+
+  exit($d)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -7836,6 +8029,78 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "5-7-9,17-19-21,13-14"
+    });
+
+    // const local int array ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local %a[1] := ( 30 )
+  exit(%a[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 30
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const %a[1] := ( 31 )
+  exit(%a[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 31
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const %a[1]
+  exit(%a[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // const local without assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare %a[3] := ( 1, 2, 3 )
+
+function myFn
+  declare const local %a[3] := ( 4, 5, 6 )
+end function
+
+on init
+  call myFn
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+
+function fnA
+  declare const local %a[3] := ( 1, 2, 3 )
+  declare const local %b[3] := ( 4, 5, 6 )
+  declare local %c[3]
+
+  %c[0] := %a[0] + %b[0]
+  %c[1] := %a[1] + %b[1]
+  %c[2] := %a[2] + %b[2]
+
+  @fnARes := @fnARes & %c[0] & "-" & %c[1] & "-" & %c[2]
+end function
+
+on init
+  call fnA
+  exit(@fnARes)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5-7-9"
     });
 
     #if !SILENT_TEST
@@ -8153,6 +8418,199 @@ end on
         .expectRealExitResult = 1.0 + 2.1 + 3.2 + 4.3 + 5.4 + 6.5 + 7.6 + 8.7 + 9.8 + 10.9 + 11.01 + 12.02 + 13.03
     });
 
+    // const local real ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := 1.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const ~a := 1.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // const local without assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+
+function myFn
+  declare const local ~a := 2.1
+end function
+
+on init
+  call myFn
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~a := 1.2
+declare ~myFnRes
+
+function myFn
+  declare const local ~a := 2.1
+  ~myFnRes := ~a
+end function
+
+on init
+  call myFn
+  exit(~myFnRes)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 2.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~fnARes
+declare ~fnBRes
+declare ~fnCRes
+declare ~fnDRes
+
+function fnA
+  declare const local ~a := 1.0
+  declare const local ~b := 2.1
+  declare const local ~c := 3.2
+  declare const local ~d := 4.3
+
+  ~fnARes := ~a + ~b + ~c + ~d
+end function
+
+function fnB
+  declare const local ~a := 5.4
+  declare const local ~b := 6.5
+  declare const local ~c := 7.6
+
+  call fnA
+
+  ~fnBRes := ~fnARes + ~a + ~b + ~c
+end function
+
+function fnC
+  declare const local ~a := 8.7
+  declare const local ~b := 9.8
+
+  call fnB
+
+  ~fnCRes := ~fnBRes + ~a + ~b
+end function
+
+function fnD
+  declare const local ~a := 10.9
+
+  call fnC
+
+  ~fnDRes := ~fnCRes + ~a
+end function
+
+on init
+  declare const local ~a := 11.01
+  declare const local ~b := 12.02
+  declare const local ~c := 13.03
+  declare local ~d
+
+  call fnD
+
+  ~d := ~d + ~fnDRes + ~a + ~b + ~c
+
+  exit(~d)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.0 + 2.1 + 3.2 + 4.3 + 5.4 + 6.5 + 7.6 + 8.7 + 9.8 + 10.9 + 11.01 + 12.02 + 13.03
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ~fnARes
+declare ~fnBRes
+declare ~fnCRes
+declare ~fnDRes
+
+function fnA
+  declare const local ~a := 1.0
+  declare local ~b
+  declare const local ~c := 3.2
+  declare local ~d
+
+  ~b := ~b + 2.1
+  ~d := ~d + 4.3
+
+  ~fnARes := ~a + ~b + ~c + ~d
+end function
+
+function fnB
+  declare const local ~a := 5.4
+  declare local ~b
+  declare const local ~c := 7.6
+
+  ~b := ~b + 6.5
+
+  call fnA
+
+  ~fnBRes := ~fnARes + ~a + ~b + ~c
+end function
+
+function fnC
+  declare const local ~a := 8.7
+  declare local ~b
+
+  ~b := ~b + 9.8
+
+  call fnB
+
+  ~fnCRes := ~fnBRes + ~a + ~b
+end function
+
+function fnD
+  declare const local ~a := 10.9
+
+  call fnC
+
+  ~fnDRes := ~fnCRes + ~a
+end function
+
+on init
+  declare local ~a
+  declare const local ~b := 12.02
+  declare const local ~c := 13.03
+  declare local ~d
+
+  ~a := ~a + 11.01
+
+  call fnD
+
+  ~d := ~d + ~fnDRes + ~a + ~b + ~c
+
+  exit(~d)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.0 + 2.1 + 3.2 + 4.3 + 5.4 + 6.5 + 7.6 + 8.7 + 9.8 + 10.9 + 11.01 + 12.02 + 13.03
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8359,6 +8817,78 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "5.3-7.5-9.7,18.5-19.71-21.82,13.03-14.04"
+    });
+
+    // const local real array ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ?a[1] := ( 30.1 )
+  exit(?a[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 30.1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const ?a[1] := ( 30.2 )
+  exit(?a[0])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 30.2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const ?a[1]
+  exit(?a[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // const local without assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare ?a[3] := ( 1.2, 2.3, 3.4 )
+
+function myFn
+  declare const local ?a[3] := ( 4.5, 5.6, 6.7 )
+end function
+
+on init
+  call myFn
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+
+function fnA
+  declare const local ?a[3] := ( 1.0, 2.1, 3.2 )
+  declare const local ?b[3] := ( 4.3, 5.4, 6.5 )
+  declare local ?c[3]
+
+  ?c[0] := ?a[0] + ?b[0]
+  ?c[1] := ?a[1] + ?b[1]
+  ?c[2] := ?a[2] + ?b[2]
+
+  @fnARes := @fnARes & ?c[0] & "-" & ?c[1] & "-" & ?c[2]
+end function
+
+on init
+  call fnA
+  exit(@fnARes)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "5.3-7.5-9.7"
     });
 
     #if !SILENT_TEST
@@ -8657,6 +9187,144 @@ on init
   call fnD
 
   @b := @b & "twelve"
+  @c := @c & "thirteen"
+  @d := @d & @fnDRes & @a & @b & @c
+
+  exit(@d)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "onetwothreefourfivesixseveneightnineteneleventwelvethirteen"
+    });
+
+    // const local string ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local @a := "hello"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "hello"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local const @a := "hello"
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "hello"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local @a
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectParseError = true // const local without assignment
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "bla"
+declare @b
+
+function myFn
+  declare const local @a := "foo"
+  @b := @a
+end function
+
+on init
+  call myFn
+  exit(@a)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "bla"
+    });
+    
+    runScript({
+        .code = R"NKSP_CODE(
+declare @a := "bla"
+declare @b
+
+function myFn
+  declare const local @a := "foo"
+  @b := @a
+end function
+
+on init
+  call myFn
+  exit(@b)
+end on
+)NKSP_CODE",
+        .expectStringExitResult = "foo"
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare @fnARes
+declare @fnBRes
+declare @fnCRes
+declare @fnDRes
+
+function fnA
+  declare local @a
+  declare const local @b := "two"
+  declare local @c
+  declare const local @d := "four"
+
+  @a := @a & "one"
+  @c := @c & "three"
+
+  @fnARes := @a & @b & @c & @d
+end function
+
+function fnB
+  declare local @a
+  declare local @b := "six"
+  declare local @c
+
+  call fnA
+
+  @a := @a & "five"
+  @c := @c & "seven"
+
+  @fnBRes := @fnARes & @a & @b & @c
+end function
+
+function fnC
+  declare const local @a := "eight"
+  declare local @b
+
+  @b := @b & "nine"
+
+  call fnB
+
+  @fnCRes := @fnBRes & @a & @b
+end function
+
+function fnD
+  declare local @a := "ten"
+
+  call fnC
+
+  @fnDRes := @fnCRes & @a
+end function
+
+on init
+  declare local @a
+  declare const local @b := "twelve"
+  declare local @c
+  declare local @d
+
+  @a := @a & "eleven"
+
+  call fnD
+
   @c := @c & "thirteen"
   @d := @d & @fnDRes & @a & @b & @c
 

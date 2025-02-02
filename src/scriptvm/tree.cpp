@@ -577,7 +577,8 @@ void Subroutine::dump(int level) {
 void Subroutine::assignLocalVariables(ParserContext* ctx) {
     this->localVars.reserve(ctx->localVarTable.size());
     for (const auto& localVar : ctx->localVarTable)
-        this->localVars.push_back(localVar.second);
+        if (!localVar.second->isConstExpr())
+            this->localVars.push_back(localVar.second);
 }
 
 void Subroutine::constructLocalData() {
@@ -643,7 +644,8 @@ void UserFunction::assignLocalVariables(ParserContext* ctx) {
     assert(n >= 0);
     this->localVars.reserve(n);
     for (const auto& localVar : ctx->localVarTable)
-        if (localVar.second != resVar && !isFunctionParam(&*localVar.second))
+        if (!localVar.second->isConstExpr() && localVar.second != resVar &&
+            !isFunctionParam(&*localVar.second))
             this->localVars.push_back(localVar.second);
 }
 
