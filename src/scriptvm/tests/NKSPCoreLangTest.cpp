@@ -7823,6 +7823,80 @@ end on
         .expectIntExitResult = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13
     });
 
+    // std measurement units ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := 100
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 100,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := 101
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 101,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := 102k
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 102,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := 103k
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 103,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := 104kHz
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 104,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := 105kHz
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 105,
+        .expectExitResultUnitPrefix = { VM_KILO },
+        .expectExitResultUnit = VM_HERTZ
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8101,6 +8175,56 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "5-7-9"
+    });
+
+    // std measurement units ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3] := ( 1, 2, 3 )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local %a[3] := ( 1, 2, 3 )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local %a[3] := ( 1m, 2m, 3m )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local %a[3] := ( 1m, 2m, 3m )
+  exit(%a[0] + %a[1] + %a[2])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1 + 2 + 3,
+        .expectExitResultUnitPrefix = { VM_MILLI },
+        .expectExitResultUnit = VM_NO_UNIT
     });
 
     #if !SILENT_TEST
@@ -8611,6 +8735,80 @@ end on
         .expectRealExitResult = 1.0 + 2.1 + 3.2 + 4.3 + 5.4 + 6.5 + 7.6 + 8.7 + 9.8 + 10.9 + 11.01 + 12.02 + 13.03
     });
 
+    // std measurement units ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := 100.1
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.1,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := 100.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.2,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := 100.3u
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.3,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := 100.4u
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.4,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := 100.5us
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.5,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := 100.6us
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 100.6,
+        .expectExitResultUnitPrefix = { VM_MICRO },
+        .expectExitResultUnit = VM_SECOND
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8889,6 +9087,56 @@ on init
 end on
 )NKSP_CODE",
         .expectStringExitResult = "5.3-7.5-9.7"
+    });
+
+    // std measurement units ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3] := ( 1.2, 2.3, 3.4 )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ?a[3] := ( 1.2, 2.3, 3.4 )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4,
+        .expectExitResultUnitPrefix = { VM_NO_PREFIX },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ?a[3] := ( 1.2mc, 2.3mc, 3.4mc )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ?a[3] := ( 1.2mc, 2.3mc, 3.4mc )
+  exit(?a[0] + ?a[1] + ?a[2])
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 1.2 + 2.3 + 3.4,
+        .expectExitResultUnitPrefix = { VM_MILLI, VM_CENTI },
+        .expectExitResultUnit = VM_NO_UNIT
     });
 
     #if !SILENT_TEST
