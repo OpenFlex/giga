@@ -7897,6 +7897,52 @@ end on
         .expectExitResultUnit = VM_HERTZ
     });
 
+    // 'final' ('!') operator tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := 150
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 150,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := 151
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 151,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local $a := !152
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 152,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local $a := !153
+  exit($a)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 153,
+        .expectExitResultFinal = true
+    });
+
     #if !SILENT_TEST
     std::cout << std::endl;
     #endif
@@ -8807,6 +8853,52 @@ end on
         .expectRealExitResult = 100.6,
         .expectExitResultUnitPrefix = { VM_MICRO },
         .expectExitResultUnit = VM_SECOND
+    });
+
+    // 'final' ('!') operator tests ...
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := 150.1
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 150.1,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := 150.2
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 150.2,
+        .expectExitResultFinal = false
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare local ~a := !150.3
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 150.3,
+        .expectExitResultFinal = true
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare const local ~a := !150.4
+  exit(~a)
+end on
+)NKSP_CODE",
+        .expectRealExitResult = 150.4,
+        .expectExitResultFinal = true
     });
 
     #if !SILENT_TEST
