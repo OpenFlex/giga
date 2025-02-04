@@ -580,12 +580,12 @@ variable_declaration:
             PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both local and polyphonic.").c_str());
         } else if (expr && expr->exprType() != declType) {
             PARSE_ERR(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(expr->exprType()) + " expression assigned though.").c_str());
+        } else if (qPolyphonic && !isNumber(declType)) {
+            PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
         } else {
             if (!expr) {
                 if (qPolyphonic) {
-                    if (name[0] != '$' && name[0] != '~') {
-                        PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
-                    } else if (name[0] == '~') {
+                    if (name[0] == '~') {
                         context->globalVarTable[name] = new PolyphonicRealVariable({
                             .ctx = context
                         });
@@ -629,9 +629,7 @@ variable_declaration:
                     }
                 }
             } else {
-                if (qPolyphonic && !isNumber(expr->exprType())) {
-                    PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
-                } else if (expr->exprType() == STRING_EXPR) {
+                if (expr->exprType() == STRING_EXPR) {
                     StringExprRef strExpr = expr;
                     if (qConst) {
                         ConstStringVariableRef var = new ConstStringVariable(context, strExpr->evalStr());
