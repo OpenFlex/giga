@@ -224,8 +224,7 @@ opt_result:
         const char* name = $3;
         IntExprRef sizeExpr = $4;
         vmint size =
-            (sizeExpr && sizeExpr->isConstExpr() && sizeExpr->exprType() == INT_EXPR) ?
-                sizeExpr->evalInt() : 0;
+            (sizeExpr && sizeExpr->isConstExpr()) ? sizeExpr->evalInt() : 0;
         ArgsRef initArgs = $5;
         ExpressionRef initScalar =
             (initArgs && initArgs->argsCount() == 1) ?
@@ -235,9 +234,9 @@ opt_result:
             PARSE_WRN(@4, "Final operator '!' is meaningless here.");
         if (context->localVarTable.count(name)) {
             PARSE_ERR(@3, (String("Redeclaration of function result variable '") + name + "'.").c_str());
-        } else if (sizeExpr && !sizeExpr->isConstExpr()) {
+        } else if ($4 && !$4->isConstExpr()) {
             PARSE_ERR(@4, (String("Function result array variable '") + name + "' must be declared with constant array size.").c_str());
-        } else if (sizeExpr && sizeExpr->exprType() != INT_EXPR) {
+        } else if ($4 && $4->exprType() != INT_EXPR) {
             PARSE_ERR(@4, (String("Size of result array variable '") + name + "' declared with non integer expression.").c_str());
         } else if (size == 0 && isArray(exprTypeOfVarName(name))) {
             PARSE_ERR(@4, (String("Function result array variable '") + name + "' declared with zero array size.").c_str());

@@ -11201,6 +11201,51 @@ end on
 
     runScript({
         .code = R"NKSP_CODE(
+declare const ~sz := 1.0
+
+function myFn -> %res[~sz]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+        .expectParseError = true // array size must be int expression
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare $sz := 1
+
+function myFn -> %res[$sz]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+            .expectParseError = true // array size must be const expression
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+declare const $sz := 1
+
+function myFn -> %res[$sz]
+  %res[0] := 21
+end function
+
+on init
+  exit(call myFn[0])
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 21
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
 function myFn -> %res[2]
   %res[0] := 21
   %res[1] := 22
