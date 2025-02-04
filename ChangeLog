@@ -61,6 +61,12 @@ Version SVN trunk (?)
       user declared function)
     - NKSP language: add support for local variables (by declaring them with
       new specifier keyword 'local').
+    - NKSP language: require strict type match for expression assigned to a
+      (scalar) variable declaration (i.e. throw parser error if assigned
+      expression does not match the variable type; so far only a parser warning
+      was issued and the variable type automatically adjusted to the assigned
+      expression type, however due to grown NKSP language complexity this is no
+      longer appropriate).
 
 Version 2.3.1 (26 Mar 2024)
 

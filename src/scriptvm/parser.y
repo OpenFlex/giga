@@ -578,6 +578,8 @@ variable_declaration:
             PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both const and polyphonic.").c_str());
         } else if (qLocal && qPolyphonic) {
             PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both local and polyphonic.").c_str());
+        } else if (expr && expr->exprType() != declType) {
+            PARSE_ERR(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(expr->exprType()) + " expression assigned though.").c_str());
         } else {
             if (!expr) {
                 if (qPolyphonic) {
@@ -630,8 +632,6 @@ variable_declaration:
                 if (qPolyphonic && !isNumber(expr->exprType())) {
                     PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
                 } else if (expr->exprType() == STRING_EXPR) {
-                    if (name[0] != '@')
-                        PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", string expression assigned though.").c_str());
                     StringExprRef strExpr = expr;
                     if (qConst) {
                         ConstStringVariableRef var = new ConstStringVariable(context, strExpr->evalStr());
@@ -654,8 +654,6 @@ variable_declaration:
                         }
                     }
                 } else if (expr->exprType() == REAL_EXPR) {
-                    if (name[0] != '~')
-                        PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", real number expression assigned though.").c_str());
                     RealExprRef realExpr = expr;
                     if (qConst) {
                         ConstRealVariableRef var = new ConstRealVariable(
@@ -695,8 +693,6 @@ variable_declaration:
                             context->globalVarTable[name] = var;
                     }
                 } else if (expr->exprType() == INT_EXPR) {
-                    if (name[0] != '$')
-                        PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", integer expression assigned though.").c_str());
                     IntExprRef intExpr = expr;
                     if (qConst) {
                         ConstIntVariableRef var = new ConstIntVariable(
@@ -735,12 +731,6 @@ variable_declaration:
                         else
                             context->globalVarTable[name] = var;
                     }
-                } else if (expr->exprType() == EMPTY_EXPR) {
-                    PARSE_ERR(@4, "Expression does not result in a value.");
-                    $$ = new NoOperation;
-                } else if (isArray(expr->exprType())) {
-                    PARSE_ERR(@3, (String("Variable '") + name + "' declared as scalar type, array expression assigned though.").c_str());
-                    $$ = new NoOperation;
                 }
             }
         }

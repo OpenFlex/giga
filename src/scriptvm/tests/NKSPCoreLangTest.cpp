@@ -5855,8 +5855,7 @@ on init
   exit(~a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real type declaration vs. int value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // real type declaration vs. int value assignment
     });
 
     runScript({
@@ -5866,8 +5865,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // int array type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -5877,8 +5875,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // int array type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -5888,8 +5885,7 @@ on init
   exit(?a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real array type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // real array type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -5899,8 +5895,7 @@ on init
   exit(?a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real array type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // real array type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -5910,8 +5905,7 @@ on init
   exit(@a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // string type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // string type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -5921,8 +5915,7 @@ on init
   exit(@a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // string type declaration vs. int scalar value assignment
-        .expectIntExitResult = 24
+        .expectParseError = true // string type declaration vs. int scalar value assignment
     });
 
     runScript({
@@ -6547,8 +6540,7 @@ on init
   exit($a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int type declaration vs. real value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // int type declaration vs. real value assignment
     });
 
     runScript({
@@ -6558,8 +6550,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // int array type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -6569,8 +6560,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // int array type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -6580,8 +6570,7 @@ on init
   exit(?a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real array type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // real array type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -6591,8 +6580,7 @@ on init
   exit(?a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real array type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // real array type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -6602,8 +6590,7 @@ on init
   exit(@a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // string type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // string type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -6613,8 +6600,7 @@ on init
   exit(@a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // string type declaration vs. real scalar value assignment
-        .expectRealExitResult = 24.8
+        .expectParseError = true // string type declaration vs. real scalar value assignment
     });
 
     runScript({
@@ -7220,8 +7206,7 @@ on init
   exit($a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // int type declaration vs. string assignment
     });
 
     runScript({
@@ -7231,8 +7216,7 @@ on init
   exit(~a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // real type declaration vs. string assignment
     });
 
     runScript({
@@ -7242,8 +7226,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // int array type declaration vs. string assignment
     });
 
     runScript({
@@ -7253,8 +7236,7 @@ on init
   exit($a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // int type declaration vs. string assignment
     });
 
     runScript({
@@ -7264,8 +7246,7 @@ on init
   exit(~a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // real type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // real type declaration vs. string assignment
     });
 
     runScript({
@@ -7275,8 +7256,7 @@ on init
   exit(%a)
 end on
 )NKSP_CODE",
-        .expectParseWarning = true, // int array type declaration vs. string assignment
-        .expectStringExitResult = "foo"
+        .expectParseError = true // int array type declaration vs. string assignment
     });
 
     runScript({
