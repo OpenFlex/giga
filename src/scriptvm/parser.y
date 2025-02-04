@@ -693,6 +693,7 @@ variable_declaration:
         const char* name = $3;
         IntExprRef sizeExpr = $5;
         ArgsRef args = $7;
+        const ExprType_t declType = exprTypeOfVarName(name);
         const vmint size =
             (sizeExpr && sizeExpr->isConstExpr()) ?
                 sizeExpr->evalInt() : args ? args->argsCount() : 0;
@@ -701,7 +702,13 @@ variable_declaration:
             if (args)
                 context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@7);
         }
-        if ($5 && !$5->isConstExpr()) {
+        if (name[0] == '$') {
+            PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '%' as name prefix for integer arrays instead of '$'.").c_str());
+        } else if (name[0] == '~') {
+            PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '?' as name prefix for real number arrays instead of '~'.").c_str());
+        } else if (name[0] != '%' && name[0] != '?' ) {
+            PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
+        } else if ($5 && !$5->isConstExpr()) {
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
         } else if ($5 && $5->exprType() != INT_EXPR) {
             PARSE_ERR(@5, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
@@ -727,125 +734,81 @@ variable_declaration:
                       " but " + ToString(args->argsCount()) +
                       " values were assigned." ).c_str());
         } else {
-                if (sizeExpr && sizeExpr->isFinal())
-                    PARSE_WRN(@5, "Final operator '!' is meaningless here.");
-                if (!args) {
-                    if (name[0] == '?') {
-                        if (qLocal)
-                            context->localVarTable[name] = new RealArrayVariable({
-                                .ctx = context,
-                                .isLocal = true,
-                                .elements = size
-                            });
-                        else
-                            context->globalVarTable[name] = new RealArrayVariable({
-                                .ctx = context,
-                                .elements = size
-                            });
-                    } else if (name[0] == '%') {
-                        if (qLocal)
-                            context->localVarTable[name] = new IntArrayVariable({
-                                .ctx = context,
-                                .isLocal = true,
-                                .elements = size
-                            });
-                        else
-                            context->globalVarTable[name] = new IntArrayVariable({
-                                .ctx = context,
-                                .elements = size
-                            });
-                    } else {
-                        PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
+            if (sizeExpr && sizeExpr->isFinal())
+                PARSE_WRN(@5, "Final operator '!' is meaningless here.");
+            if (args && args->argsCount() < size)
+                PARSE_WRN(@5, (String("Array variable '") + name +
+                          "' was declared with size " + ToString(size) +
+                          " but only " + ToString(args->argsCount()) +
+                          " values were assigned." ).c_str());
+            bool argsOK = true;
+            if (args) {
+                for (vmint i = 0; i < args->argsCount(); ++i) {
+                    if (args->arg(i)->exprType() != scalarTypeOfArray(declType)) {
+                        PARSE_ERR(
+                            @7,
+                            (String("Array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " is not an " + typeStr(declType) + " expression.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    } else if (qConst && !args->arg(i)->isConstExpr()) {
+                        PARSE_ERR(
+                            @7,
+                            (String("const array variable '") + name +
+                            "' must be defined with const values. Assigned element " +
+                            ToString(i+1) + " is not a const expression though.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    } else if (args->arg(i)->asNumber()->unitType()) {
+                        PARSE_ERR(
+                            @7,
+                            (String("Array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " contains a unit type, only metric prefixes are allowed for arrays.").c_str()
+                        );
+                        argsOK = false;
+                        break;
+                    } else if (args->arg(i)->asNumber()->isFinal()) {
+                        PARSE_ERR(
+                            @7,
+                            (String("Array variable '") + name +
+                            "' declared with invalid assignment values. Assigned element " +
+                            ToString(i+1) + " declared as 'final' value.").c_str()
+                        );
+                        argsOK = false;
+                        break;
                     }
-                } else {
-                        if (args->argsCount() < size) {
-                            PARSE_WRN(@5, (String("Array variable '") + name +
-                                      "' was declared with size " + ToString(size) +
-                                      " but only " + ToString(args->argsCount()) +
-                                      " values were assigned." ).c_str());
-                        }
-                        ExprType_t declType = EMPTY_EXPR;
-                        if (name[0] == '%') {
-                            declType = INT_EXPR;
-                        } else if (name[0] == '?') {
-                            declType = REAL_EXPR;
-                        } else if (name[0] == '$') {
-                            PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '%' as name prefix for integer arrays instead of '$'.").c_str());
-                        } else if (name[0] == '~') {
-                            PARSE_ERR(@3, (String("Variable '") + name + "' declaration ambiguous: Use '?' as name prefix for real number arrays instead of '~'.").c_str());
-                        } else {
-                            PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
-                        }
-                        bool argsOK = true;
-                        if (declType == EMPTY_EXPR) {
-                            argsOK = false;
-                        } else {
-                            for (vmint i = 0; i < args->argsCount(); ++i) {
-                                if (args->arg(i)->exprType() != declType) {
-                                    PARSE_ERR(
-                                        @7,
-                                        (String("Array variable '") + name +
-                                        "' declared with invalid assignment values. Assigned element " +
-                                        ToString(i+1) + " is not an " + typeStr(declType) + " expression.").c_str()
-                                    );
-                                    argsOK = false;
-                                    break;
-                                } else if (qConst && !args->arg(i)->isConstExpr()) {
-                                    PARSE_ERR(
-                                        @7,
-                                        (String("const array variable '") + name +
-                                        "' must be defined with const values. Assigned element " +
-                                        ToString(i+1) + " is not a const expression though.").c_str()
-                                    );
-                                    argsOK = false;
-                                    break;
-                                } else if (args->arg(i)->asNumber()->unitType()) {
-                                    PARSE_ERR(
-                                        @7,
-                                        (String("Array variable '") + name +
-                                        "' declared with invalid assignment values. Assigned element " +
-                                        ToString(i+1) + " contains a unit type, only metric prefixes are allowed for arrays.").c_str()
-                                    );
-                                    argsOK = false;
-                                    break;
-                                } else if (args->arg(i)->asNumber()->isFinal()) {
-                                    PARSE_ERR(
-                                        @7,
-                                        (String("Array variable '") + name +
-                                        "' declared with invalid assignment values. Assigned element " +
-                                        ToString(i+1) + " declared as 'final' value.").c_str()
-                                    );
-                                    argsOK = false;
-                                    break;
-                                }
-                            }
-                        }
-                        if (argsOK) {
-                            VariableRef var;
-                            if (declType == REAL_EXPR)
-                                var = new RealArrayVariable({
-                                    .ctx = context,
-                                    .isConst = qConst,
-                                    .isLocal = qLocal,
-                                    .elements = size,
-                                    .values = args,
-                                });
-                            else
-                                var = new IntArrayVariable({
-                                    .ctx = context,
-                                    .isConst = qConst,
-                                    .isLocal = qLocal,
-                                    .elements = size,
-                                    .values = args,
-                                });
-                            if (qLocal) {
-                                context->localVarTable[name] = var;
-                                $$ = new ArrayArgsAssignment(var, args);
-                            } else {
-                                context->globalVarTable[name] = var;
-                            }
-                        }
                 }
+            }
+            if (argsOK) {
+                VariableRef var;
+                if (declType == REAL_ARR_EXPR)
+                    var = new RealArrayVariable({
+                        .ctx = context,
+                        .isConst = qConst,
+                        .isLocal = qLocal,
+                        .elements = size,
+                        .values = args,
+                    });
+                else
+                    var = new IntArrayVariable({
+                        .ctx = context,
+                        .isConst = qConst,
+                        .isLocal = qLocal,
+                        .elements = size,
+                        .values = args,
+                    });
+                if (qLocal) {
+                    context->localVarTable[name] = var;
+                    if (args)
+                        $$ = new ArrayArgsAssignment(var, args);
+                } else {
+                    context->globalVarTable[name] = var;
+                }
+            }
         }
     }
 
