@@ -6026,7 +6026,7 @@ on init
   declare %a[0]
 end on
 )NKSP_CODE",
-        .expectParseWarning = true // unusable array size
+        .expectParseError = true // unusable array size
     });
 
     runScript({
@@ -6075,7 +6075,7 @@ on init
   declare %a[]
 end on
 )NKSP_CODE",
-        .expectParseWarning = true // unusable array size (zero)
+        .expectParseError = true // unusable array size (zero)
     });
 
     runScript({
@@ -6693,7 +6693,7 @@ on init
   declare ?a[0]
 end on
 )NKSP_CODE",
-        .expectParseWarning = true // unusable array size
+        .expectParseError = true // unusable array size
     });
 
     runScript({
@@ -6742,7 +6742,7 @@ on init
   declare ?a[]
 end on
 )NKSP_CODE",
-        .expectParseWarning = true // unusable array size (zero)
+        .expectParseError = true // unusable array size (zero)
     });
 
     runScript({

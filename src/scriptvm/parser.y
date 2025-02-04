@@ -691,7 +691,11 @@ variable_declaration:
         const bool qPatch      = $2 & QUALIFIER_PATCH;
         const bool qLocal      = $2 & QUALIFIER_LOCAL;
         const char* name = $3;
+        IntExprRef sizeExpr = $5;
         ArgsRef args = $7;
+        const vmint size =
+            (sizeExpr && sizeExpr->isConstExpr()) ?
+                sizeExpr->evalInt() : args ? args->argsCount() : 0;
         if (qPatch) {
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
             if (args)
@@ -701,6 +705,8 @@ variable_declaration:
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
         } else if ($5 && $5->exprType() != INT_EXPR) {
             PARSE_ERR(@5, (String("Size of array variable '") + name + "' declared with non integer expression.").c_str());
+        } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
+            PARSE_ERR(@5, "Units are not allowed as array size.");
         } else if (qLocal && context->globalScope) {
             PARSE_ERR(@2, (String("Array variable '") + name + "' cannot be declared as local variable in global scope.").c_str());
         } else if (qLocal && context->localVar(name)) {
@@ -711,16 +717,11 @@ variable_declaration:
             PARSE_ERR(@2, (String("Array variable '") + name + "' declared const without value assignment.").c_str());
         } else if (qPolyphonic) {
             PARSE_ERR(@2, (String("Array variable '") + name + "' must not be declared polyphonic.").c_str());
+        } else if (size < 0) {
+            PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
+        } else if (size == 0) {
+            PARSE_ERR(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
         } else {
-            IntExprRef sizeExpr = $5;
-            vmint size = (sizeExpr) ? sizeExpr->evalInt() : (args) ? args->argsCount() : 0;
-            if (size == 0)
-                PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
-            if (size < 0) {
-                PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
-            } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
-                PARSE_ERR(@5, "Units are not allowed as array size.");
-            } else {
                 if (sizeExpr && sizeExpr->isFinal())
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
                 if (!args) {
@@ -752,11 +753,7 @@ variable_declaration:
                         PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
                     }
                 } else {
-                    if (size == 0)
-                        PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
-                    if (size < 0) {
-                        PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
-                    } else if (args->argsCount() > size) {
+                    if (args->argsCount() > size) {
                         PARSE_ERR(@7, (String("Array variable '") + name +
                                   "' was declared with size " + ToString(size) +
                                   " but " + ToString(args->argsCount()) +
@@ -851,7 +848,6 @@ variable_declaration:
                         }
                     }
                 }
-            }
         }
     }
 

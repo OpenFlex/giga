@@ -67,6 +67,8 @@ Version SVN trunk (?)
       was issued and the variable type automatically adjusted to the assigned
       expression type, however due to grown NKSP language complexity this is no
       longer appropriate).
+    - NKSP language: treat array variable declared with array size zero as an
+      error (so far this only issued a parser warning).
 
 Version 2.3.1 (26 Mar 2024)
 
