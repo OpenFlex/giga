@@ -559,8 +559,11 @@ variable_declaration:
         ExpressionRef expr = $4;
         //printf("declared var '%s'\n", name);
         const ExprType_t declType = exprTypeOfVarName(name);
-        if (qPatch)
+        if (qPatch) {
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
+            if (expr)
+                context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@4);
+        }
         if (qLocal && context->globalScope) {
             PARSE_ERR(@2, (String("Variable '") + name + "' cannot be declared as local variable in global scope.").c_str());
         } else if (qLocal && context->localVar(name)) {
@@ -622,8 +625,6 @@ variable_declaration:
                     }
                 }
             } else {
-                if (qPatch)
-                    context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@4);
                 if (qPolyphonic && !isNumber(expr->exprType())) {
                     PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
                 } else if (expr->exprType() == STRING_EXPR) {
@@ -761,8 +762,12 @@ variable_declaration:
         const bool qPatch      = $2 & QUALIFIER_PATCH;
         const bool qLocal      = $2 & QUALIFIER_LOCAL;
         const char* name = $3;
-        if (qPatch)
+        ArgsRef args = $7;
+        if (qPatch) {
             context->patchVars[name].nameBlock = CODE_BLOCK(@3);
+            if (args)
+                context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@7);
+        }
         if ($5 && !$5->isConstExpr()) {
             PARSE_ERR(@5, (String("Array variable '") + name + "' must be declared with constant array size.").c_str());
         } else if ($5 && $5->exprType() != INT_EXPR) {
@@ -779,7 +784,6 @@ variable_declaration:
             PARSE_ERR(@2, (String("Array variable '") + name + "' must not be declared polyphonic.").c_str());
         } else {
             IntExprRef sizeExpr = $5;
-            ArgsRef args = $7;
             vmint size = (sizeExpr) ? sizeExpr->evalInt() : (args) ? args->argsCount() : 0;
             if (size == 0)
                 PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
@@ -819,8 +823,6 @@ variable_declaration:
                         PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
                     }
                 } else {
-                    if (qPatch)
-                        context->patchVars[name].exprBlock = ASSIGNED_EXPR_BLOCK(@7);
                     if (size == 0)
                         PARSE_WRN(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
                     if (size < 0) {
