@@ -721,6 +721,11 @@ variable_declaration:
             PARSE_ERR(@5, (String("Array variable '") + name + "' must not be declared with negative array size.").c_str());
         } else if (size == 0) {
             PARSE_ERR(@5, (String("Array variable '") + name + "' declared with zero array size.").c_str());
+        } else if (args && args->argsCount() > size) {
+            PARSE_ERR(@7, (String("Array variable '") + name +
+                      "' was declared with size " + ToString(size) +
+                      " but " + ToString(args->argsCount()) +
+                      " values were assigned." ).c_str());
         } else {
                 if (sizeExpr && sizeExpr->isFinal())
                     PARSE_WRN(@5, "Final operator '!' is meaningless here.");
@@ -753,12 +758,6 @@ variable_declaration:
                         PARSE_ERR(@3, (String("Variable '") + name + "' declared as unknown array type: use either '%' or '?' instead of '" + String(name).substr(0,1) + "'.").c_str());
                     }
                 } else {
-                    if (args->argsCount() > size) {
-                        PARSE_ERR(@7, (String("Array variable '") + name +
-                                  "' was declared with size " + ToString(size) +
-                                  " but " + ToString(args->argsCount()) +
-                                  " values were assigned." ).c_str());
-                    } else {
                         if (args->argsCount() < size) {
                             PARSE_WRN(@5, (String("Array variable '") + name +
                                       "' was declared with size " + ToString(size) +
@@ -846,7 +845,6 @@ variable_declaration:
                                 context->globalVarTable[name] = var;
                             }
                         }
-                    }
                 }
         }
     }
