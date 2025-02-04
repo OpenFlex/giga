@@ -447,20 +447,6 @@ public:
 };
 typedef Ref<BuiltInIntVariable,Node> BuiltInIntVariableRef;
 
-class PolyphonicIntVariable FINAL : public IntVariable {
-public:
-    PolyphonicIntVariable(const VariableDecl& decl);
-    void dump(int level = 0) OVERRIDE;
-};
-typedef Ref<PolyphonicIntVariable,Node> PolyphonicIntVariableRef;
-
-class PolyphonicRealVariable FINAL : public RealVariable {
-public:
-    PolyphonicRealVariable(const VariableDecl& decl);
-    void dump(int level = 0) OVERRIDE;
-};
-typedef Ref<PolyphonicRealVariable,Node> PolyphonicRealVariableRef;
-
 struct ArrayVarDef /* : VariableDecl*/ { //NOTE: derived, aggregate initializer-lists requires C++17
     // copied from VariableDecl
     ParserContext* ctx;

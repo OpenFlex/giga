@@ -583,153 +583,104 @@ variable_declaration:
         } else if (qPolyphonic && !isNumber(declType)) {
             PARSE_ERR(@3, "Polyphonic variables must only be declared either as integer or real number type.");
         } else {
-            if (!expr) {
-                if (qPolyphonic) {
-                    if (name[0] == '~') {
-                        context->globalVarTable[name] = new PolyphonicRealVariable({
-                            .ctx = context
-                        });
-                    } else {
-                        context->globalVarTable[name] = new PolyphonicIntVariable({
-                            .ctx = context
-                        });
-                    }
+            VariableRef var;
+
+            if (name[0] == '$') {
+                IntExprRef intExpr = expr;
+                if (qConst) {
+                    var = new ConstIntVariable(
+                        #if defined(__GNUC__) && !defined(__clang__)
+                        (const IntVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
+                        #endif
+                    {
+                        .value = intExpr->evalInt(),
+                        .unitFactor = intExpr->unitFactor(),
+                        .unitType = intExpr->unitType(),
+                        .isFinal = intExpr->isFinal()
+                    });
                 } else {
-                    if (name[0] == '@') {
-                        if (qLocal)
-                            context->localVarTable[name] = new LocalStringVariable(context);
-                        else
-                            context->globalVarTable[name] = new StringVariable(context);
-                    } else if (name[0] == '~') {
-                        if (qLocal)
-                            context->localVarTable[name] = new RealVariable({
-                                .ctx = context,
-                                .isLocal = true
-                            });
-                        else
-                            context->globalVarTable[name] = new RealVariable({
-                                .ctx = context
-                            });
-                    } else if (name[0] == '$') {
-                        if (qLocal)
-                            context->localVarTable[name] = new IntVariable({
-                                .ctx = context,
-                                .isLocal = true
-                            });
-                        else
-                            context->globalVarTable[name] = new IntVariable({
-                                .ctx = context
-                            });
-                    } else if (name[0] == '?') {
-                        PARSE_ERR(@3, (String("Real number array variable '") + name + "' declaration requires array size.").c_str());
-                    } else if (name[0] == '%') {
-                        PARSE_ERR(@3, (String("Integer array variable '") + name + "' declaration requires array size.").c_str());
+                    var = new IntVariable({
+                        .ctx = context,
+                        .isPolyphonic = qPolyphonic,
+                        .isLocal = qLocal,
+                        .unitType = intExpr ? intExpr->unitType() : VM_NO_UNIT,
+                        .isFinal = intExpr ? intExpr->isFinal() : false
+                    });
+                }
+                if (intExpr) {
+                    if (intExpr->isConstExpr()) {
+                        $$ = new Assignment(var, new IntLiteral({
+                            .value = intExpr->evalInt(),
+                            .unitFactor = intExpr->unitFactor(),
+                            .unitType = intExpr->unitType(),
+                            .isFinal = intExpr->isFinal()
+                        }));
                     } else {
-                        PARSE_ERR(@3, (String("Variable '") + name + "' declared with unknown type.").c_str());
+                        $$ = new Assignment(var, intExpr);
                     }
                 }
+            } else if (name[0] == '~') {
+                RealExprRef realExpr = expr;
+                if (qConst) {
+                    var = new ConstRealVariable(
+                        #if defined(__GNUC__) && !defined(__clang__)
+                        (const RealVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
+                        #endif
+                    {
+                        .value = realExpr->evalReal(),
+                        .unitFactor = realExpr->unitFactor(),
+                        .unitType = realExpr->unitType(),
+                        .isFinal = realExpr->isFinal()
+                    });
+                } else {
+                    var = new RealVariable({
+                        .ctx = context,
+                        .isPolyphonic = qPolyphonic,
+                        .isLocal = qLocal,
+                        .unitType = realExpr ? realExpr->unitType() : VM_NO_UNIT,
+                        .isFinal = realExpr ? realExpr->isFinal() : false
+                    });
+                }
+                if (realExpr) {
+                    if (realExpr->isConstExpr()) {
+                        $$ = new Assignment(var, new RealLiteral({
+                            .value = realExpr->evalReal(),
+                            .unitFactor = realExpr->unitFactor(),
+                            .unitType = realExpr->unitType(),
+                            .isFinal = realExpr->isFinal()
+                        }));
+                    } else {
+                        $$ = new Assignment(var, realExpr);
+                    }
+                }
+            } else if (name[0] == '@') {
+                StringExprRef strExpr = expr;
+                if (qConst) {
+                    var = new ConstStringVariable(context, strExpr->evalStr());
+                } else {
+                    var = (qLocal) ? new LocalStringVariable(context)
+                                   : new StringVariable(context);
+                }
+                if (strExpr) {
+                    if (strExpr->isConstExpr()) {
+                        $$ = new Assignment(var, new StringLiteral(strExpr->evalStr()));
+                    } else {
+                        $$ = new Assignment(var, strExpr);
+                    }
+                }
+            } else if (name[0] == '?') {
+                PARSE_ERR(@3, (String("Real number array variable '") + name + "' declaration requires array size.").c_str());
+            } else if (name[0] == '%') {
+                PARSE_ERR(@3, (String("Integer array variable '") + name + "' declaration requires array size.").c_str());
             } else {
-                if (expr->exprType() == STRING_EXPR) {
-                    StringExprRef strExpr = expr;
-                    if (qConst) {
-                        ConstStringVariableRef var = new ConstStringVariable(context, strExpr->evalStr());
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                    } else {
-                        StringVariableRef var =
-                            (qLocal) ? new LocalStringVariable(context)
-                                     : new StringVariable(context);
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                        if (strExpr->isConstExpr()) {
-                            $$ = new Assignment(var, new StringLiteral(strExpr->evalStr()));
-                        } else {
-                            $$ = new Assignment(var, strExpr);
-                        }
-                    }
-                } else if (expr->exprType() == REAL_EXPR) {
-                    RealExprRef realExpr = expr;
-                    if (qConst) {
-                        ConstRealVariableRef var = new ConstRealVariable(
-                            #if defined(__GNUC__) && !defined(__clang__)
-                            (const RealVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
-                            #endif
-                        {
-                            .value = (realExpr->isConstExpr()) ? realExpr->evalReal() : vmfloat(0),
-                            .unitFactor = (realExpr->isConstExpr()) ? realExpr->unitFactor() : VM_NO_FACTOR,
-                            .unitType = realExpr->unitType(),
-                            .isFinal = realExpr->isFinal()
-                        });
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                    } else {
-                        RealVariableRef var = new RealVariable({
-                            .ctx = context,
-                            .isLocal = qLocal,
-                            .unitType = realExpr->unitType(),
-                            .isFinal = realExpr->isFinal()
-                        });
-                        if (realExpr->isConstExpr()) {
-                            $$ = new Assignment(var, new RealLiteral({
-                                .value = realExpr->evalReal(),
-                                .unitFactor = realExpr->unitFactor(),
-                                .unitType = realExpr->unitType(),
-                                .isFinal = realExpr->isFinal()
-                            }));
-                        } else {
-                            $$ = new Assignment(var, realExpr);
-                        }
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                    }
-                } else if (expr->exprType() == INT_EXPR) {
-                    IntExprRef intExpr = expr;
-                    if (qConst) {
-                        ConstIntVariableRef var = new ConstIntVariable(
-                            #if defined(__GNUC__) && !defined(__clang__)
-                            (const IntVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
-                            #endif
-                        {
-                            .value = (intExpr->isConstExpr()) ? intExpr->evalInt() : 0,
-                            .unitFactor = (intExpr->isConstExpr()) ? intExpr->unitFactor() : VM_NO_FACTOR,
-                            .unitType = intExpr->unitType(),
-                            .isFinal = intExpr->isFinal()
-                        });
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                    } else {
-                        IntVariableRef var = new IntVariable({
-                            .ctx = context,
-                            .isLocal = qLocal,
-                            .unitType = intExpr->unitType(),
-                            .isFinal = intExpr->isFinal()
-                        });
-                        if (intExpr->isConstExpr()) {
-                            $$ = new Assignment(var, new IntLiteral({
-                                .value = intExpr->evalInt(),
-                                .unitFactor = intExpr->unitFactor(),
-                                .unitType = intExpr->unitType(),
-                                .isFinal = intExpr->isFinal()
-                            }));
-                        } else {
-                            $$ = new Assignment(var, intExpr);
-                        }
-                        if (qLocal)
-                            context->localVarTable[name] = var;
-                        else
-                            context->globalVarTable[name] = var;
-                    }
-                }
+                PARSE_ERR(@3, (String("Variable '") + name + "' declared with unknown type.").c_str());
+            }
+
+            if (var) {
+                if (qLocal)
+                    context->localVarTable[name] = var;
+                else
+                    context->globalVarTable[name] = var;
             }
         }
     }

@@ -1469,46 +1469,6 @@ void BuiltInIntVariable::dump(int level) {
     printf("Built-in IntVar '%s'\n", name.c_str());
 }
 
-PolyphonicIntVariable::PolyphonicIntVariable(const VariableDecl& decl) :
-    IntVariable({
-        .ctx = decl.ctx,
-        .isPolyphonic = true,
-        .isConst = decl.isConst,
-        .elements = 1,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = decl.unitType,
-        .isFinal = decl.isFinal,
-    }),
-    Unit(decl.unitType)
-{
-}
-
-void PolyphonicIntVariable::dump(int level) {
-    printIndents(level);
-    printf("PolyphonicIntVariable\n");
-}
-
-PolyphonicRealVariable::PolyphonicRealVariable(const VariableDecl& decl) :
-    RealVariable({
-        .ctx = decl.ctx,
-        .isPolyphonic = true,
-        .isConst = decl.isConst,
-        .elements = 1,
-        .memPos = 0,
-        .unitFactorMemPos = 0,
-        .unitType = decl.unitType,
-        .isFinal = decl.isFinal,
-    }),
-    Unit(decl.unitType)
-{
-}
-
-void PolyphonicRealVariable::dump(int level) {
-    printIndents(level);
-    printf("PolyphonicRealVariable\n");
-}
-
 ArrayVariable::ArrayVariable(const ArrayVarDef& decl) :
     Variable({
         .ctx = decl.ctx,
