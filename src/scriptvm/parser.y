@@ -633,10 +633,8 @@ variable_declaration:
                     if (name[0] != '@')
                         PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", string expression assigned though.").c_str());
                     StringExprRef strExpr = expr;
-                    String s;
                     if (qConst) {
-                        s = strExpr->evalStr();
-                        ConstStringVariableRef var = new ConstStringVariable(context, s);
+                        ConstStringVariableRef var = new ConstStringVariable(context, strExpr->evalStr());
                         if (qLocal)
                             context->localVarTable[name] = var;
                         else
@@ -650,8 +648,7 @@ variable_declaration:
                         else
                             context->globalVarTable[name] = var;
                         if (strExpr->isConstExpr()) {
-                            s = strExpr->evalStr();
-                            $$ = new Assignment(var, new StringLiteral(s));
+                            $$ = new Assignment(var, new StringLiteral(strExpr->evalStr()));
                         } else {
                             $$ = new Assignment(var, strExpr);
                         }
