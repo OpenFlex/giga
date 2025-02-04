@@ -572,6 +572,8 @@ variable_declaration:
             PARSE_ERR(@3, (String("Redeclaration of global variable '") + name + "'.").c_str());
         } else if (qConst && !expr) {
             PARSE_ERR(@2, (String("Variable '") + name + "' declared const without value assignment.").c_str());
+        } else if (qConst && !expr->isConstExpr()) {
+            PARSE_ERR(@4, (String("Assignment to const variable '") + name + "' requires const expression.").c_str());
         } else if (qConst && qPolyphonic) {
             PARSE_ERR(@2, (String("Variable '") + name + "' must not be declared both const and polyphonic.").c_str());
         } else if (qLocal && qPolyphonic) {
@@ -633,10 +635,7 @@ variable_declaration:
                     StringExprRef strExpr = expr;
                     String s;
                     if (qConst) {
-                        if (strExpr->isConstExpr())
-                            s = strExpr->evalStr();
-                        else
-                            PARSE_ERR(@4, (String("Assignment to const string variable '") + name + "' requires const expression.").c_str());
+                        s = strExpr->evalStr();
                         ConstStringVariableRef var = new ConstStringVariable(context, s);
                         if (qLocal)
                             context->localVarTable[name] = var;
@@ -662,9 +661,6 @@ variable_declaration:
                         PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", real number expression assigned though.").c_str());
                     RealExprRef realExpr = expr;
                     if (qConst) {
-                        if (!realExpr->isConstExpr()) {
-                            PARSE_ERR(@4, (String("Assignment to const real number variable '") + name + "' requires const expression.").c_str());
-                        }
                         ConstRealVariableRef var = new ConstRealVariable(
                             #if defined(__GNUC__) && !defined(__clang__)
                             (const RealVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
@@ -706,9 +702,6 @@ variable_declaration:
                         PARSE_WRN(@3, (String("Variable '") + name + "' declared as " + typeStr(declType) + ", integer expression assigned though.").c_str());
                     IntExprRef intExpr = expr;
                     if (qConst) {
-                        if (!intExpr->isConstExpr()) {
-                            PARSE_ERR(@4, (String("Assignment to const integer variable '") + name + "' requires const expression.").c_str());
-                        }
                         ConstIntVariableRef var = new ConstIntVariable(
                             #if defined(__GNUC__) && !defined(__clang__)
                             (const IntVarDef&) // GCC 8.x requires this cast here (looks like a GCC bug to me); cast would cause an error with clang though
