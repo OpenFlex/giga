@@ -98,6 +98,10 @@ void NKSPTest::testNKSPPrecedenceOfOperators() {
     testPrecedenceOfOperators();
 }
 
+void NKSPTest::testNKSPSelectCase() {
+    testSelectCase();
+}
+
 void NKSPTest::testNKSPIntVarDeclaration() {
     testIntVarDeclaration();
 }

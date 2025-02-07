@@ -2123,6 +2123,7 @@ SelectCase::SelectCase(IntExprRef select, const CaseBranches& branches) :
     addInnerExpr(select);
     for (const auto& branch : branches) {
         addInnerExpr(branch.from);
+        if (!branch.to) continue;
         addInnerExpr(branch.to);
     }
 }

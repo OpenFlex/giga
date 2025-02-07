@@ -5706,6 +5706,136 @@ end on
     #endif
 }
 
+static void testSelectCase() {
+    #if !SILENT_TEST
+    std::cout << "UNIT TEST: select-case branches\n";
+    #endif
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 0
+
+  select $a
+    case 10
+      exit(1)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 0
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 10
+
+  select $a
+    case 10
+      exit(1)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 1
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 1
+
+  select $a
+    case 0
+      exit(1)
+    case 1
+      exit(2)
+    case 2 to 12
+      exit(3)
+    case 13 to 20
+      exit(4)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 2
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 9
+
+  select $a
+    case 0
+      exit(1)
+    case 1
+      exit(2)
+    case 2 to 12
+      exit(3)
+    case 13 to 20
+      exit(4)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 3
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 13
+
+  select $a
+    case 0
+      exit(1)
+    case 1
+      exit(2)
+    case 2 to 12
+      exit(3)
+    case 13 to 20
+      exit(4)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 4
+    });
+
+    runScript({
+        .code = R"NKSP_CODE(
+on init
+  declare $a := 20
+
+  select $a
+    case 0
+      exit(1)
+    case 1
+      exit(2)
+    case 2 to 12
+      exit(3)
+    case 13 to 20
+      exit(4)
+  end select
+
+  exit(0)
+end on
+)NKSP_CODE",
+        .expectIntExitResult = 4
+    });
+
+    #if !SILENT_TEST
+    std::cout << std::endl;
+    #endif
+}
+
 static void testIntVarDeclaration() {
     #if !SILENT_TEST
     std::cout << "UNIT TEST: int var declaration\n";
@@ -18540,6 +18670,7 @@ int main() {
     testBitwiseOrOperator();
     testBitwiseNotOperator();
     testPrecedenceOfOperators();
+    testSelectCase();
     testIntVarDeclaration();
     testIntArrayVarDeclaration();
     testRealVarDeclaration();

@@ -32,6 +32,7 @@ class NKSPTest : public CppUnit::TestFixture {
     CPPUNIT_TEST(testNKSPBitwiseOrOperator);
     CPPUNIT_TEST(testNKSPBitwiseNotOperator);
     CPPUNIT_TEST(testNKSPPrecedenceOfOperators);
+    CPPUNIT_TEST(testNKSPSelectCase);
     CPPUNIT_TEST(testNKSPIntVarDeclaration);
     CPPUNIT_TEST(testNKSPIntArrayVarDeclaration);
     CPPUNIT_TEST(testNKSPRealVarDeclaration);
@@ -115,6 +116,7 @@ class NKSPTest : public CppUnit::TestFixture {
         void testNKSPBitwiseOrOperator();
         void testNKSPBitwiseNotOperator();
         void testNKSPPrecedenceOfOperators();
+        void testNKSPSelectCase();
         void testNKSPIntVarDeclaration();
         void testNKSPIntArrayVarDeclaration();
         void testNKSPRealVarDeclaration();
