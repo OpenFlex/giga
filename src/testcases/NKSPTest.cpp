@@ -102,6 +102,10 @@ void NKSPTest::testNKSPSelectCase() {
     testSelectCase();
 }
 
+void NKSPTest::testNKSPPreproc() {
+    testPreproc();
+}
+
 void NKSPTest::testNKSPIntVarDeclaration() {
     testIntVarDeclaration();
 }
