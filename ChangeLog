@@ -16,6 +16,10 @@ Version SVN trunk (?)
     - Replaced all so called C++ 'dynamic exception specifiers' by macro
       LS_THROWS(...) which currently resolves to nothing.
     - Make: add 'make check' rule which compiles and runs all test cases.
+    - Drop hopelessly outdated KDevelop files (these files haven't been
+      updated for the KDevelop IDE in years and the KDevelop project file
+      is written in a file format that's no longer supported by KDevelop
+      for many years).
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
