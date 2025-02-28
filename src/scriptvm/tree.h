@@ -1338,6 +1338,7 @@ public:
     }
 };
 
+#if VM_TREE_EXTRA_SANITY_CHECKS
 #if !defined(__clang__) && __cplusplus < 201703L
 # warning Not checking VM data stack alignment as compiler does not provide __STDCPP_DEFAULT_NEW_ALIGNMENT__ !
 #else
@@ -1347,6 +1348,7 @@ static_assert(
     __STDCPP_DEFAULT_NEW_ALIGNMENT__ >= alignof(void*),
     "Compiler doesn't guarentee required alignment for VM's data stack"
 );
+#endif
 #endif
 
 #define VM_ALIGN alignas(vmint) alignas(vmfloat) alignas(void*)

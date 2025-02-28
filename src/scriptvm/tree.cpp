@@ -10,6 +10,7 @@
 
 #include <cstdio>
 #include <string.h>
+#define VM_TREE_EXTRA_SANITY_CHECKS 1
 #include "tree.h"
 #include "../common/global_private.h"
 #include "../common/RTMath.h"
