@@ -138,7 +138,7 @@ class Expression;
 class InnerExpr : virtual public Node {
     std::vector< Ref<Statement,Node> > preEvalStmts;
 public:
-    Statement* preEvalStatement(uint i);
+    Statement* preEvalStatement(uint i) const;
 protected:
     void addPreEvalStatement(Ref<Statement,Node> stmt);
     void addPreEvalStatement(Statement* stmt) = delete;

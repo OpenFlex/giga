@@ -71,8 +71,9 @@ void Node::printIndents(int n) {
     fflush(stdout);
 }
 
-Statement* InnerExpr::preEvalStatement(uint i) {
-    return (i < preEvalStmts.size()) ? &*preEvalStmts[i] : NULL;
+Statement* InnerExpr::preEvalStatement(uint i) const {
+    return (i < preEvalStmts.size()) ?
+        const_cast<Statement*>(&*preEvalStmts[i]) : NULL;
 }
 
 void InnerExpr::addPreEvalStatement(StatementRef stmt) {
