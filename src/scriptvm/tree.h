@@ -712,7 +712,7 @@ typedef Ref<Mod,Node> ModRef;
 class Statement : virtual public Node {
 public:
     virtual StmtType_t statementType() const = 0;
-    virtual Statement* dependencyStatement(uint i) = 0;
+    virtual Statement* dependencyStatement(uint i) const = 0;
 };
 typedef Ref<Statement,Node> StatementRef;
 
@@ -724,7 +724,7 @@ public:
     StmtType_t statementType() const OVERRIDE { return STMT_NOOP; }
     void dump(int level = 0) OVERRIDE {}
     bool isPolyphonic() const OVERRIDE { return false; }
-    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return NULL; }
 };
 typedef Ref<NoOperation,Node> NoOperationRef;
 
@@ -751,7 +751,7 @@ public:
     StmtType_t statementType() const OVERRIDE { return STMT_LIST; }
     virtual uint startStatement() const { return 0; }
     virtual Statement* statement(uint i);
-    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return NULL; }
     bool isPolyphonic() const OVERRIDE;
     virtual uint localDataSize() const { return 0; }
     virtual bool needsNewDataStackFrame() const { return localDataSize(); }
@@ -821,7 +821,7 @@ public:
     bool isPolyphonic() const OVERRIDE { return args->isPolyphonic(); }
     vmfloat unitFactor() const OVERRIDE;
     bool isFinal() const OVERRIDE;
-    Statement* dependencyStatement(uint i) OVERRIDE { return args->preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return args->preEvalStatement(i); }
 protected:
     VMFnResult* execVMFn();
 };
@@ -866,7 +866,7 @@ public:
     Variable* resultVar() { return resVar ? &*resVar : NULL; }
     void constructLocalData() OVERRIDE;
     void destructLocalData() OVERRIDE;
-    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return NULL; }
 protected:
     bool isFunctionParam(const Variable* localVar) const;
 private:
@@ -894,7 +894,7 @@ public:
     uint localDataSize() const OVERRIDE { return fn->localDataSize(); }
     uint startStatement() const OVERRIDE { return fn->startStatement(); }
     Statement* statement(uint i) OVERRIDE { return fn->statement(i); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return args->preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return args->preEvalStatement(i); }
     vmint evalInt() OVERRIDE;
     vmfloat evalReal() OVERRIDE;
     String evalStr() OVERRIDE;
@@ -1003,7 +1003,7 @@ public:
     void dump(int level = 0) OVERRIDE;
     StmtFlags_t exec() OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return (variable && variable->isPolyphonic()) || (value && value->isPolyphonic()); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return value->preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return value->preEvalStatement(i); }
 };
 typedef Ref<Assignment,Node> AssignmentRef;
 
@@ -1015,7 +1015,7 @@ public:
     void dump(int level = 0) OVERRIDE;
     StmtFlags_t exec() OVERRIDE;
     bool isPolyphonic() const OVERRIDE { return (variable && variable->isPolyphonic()) || (values && values->isPolyphonic()); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return values->preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return values->preEvalStatement(i); }
 };
 typedef Ref<ArrayArgsAssignment,Node> ArrayArgsAssignmentRef;
 
@@ -1032,7 +1032,7 @@ public:
     vmint evalBranch() OVERRIDE;
     Statements* branch(vmuint i) const OVERRIDE;
     bool isPolyphonic() const OVERRIDE;
-    Statement* dependencyStatement(uint i) OVERRIDE { return condition->preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return condition->preEvalStatement(i); }
 };
 typedef Ref<If,Node> IfRef;
 
@@ -1052,7 +1052,7 @@ public:
     vmint evalBranch() OVERRIDE;
     Statements* branch(vmuint i) const OVERRIDE;
     bool isPolyphonic() const OVERRIDE;
-    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return preEvalStatement(i); }
 };
 typedef Ref<SelectCase,Node> SelectCaseRef;
 
@@ -1067,7 +1067,7 @@ public:
     bool evalLoopStartCondition();
     Statements* statements() const;
     bool isPolyphonic() const OVERRIDE { return m_condition->isPolyphonic() || m_statements->isPolyphonic(); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return preEvalStatement(i); }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return preEvalStatement(i); }
 };
 
 class SyncBlock FINAL : public Statement {
@@ -1078,7 +1078,7 @@ public:
     void dump(int level = 0) OVERRIDE;
     Statements* statements() const;
     bool isPolyphonic() const OVERRIDE { return m_statements->isPolyphonic(); }
-    Statement* dependencyStatement(uint i) OVERRIDE { return NULL; }
+    Statement* dependencyStatement(uint i) const OVERRIDE { return NULL; }
 };
 typedef Ref<SyncBlock,Node> SyncBlockRef;
 
