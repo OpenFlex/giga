@@ -112,8 +112,8 @@ namespace LinuxSampler {
                     StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
-                for (int i = 0; stmts->statement(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
+                for (int i = 0; Statement* nextStmt = stmts->statement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(nextStmt, depth+1);
                     max.maxUp(size);
                 }
                 max.opStackSize++;
@@ -133,8 +133,8 @@ namespace LinuxSampler {
                     StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
-                for (int i = 0; branchStmt->branch(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
+                for (int i = 0; Statements* branchStmts = branchStmt->branch(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(branchStmts, depth+1);
                     max.maxUp(size);
                 }
                 max.opStackSize++;
@@ -152,8 +152,8 @@ namespace LinuxSampler {
                     StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
-                if (whileStmt->statements()) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->statements() );
+                if (Statements* whileStmts = whileStmt->statements()) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(whileStmts);
                     max.maxUp(size);
                 }
                 max.opStackSize++;
@@ -166,8 +166,8 @@ namespace LinuxSampler {
                 printf("-> STMT_SYNC\n");
                 #endif
                 SyncBlock* syncStmt = (SyncBlock*) statement;
-                if (syncStmt->statements()) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( syncStmt->statements() );
+                if (Statements* syncStmts = syncStmt->statements()) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(syncStmts);
                     size.opStackSize++;
                     return size;
                 } else {
@@ -695,10 +695,9 @@ namespace LinuxSampler {
                             stmts->constructLocalData();
                             frame.subindex = stmts->startStatement();
                         }
-                        if (stmts->statement(frame.subindex)) {
-                            ctx->pushOpStack(
-                                stmts->statement(frame.subindex++)
-                            );
+                        if (Statement* nextStmt = stmts->statement(frame.subindex)) {
+                            ctx->pushOpStack(nextStmt);
+                            ++frame.subindex;
                         } else {
                             #if DEBUG_SCRIPTVM_CORE
                             _printIndents(frameIdx);
@@ -765,10 +764,9 @@ namespace LinuxSampler {
                         ++frame.subindex;
                     } else {
                         while_state_1:
-                        if (whileStmt->evalLoopStartCondition() && whileStmt->statements()) {
-                            ctx->pushOpStack(
-                                whileStmt->statements()
-                            );
+                        Statements* whileStmts;
+                        if (whileStmt->evalLoopStartCondition() && (whileStmts = whileStmt->statements())) {
+                            ctx->pushOpStack(whileStmts);
                             if (flags == STMT_SUCCESS && !synced &&
                                 instructionsCounter > SCRIPTVM_MAX_INSTR_PER_CYCLE_SOFT)
                             {
@@ -788,11 +786,10 @@ namespace LinuxSampler {
                     printf("-> STMT_SYNC\n");
                     #endif
                     SyncBlock* syncStmt = (SyncBlock*) frame.statement;
-                    if (!frame.subindex++ && syncStmt->statements()) {
+                    Statements* syncStmts;
+                    if (!frame.subindex++ && (syncStmts = syncStmt->statements())) {
                         ++synced;
-                        ctx->pushOpStack(
-                            syncStmt->statements()
-                        );
+                        ctx->pushOpStack(syncStmts);
                     } else {
                         ctx->popOpStack();
                         --synced;
