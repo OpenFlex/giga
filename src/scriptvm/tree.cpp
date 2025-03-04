@@ -735,14 +735,12 @@ void Statements::collectLocalDataObjectsOf(Statement* stmt) {
     LocalDataObject* obj = dynamic_cast<LocalDataObject*>(stmt);
     if (obj)
         this->localObjs.push_back(obj);
-    if (stmt->hasDependencyStatement()) {
-        for (int i = 0; stmt->dependencyStatement(i); ++i) {
-            obj = dynamic_cast<LocalDataObject*>(
-                stmt->dependencyStatement(i)
-            );
-            if (obj)
-                this->localObjs.push_back(obj);
-        }
+    for (int i = 0; stmt->dependencyStatement(i); ++i) {
+        obj = dynamic_cast<LocalDataObject*>(
+            stmt->dependencyStatement(i)
+        );
+        if (obj)
+            this->localObjs.push_back(obj);
     }
 }
 

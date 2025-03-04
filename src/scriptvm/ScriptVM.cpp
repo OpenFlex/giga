@@ -93,11 +93,9 @@ namespace LinuxSampler {
                 #endif
                 LeafStatement* leafStmt = (LeafStatement*) statement;
                 StackSizeReq max = {};
-                if (leafStmt->hasDependencyStatement()) {
-                    for (int i = 0; leafStmt->dependencyStatement(i); ++i) {
-                        StackSizeReq size = _requiredMaxStackSizeFor( leafStmt->dependencyStatement(i), depth+1 );
-                        max.maxUp(size);
-                    }
+                for (int i = 0; leafStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( leafStmt->dependencyStatement(i), depth+1 );
+                    max.maxUp(size);
                 }
                 max.opStackSize++;
                 return max;
@@ -110,11 +108,9 @@ namespace LinuxSampler {
                 #endif
                 Statements* stmts = (Statements*) statement;
                 StackSizeReq max = {};
-                if (stmts->hasDependencyStatement()) {
-                    for (int i = 0; stmts->dependencyStatement(i); ++i) {
-                        StackSizeReq size = _requiredMaxStackSizeFor( stmts->dependencyStatement(i), depth+1 );
-                        max.maxUp(size);
-                    }
+                for (int i = 0; stmts->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( stmts->dependencyStatement(i), depth+1 );
+                    max.maxUp(size);
                 }
                 for (int i = 0; stmts->statement(i); ++i) {
                     StackSizeReq size = _requiredMaxStackSizeFor( stmts->statement(i), depth+1 );
@@ -133,11 +129,9 @@ namespace LinuxSampler {
                 #endif
                 BranchStatement* branchStmt = (BranchStatement*) statement;
                 StackSizeReq max = {};
-                if (branchStmt->hasDependencyStatement()) {
-                    for (int i = 0; branchStmt->dependencyStatement(i); ++i) {
-                        StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->dependencyStatement(i), depth+1 );
-                        max.maxUp(size);
-                    }
+                for (int i = 0; branchStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->dependencyStatement(i), depth+1 );
+                    max.maxUp(size);
                 }
                 for (int i = 0; branchStmt->branch(i); ++i) {
                     StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->branch(i), depth+1 );
@@ -154,11 +148,9 @@ namespace LinuxSampler {
                 #endif
                 While* whileStmt = (While*) statement;
                 StackSizeReq max = {};
-                if (whileStmt->hasDependencyStatement()) {
-                    for (int i = 0; whileStmt->dependencyStatement(i); ++i) {
-                        StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->dependencyStatement(i), depth+1 );
-                        max.maxUp(size);
-                    }
+                for (int i = 0; whileStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->dependencyStatement(i), depth+1 );
+                    max.maxUp(size);
                 }
                 if (whileStmt->statements()) {
                     StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->statements() );
@@ -662,7 +654,7 @@ namespace LinuxSampler {
                     #endif
                     LeafStatement* leaf = (LeafStatement*) frame.statement;
                     if (!frame.state) {
-                        if (!leaf->hasDependencyStatement() || !leaf->dependencyStatement(frame.subindex)) {
+                        if (!leaf->dependencyStatement(frame.subindex)) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto leaf_state_1;
@@ -685,7 +677,7 @@ namespace LinuxSampler {
                     #endif
                     Statements* stmts = (Statements*) frame.statement;
                     if (!frame.state) {
-                        if (!stmts->hasDependencyStatement() || !stmts->dependencyStatement(frame.subindex)) {
+                        if (!stmts->dependencyStatement(frame.subindex)) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto list_state_1;
@@ -728,7 +720,7 @@ namespace LinuxSampler {
                     else {
                         BranchStatement* branchStmt = (BranchStatement*) frame.statement;
                         if (!frame.state) {
-                            if (!branchStmt->hasDependencyStatement() || !branchStmt->dependencyStatement(frame.subindex)) {
+                            if (!branchStmt->dependencyStatement(frame.subindex)) {
                                 frame.subindex = 0;
                                 frame.state = 1;
                                 goto branch_state_1;
@@ -759,7 +751,7 @@ namespace LinuxSampler {
                     #endif
                     While* whileStmt = (While*) frame.statement;
                     if (!frame.state) {
-                        if (!whileStmt->hasDependencyStatement() || !whileStmt->dependencyStatement(frame.subindex)) {
+                        if (!whileStmt->dependencyStatement(frame.subindex)) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto while_state_1;
