@@ -93,8 +93,8 @@ namespace LinuxSampler {
                 #endif
                 LeafStatement* leafStmt = (LeafStatement*) statement;
                 StackSizeReq max = {};
-                for (int i = 0; leafStmt->dependencyStatement(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( leafStmt->dependencyStatement(i), depth+1 );
+                for (int i = 0; Statement* depStmt = leafStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
                 max.opStackSize++;
@@ -108,8 +108,8 @@ namespace LinuxSampler {
                 #endif
                 Statements* stmts = (Statements*) statement;
                 StackSizeReq max = {};
-                for (int i = 0; stmts->dependencyStatement(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( stmts->dependencyStatement(i), depth+1 );
+                for (int i = 0; Statement* depStmt = stmts->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
                 for (int i = 0; stmts->statement(i); ++i) {
@@ -129,8 +129,8 @@ namespace LinuxSampler {
                 #endif
                 BranchStatement* branchStmt = (BranchStatement*) statement;
                 StackSizeReq max = {};
-                for (int i = 0; branchStmt->dependencyStatement(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( branchStmt->dependencyStatement(i), depth+1 );
+                for (int i = 0; Statement* depStmt = branchStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
                 for (int i = 0; branchStmt->branch(i); ++i) {
@@ -148,8 +148,8 @@ namespace LinuxSampler {
                 #endif
                 While* whileStmt = (While*) statement;
                 StackSizeReq max = {};
-                for (int i = 0; whileStmt->dependencyStatement(i); ++i) {
-                    StackSizeReq size = _requiredMaxStackSizeFor( whileStmt->dependencyStatement(i), depth+1 );
+                for (int i = 0; Statement* depStmt = whileStmt->dependencyStatement(i); ++i) {
+                    StackSizeReq size = _requiredMaxStackSizeFor(depStmt, depth+1);
                     max.maxUp(size);
                 }
                 if (whileStmt->statements()) {
@@ -654,14 +654,15 @@ namespace LinuxSampler {
                     #endif
                     LeafStatement* leaf = (LeafStatement*) frame.statement;
                     if (!frame.state) {
-                        if (!leaf->dependencyStatement(frame.subindex)) {
+                        Statement* dependencyStmt =
+                            leaf->dependencyStatement(frame.subindex);
+                        if (!dependencyStmt) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto leaf_state_1;
                         }
-                        ctx->pushOpStack(
-                            leaf->dependencyStatement(frame.subindex++)
-                        );
+                        ctx->pushOpStack(dependencyStmt);
+                        ++frame.subindex;
                     } else {
                         leaf_state_1:
                         flags = leaf->exec();
@@ -677,14 +678,15 @@ namespace LinuxSampler {
                     #endif
                     Statements* stmts = (Statements*) frame.statement;
                     if (!frame.state) {
-                        if (!stmts->dependencyStatement(frame.subindex)) {
+                        Statement* dependencyStmt =
+                            stmts->dependencyStatement(frame.subindex);
+                        if (!dependencyStmt) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto list_state_1;
                         }
-                        ctx->pushOpStack(
-                            stmts->dependencyStatement(frame.subindex++)
-                        );
+                        ctx->pushOpStack(dependencyStmt);
+                        ++frame.subindex;
                     } else {
                         list_state_1:
                         if (!frame.subindex) {
@@ -720,14 +722,15 @@ namespace LinuxSampler {
                     else {
                         BranchStatement* branchStmt = (BranchStatement*) frame.statement;
                         if (!frame.state) {
-                            if (!branchStmt->dependencyStatement(frame.subindex)) {
+                            Statement* dependencyStmt =
+                                branchStmt->dependencyStatement(frame.subindex);
+                            if (!dependencyStmt) {
                                 frame.subindex = 0;
                                 frame.state = 1;
                                 goto branch_state_1;
                             }
-                            ctx->pushOpStack(
-                                branchStmt->dependencyStatement(frame.subindex++)
-                            );
+                            ctx->pushOpStack(dependencyStmt);
+                            ++frame.subindex;
                         } else {
                             branch_state_1:
                             frame.subindex =
@@ -751,14 +754,15 @@ namespace LinuxSampler {
                     #endif
                     While* whileStmt = (While*) frame.statement;
                     if (!frame.state) {
-                        if (!whileStmt->dependencyStatement(frame.subindex)) {
+                        Statement* dependencyStmt =
+                            whileStmt->dependencyStatement(frame.subindex);
+                        if (!dependencyStmt) {
                             frame.subindex = 0;
                             frame.state = 1;
                             goto while_state_1;
                         }
-                        ctx->pushOpStack(
-                            whileStmt->dependencyStatement(frame.subindex++)
-                        );
+                        ctx->pushOpStack(dependencyStmt);
+                        ++frame.subindex;
                     } else {
                         while_state_1:
                         if (whileStmt->evalLoopStartCondition() && whileStmt->statements()) {
