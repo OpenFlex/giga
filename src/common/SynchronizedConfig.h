@@ -1,6 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2006-2016 Andreas Persson                               *
+ *   Copyright (C) 2007-2025 Christian Schoenebeck                         *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -23,8 +24,16 @@
 
 #include <set>
 #include <unistd.h>
-#include "lsatomic.h"
+#include <atomic>
+
 #include "Mutex.h"
+
+using std::atomic;
+using std::atomic_thread_fence;
+using std::memory_order_relaxed;
+using std::memory_order_acquire;
+using std::memory_order_release;
+using std::memory_order_seq_cst;
 
 namespace LinuxSampler {
 

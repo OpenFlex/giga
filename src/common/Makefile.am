@@ -12,8 +12,7 @@ liblinuxsamplercommoninclude_HEADERS = \
 	Mutex.h \
 	SynchronizedConfig.h \
 	Condition.h \
-	ConstCapacityArray.h \
-	lsatomic.h
+	ConstCapacityArray.h
 
 noinst_LTLIBRARIES = liblinuxsamplercommon.la
 liblinuxsamplercommon_la_SOURCES = \

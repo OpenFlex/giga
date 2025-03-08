@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2012 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -27,13 +27,12 @@
 #define DEFAULT_WRAP_ELEMENTS 0
 
 #include <string.h>
+#include <atomic>
 
-#include "lsatomic.h"
-
-using LinuxSampler::atomic;
-using LinuxSampler::memory_order_relaxed;
-using LinuxSampler::memory_order_acquire;
-using LinuxSampler::memory_order_release;
+using std::atomic;
+using std::memory_order_relaxed;
+using std::memory_order_acquire;
+using std::memory_order_release;
 
 
 /** @brief Real-time safe and type safe RingBuffer implementation.

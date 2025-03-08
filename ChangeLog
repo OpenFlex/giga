@@ -20,6 +20,10 @@ Version SVN trunk (?)
       updated for the KDevelop IDE in years and the KDevelop project file
       is written in a file format that's no longer supported by KDevelop
       for many years).
+    - Drop common/lsatomic.h in favour of std::atomic (fixes mandatory memory
+      barriers not been acquired with clang and other non-GCC compilers,
+      independent of architecture, as well as on various architectures with
+      GCC).
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
