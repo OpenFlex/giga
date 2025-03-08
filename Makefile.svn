@@ -17,9 +17,9 @@ configure: configure.ac m4/arts.m4 m4/nptl_bug.m4 m4/pthread.m4
 
 clean:
 	@if [ -f Makefile ]; then make distclean; fi || true
-	@rm -rvf *.cache *.log *.status *.m4 stamp-h* config.*
+	@rm -rvf *.cache *.log *.status *.m4 stamp-h* config.* build-stamp configure-stamp
 	@rm -rvf `find . -name Makefile.in`
-	@rm -rvf missing install-sh mkinstalldirs depcomp ltmain.sh configure
+	@rm -rvf missing install-sh mkinstalldirs depcomp ltmain.sh configure compile
 	@rm -rvf src/scriptvm/*.tab.* src/scriptvm/scanner.cpp
 	@rm -rvf src/scriptvm/editor/nksp.cpp
 	@rm -rvf src/network/*.tab.*
