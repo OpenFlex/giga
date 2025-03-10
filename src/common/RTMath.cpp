@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2019 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -28,14 +28,13 @@
 # include <time.h>
 #endif
 
+#if defined(__APPLE__)
+# include <mach/mach_time.h>
+#endif
+
 static float CentsToFreqTable[CONFIG_MAX_PITCH * 1200 * 2 + 1]; // +-1200 cents per octave
 
 float* RTMathBase::pCentsToFreqTable(InitCentsToFreqTable());
-
-#if defined(__APPLE__)
-#include <mach/mach_time.h>
-typedef uint64_t time_stamp_t;
-#endif
 
 /*
  * Creates a real time stamp for the current moment. Out of efficiency this
@@ -71,8 +70,21 @@ RTMathBase::time_stamp_t RTMathBase::CreateTimeStamp() {
     time_stamp_t t;
     __asm__ __volatile__ ("rpcc %0" : "=r"(t));
     return t;
+    #elif defined(__aarch64__)
+    uint64_t t;
+    asm volatile ("mrs %0, cntvct_el0" : "=r"(t));
+    return (time_stamp_t) t;
+    #elif defined(__ARM_ARCH_7A__) || defined(__ARM_ARCH_7S__)
+    uint32_t t;
+    asm volatile ("mrs %0, cntvct_el0" : "=r"(t));
+    return t;
     #elif defined(__APPLE__)
     return (time_stamp_t) mach_absolute_time();
+    #elif defined(__arm__) /* ARMv6 and older */
+    # warning ARM 'mrc' instruction requires special runtime privileges!
+    uint32_t t;
+    asm volatile ("mrc p15, 0, %0, c15, c12, 1" : "=r" (t));
+    return t;
     #else // we don't want to use a slow generic solution
     #  error "Sorry, LinuxSampler lacks time stamp code for your system."
     #  error "Please report this error and the CPU you are using to the LinuxSampler developers mailing list!"

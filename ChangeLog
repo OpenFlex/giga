@@ -24,6 +24,8 @@ Version SVN trunk (?)
       barriers not been acquired with clang and other non-GCC compilers,
       independent of architecture, as well as on various architectures with
       GCC).
+    - Add support for ARM architecture (64-bit and 32-bit CPUs, minimum
+      supported: ARMv6, recommended: ARMv7 or higher).
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
