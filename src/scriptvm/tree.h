@@ -1451,7 +1451,7 @@ public:
         //dumpDataStackFrame();
     }
 
-    void dumpDataStackFrame() {
+    void dumpDataStackFrame() const {
         DataStackFrame* frame = (dataStackPtr >= 0) ? dataStackFrame() : NULL;
         printf("----- Data Stack Frame -------------\n");
         printf(" [ dataStackPtr=%d dataSize=%d ]\n", dataStackPtr, frame ? frame->dataSize : 0);
