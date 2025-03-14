@@ -1397,12 +1397,12 @@ public:
         //printf("popOpStack() -> %d\n", opStackFrame);
     }
 
-    inline DataStackFrame* dataStackFrame(int framePtr) {
+    inline DataStackFrame* dataStackFrame(int framePtr) const {
         assert(framePtr >= 0 && framePtr + offsetof(DataStackFrame, data) <= dataStack.size());
         return (DataStackFrame*) &dataStack[framePtr];
     }
 
-    inline DataStackFrame* dataStackFrame(StackCtx_t context) {
+    inline DataStackFrame* dataStackFrame(StackCtx_t context) const {
         DataStackFrame* frame = dataStackFrame(
             (context == StackCtx_t::PREVIOUS) ?
                 dataStackFrame(dataStackPtr)->previousFrame : dataStackPtr
@@ -1412,13 +1412,8 @@ public:
         return frame;
     }
 
-    inline DataStackFrame* dataStackFrame() {
+    inline DataStackFrame* dataStackFrame() const {
         return dataStackFrame(dataStackPtr);
-    }
-
-    inline const DataStackFrame* dataStackFrame() const {
-        ExecContext* self = const_cast<ExecContext*>(this);
-        return self->dataStackFrame(dataStackPtr);
     }
 
     template<typename T>
