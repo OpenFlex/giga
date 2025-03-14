@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2008 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -65,7 +65,7 @@ bool Features::enableDenormalsAreZeroMode() {
         __asm__ __volatile__ (
             "stmxcsr %0\n\t"
             "movl    %0, %%eax\n\t"
-            "orl     $0x40, %%eax\n\t"
+            "orl     $0x8040, %%eax\n\t" // set DAZ bit (6) and FTZ bit (15)
             "movl    %%eax, %0\n\t"
             "ldmxcsr %0\n\t"
             :: "m" (x)

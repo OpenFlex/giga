@@ -27,6 +27,8 @@ Version SVN trunk (?)
     - Add support for ARM architecture (64-bit and 32-bit CPUs, minimum
       supported: ARMv6, recommended: ARMv7 or higher).
     - Drop abandoned assembly codes (that had been disabled many years ago).
+    - Features::enableDenormalsAreZeroMode(): also enable "flush to zero" mode
+      for floating-point denormals on x86 architecture.
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
