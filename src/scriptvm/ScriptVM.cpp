@@ -705,7 +705,7 @@ namespace LinuxSampler {
                             #endif
                             stmts->destructLocalData();
                             if (stmts->needsNewDataStackFrame())
-                                ctx->popDataStack(stmts);
+                                ctx->popDataStack();
                             ctx->popOpStack();
                         }
                     }
@@ -817,7 +817,7 @@ namespace LinuxSampler {
                         Statements* stmts = (Statements*) frame.statement;
                         stmts->destructLocalData();
                         if (stmts->needsNewDataStackFrame())
-                            ctx->popDataStack(stmts);
+                            ctx->popDataStack();
                         if (dynamic_cast<UserFunctionCall*>(stmts)) {
                             ctx->popOpStack();
                             break; // stop here

@@ -2834,7 +2834,7 @@ void ExecContext::_destructLocalDataObjects() {
             stmts->destructLocalData();
             //
             if (stmts->needsNewDataStackFrame())
-                popDataStack(stmts);
+                popDataStack();
         }
     }
 }
@@ -2851,7 +2851,7 @@ void ExecContext::_forkLocalDataObjects() {
             stmts->forkLocalData();
             //
             if (stmts->needsNewDataStackFrame())
-                popDataStack(stmts);
+                popDataStack();
         }
     }
 

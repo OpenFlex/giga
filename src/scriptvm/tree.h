@@ -1448,7 +1448,7 @@ public:
         memset(&newFrame->data[0], 0, dataSize);
     }
 
-    inline void popDataStack(Statements* stmts) {
+    inline void popDataStack() {
         //printf("pop datastack\n");
         DataStackFrame* frame = dataStackFrame();
         //printf("stackptr %d -> %d\n", dataStackPtr, frame->previousFrame);
