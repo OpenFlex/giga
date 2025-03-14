@@ -1417,7 +1417,7 @@ public:
     }
 
     template<typename T>
-    T& dataStackVar(StackCtx_t ctx, vmint memPos, vmint n = 1) {
+    T& dataStackVar(StackCtx_t ctx, vmint memPos, vmint n = 1) const {
         DataStackFrame* frame = dataStackFrame(ctx);
         assert(memPos >= 0 && memPos + n * sizeof(T) <= frame->dataSize);
         char* ptr = &frame->data[memPos];
