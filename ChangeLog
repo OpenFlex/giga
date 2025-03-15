@@ -29,6 +29,7 @@ Version SVN trunk (?)
     - Drop abandoned assembly codes (that had been disabled many years ago).
     - Features::enableDenormalsAreZeroMode(): also enable "flush to zero" mode
       for floating-point denormals on x86 architecture.
+    - Features::enableDenormalsAreZeroMode(): simplify assembly code for x86.
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.
