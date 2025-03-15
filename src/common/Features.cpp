@@ -61,15 +61,12 @@ void Features::detect() {}
 bool Features::enableDenormalsAreZeroMode() {
     #if CONFIG_ASM && ARCH_X86
     if (supportsSSE2()) {
-        int x;
+        unsigned int x;
         __asm__ __volatile__ (
             "stmxcsr %0\n\t"
-            "movl    %0, %%eax\n\t"
-            "orl     $0x8040, %%eax\n\t" // set DAZ bit (6) and FTZ bit (15)
-            "movl    %%eax, %0\n\t"
+            "orl     $0x8040, %0\n\t" // set DAZ bit (6) and FTZ bit (15)
             "ldmxcsr %0\n\t"
-            :: "m" (x)
-            : "%eax"
+            : "+m" (x)
         );
         return true;
     }
