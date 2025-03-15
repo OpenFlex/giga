@@ -30,6 +30,8 @@ Version SVN trunk (?)
     - Features::enableDenormalsAreZeroMode(): also enable "flush to zero" mode
       for floating-point denormals on x86 architecture.
     - Features::enableDenormalsAreZeroMode(): simplify assembly code for x86.
+    - Features::enableDenormalsAreZeroMode(): add assembly implementation for
+      ARM architecture (64-bit and 32-bit).
 
   * Real-time instrument scripts:
     - Fix potential buffer overflow (VM stack) on NOOP statements.

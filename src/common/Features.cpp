@@ -71,8 +71,28 @@ bool Features::enableDenormalsAreZeroMode() {
         return true;
     }
     return false;
+    #elif CONFIG_ASM && (defined(__arm__) || defined(__ARM_ARCH))
+    # if defined(__aarch64__) // 64-bit ARM (ARMv8 or higher)
+    uint64_t x;
+    __asm__ __volatile__ (
+        "mrs %0, fpcr\n\t"
+        "orr %0, %0, #0x01000000\n\t" // set FZ bit (24)
+        "msr fpcr, %0\n\t"
+        : "=r" (x)
+        : "0" (x)
+    );
+    # else // 32-bit ARM (ARMv7* or older)
+    uint32_t x;
+    __asm__ __volatile__ (
+        "vmrs %0, fpscr\n\t"
+        "orr %0, %0, #0x01000000\n\t" // set FZ bit (24)
+        "vmsr fpscr, %0\n\t"
+        : "=r" (x)
+        : "0" (x)
+    );
+    # endif
+    return true;
     #else
-
     return false;
     #endif // CONFIG_ASM && ARCH_X86
 }
