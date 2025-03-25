@@ -1475,7 +1475,7 @@ public:
         opStackFrame = -1;
         dataStackPtr = -1;
         flags = STMT_SUCCESS;
-        if (deployment <= VM_ROLLOUT_TESTING)
+        if (deployment <= VM_LIVE_TESTING)
             assert(!localDataObjCount);
         localDataObjCount = 0;
     }

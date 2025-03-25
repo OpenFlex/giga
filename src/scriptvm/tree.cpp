@@ -1999,7 +1999,7 @@ void LocalStringVariable::initLocalVar() {
     String*& str =
         context->execContext->dataStackVar<String*>(dataStackCtx, memPos);
 
-    if (context->execContext->deployment <= VM_ROLLOUT_TESTING)
+    if (context->execContext->deployment <= VM_LIVE_TESTING)
         assert(str == NULL);
 
     str = new String;
@@ -2781,13 +2781,13 @@ ExecContext::ExecContext() :
 }
 
 ExecContext::~ExecContext() {
-    if (deployment <= VM_ROLLOUT_TESTING)
+    if (deployment <= VM_LIVE_TESTING)
         assert(localDataObjCount >= 0);
 
     if (localDataObjCount > 0)
         _destructLocalDataObjects();
 
-    if (deployment <= VM_ROLLOUT_TESTING)
+    if (deployment <= VM_LIVE_TESTING)
         assert(!localDataObjCount);
 }
 

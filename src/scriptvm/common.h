@@ -184,7 +184,7 @@ namespace LinuxSampler {
      */
     enum VMDeploymentCase {
         VM_AUTOMATED_TESTS,  ///< VM is running as part of fully automated test cases.
-        VM_ROLLOUT_TESTING,  ///< VM is currently being tested manually by a person, before rolling out an official release.
+        VM_LIVE_TESTING,     ///< VM is currently being tested manually by a person.
         VM_PRODUCTION,       ///< VM is currently running in a production environment.
     };
 
