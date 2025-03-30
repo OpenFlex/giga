@@ -92,6 +92,7 @@
 %token MOD "operator 'mod'"
 %token LE "operator '<='"
 %token GE "operator '>='"
+%token RIGHT_ARROW "return type indicator '->'"
 %token END_OF_FILE 0 "end of file"
 %token UNKNOWN_CHAR "unknown character"
 
@@ -219,37 +220,37 @@ opt_result:
     /* epsilon (empty argument) */  {
         $$ = NULL;
     }
-    | '-' '>' VARIABLE opt_arr_size opt_args_assignment  {
+    | RIGHT_ARROW VARIABLE opt_arr_size opt_args_assignment  {
         $$ = NULL; // just as default result value
-        const char* name = $3;
-        IntExprRef sizeExpr = $4;
+        const char* name = $2;
+        IntExprRef sizeExpr = $3;
         vmint size =
             (sizeExpr && sizeExpr->isConstExpr()) ? sizeExpr->evalInt() : 0;
-        ArgsRef initArgs = $5;
+        ArgsRef initArgs = $4;
         ExpressionRef initScalar =
             (initArgs && initArgs->argsCount() == 1) ?
                 initArgs->argRef(0) : ExpressionRef();
         const ExprType_t declType = exprTypeOfVarName(name);
         if (sizeExpr && sizeExpr->isFinal())
-            PARSE_WRN(@4, "Final operator '!' is meaningless here.");
+            PARSE_WRN(@3, "Final operator '!' is meaningless here.");
         if (context->localVarTable.count(name)) {
-            PARSE_ERR(@3, (String("Redeclaration of function result variable '") + name + "'.").c_str());
-        } else if ($4 && !$4->isConstExpr()) {
-            PARSE_ERR(@4, (String("Function result array variable '") + name + "' must be declared with constant array size.").c_str());
-        } else if ($4 && $4->exprType() != INT_EXPR) {
-            PARSE_ERR(@4, (String("Size of result array variable '") + name + "' declared with non integer expression.").c_str());
+            PARSE_ERR(@2, (String("Redeclaration of function result variable '") + name + "'.").c_str());
+        } else if ($3 && !$3->isConstExpr()) {
+            PARSE_ERR(@3, (String("Function result array variable '") + name + "' must be declared with constant array size.").c_str());
+        } else if ($3 && $3->exprType() != INT_EXPR) {
+            PARSE_ERR(@3, (String("Size of result array variable '") + name + "' declared with non integer expression.").c_str());
         } else if (size == 0 && isArray(exprTypeOfVarName(name))) {
-            PARSE_ERR(@4, (String("Function result array variable '") + name + "' declared with zero array size.").c_str());
+            PARSE_ERR(@3, (String("Function result array variable '") + name + "' declared with zero array size.").c_str());
         } else if (size < 0) {
-            PARSE_ERR(@4, (String("Function result array variable '") + name + "' must not be declared with negative array size.").c_str());
+            PARSE_ERR(@3, (String("Function result array variable '") + name + "' must not be declared with negative array size.").c_str());
         } else if (sizeExpr && (sizeExpr->unitType() || sizeExpr->hasUnitFactorNow())) {
-            PARSE_ERR(@4, "Units are not allowed as array size.");
+            PARSE_ERR(@3, "Units are not allowed as array size.");
         } else if (initArgs && !isArray(declType) && initArgs->argsCount() > 1) {
-            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as scalar type, assigned value is array type though.").c_str());
+            PARSE_ERR(@4, (String("Function result variable '") + name + "' declared as scalar type, assigned value is array type though.").c_str());
         } else if (initScalar && !isArray(declType) && initScalar->exprType() != declType) {
-            PARSE_ERR(@5, (String("Function result variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initScalar->exprType()) + " expression assigned though.").c_str());
+            PARSE_ERR(@4, (String("Function result variable '") + name + "' declared as " + typeStr(declType) + ", " + typeStr(initScalar->exprType()) + " expression assigned though.").c_str());
         } else if (initArgs && isArray(declType) && initArgs->argsCount() != size) {
-            PARSE_ERR(@5, (String("Function result array variable '") + name +
+            PARSE_ERR(@4, (String("Function result array variable '") + name +
                           "' was declared with size " + ToString(size) +
                           " but " + ToString(initArgs->argsCount()) +
                           " values were assigned." ).c_str());
@@ -261,7 +262,7 @@ opt_result:
                 .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
                 .initExpr = initScalar
             });
-            $$ = $3;
+            $$ = $2;
         } else if (name[0] == '$') {
             context->localVarTable[name] = new IntVariable({
                 .ctx = context,
@@ -270,7 +271,7 @@ opt_result:
                 .isFinal  = initScalar ? initScalar->asNumber()->isFinal() : false,
                 .initExpr = initScalar
             });
-            $$ = $3;
+            $$ = $2;
         } else if (name[0] == '?' || name[0] == '%') {
             bool argsOK = true;
             if (initArgs) {
@@ -278,7 +279,7 @@ opt_result:
                     VMExpr* arg = initArgs->arg(i);
                     if (arg->exprType() != scalarTypeOfArray(declType)) {
                         PARSE_ERR(
-                            @5,
+                            @4,
                             (String("Function result array variable '") + name +
                             "' declared with invalid assignment values. Assigned element " +
                             ToString(i+1) + " is not a " +
@@ -289,7 +290,7 @@ opt_result:
                         break;
                     } else if (arg->asNumber()->unitType()) {
                         PARSE_ERR(
-                            @5,
+                            @4,
                             (String("Function result array variable '") + name +
                             "' declared with invalid assignment values. Assigned element " +
                             ToString(i+1) + " contains a unit type, only metric prefixes are allowed for arrays.").c_str()
@@ -298,7 +299,7 @@ opt_result:
                         break;
                     } else if (arg->asNumber()->isFinal()) {
                         PARSE_ERR(
-                            @5,
+                            @4,
                             (String("Function result array variable '") + name +
                             "' declared with invalid assignment values. Assigned element " +
                             ToString(i+1) + " declared as 'final' value.").c_str()
@@ -316,7 +317,7 @@ opt_result:
                         .elements = size,
                         .values = initArgs
                     });
-                    $$ = $3;
+                    $$ = $2;
                 } else if (name[0] == '%') {
                     context->localVarTable[name] = new IntArrayVariable({
                         .ctx = context,
@@ -324,16 +325,16 @@ opt_result:
                         .elements = size,
                         .values = initArgs
                     });
-                    $$ = $3;
+                    $$ = $2;
                 }
             }
         } else if (name[0] == '@') {
             context->localVarTable[name] = new LocalStringVariable(
                 context, initScalar
             );
-            $$ = $3;
+            $$ = $2;
         } else {
-            PARSE_ERR(@3, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
+            PARSE_ERR(@2, (String("Function result variable '") + name + "' declared with unknown type.").c_str());
         }
     }
 

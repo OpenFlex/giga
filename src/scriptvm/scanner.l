@@ -373,6 +373,7 @@ UNIT     (s|(Hz)|B)
 "to" return TO;
 "<=" return LE;
 ">=" return GE;
+"->" return RIGHT_ARROW;
 "const" return CONST_; // note: "CONST" is already defined for C/C++ compilers on Windows by default
 "polyphonic" return POLYPHONIC;
 "patch" return PATCH;
