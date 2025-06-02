@@ -1,4 +1,4 @@
-Version SVN trunk (?)
+Version 2.4.0 (02 Jun 2025)
 
   * general changes:
     - Silence Bison 3 warnings about deprecated features (using them

@@ -1,3 +1,84 @@
+Version 2.4.0 (02 Jun 2025)
+
+  New feature release.
+
+  This release adds support for the ARM architecture, both for modern 64-bit ARM
+  CPUs (or SoCs) and legacy 32-bit ARM CPUs, minimum requirement is an ARMv6
+  (32-bit) CPU. No additional patches are required anymore to run LinuxSampler
+  on ARM.
+
+  The NKSP real-time instrument script language is extended with major new
+  features on language level:
+
+  The NKSP language supports now local variables by declaring variables with the
+  new specifier keyword "local". Local variables are variables on the virtual
+  machine's (VM) data stack which only exist within the current scope, like
+  within the body of the current NKSP event handler or NKSP user function. These
+  local variables can reduce code complexity of instrument scripts tremendously,
+  as they effectively prevent side effects with other script instances and
+  threads that may happen with global script variables as they are accesssed
+  concurrently. So far polyphonic variables could be used to mitigate such
+  concurrency issues, however local variables finally provide a clean approach
+  to handle such issues more appropriately.
+
+  As a logical consequence, user declared NSKP functions support now function
+  arguments and return values. The VM handles such user function parameters and
+  return values as local variables as well. Both user function arguments and
+  user function return values do support optional default values and optional
+  standard measuring units. So as in other programming languages, functions can
+  be declared with optional parameters that may been passed by specific values
+  (or variables) by callers or omitted. If omitted, then the respective function
+  parameter is automatically inititalized with its defined default value. Unlike
+  many other programming languages, NKSP provides support for standard measuring
+  units as a core language feature. So you can now also define user function
+  arguments and return to be of a specific unit type like "Hz" for frequencies
+  or "dB" for loudness, etc., which provides a more intuitive approach to
+  variables and prevents many programming errors already on language level.
+
+  Global NKSP variables may now also be declared at global scope. Previously
+  variables could only be declared exclusively within the body of an event
+  handler or user function. The latter makes sense for local variables of
+  course, but for global variables this always looked a bit odd compared to
+  other programming languages. Backward compatibility is preserved though, so
+  global variables can still be declared within the scope of event handlers and
+  user functions and there are no plans to remove that possibility for
+  long-term compatibility reasons.
+
+  The NKSP language is now more strict regarding initialization of variables:
+  previously it was possible to assign a value with different data type to a
+  variable, which just caused a parser warning. Now the parser requires the
+  assigned value type to match the variable type and would cause a parser error
+  otherwise. This strictness was required due to grown complexity of the NKSP
+  language.
+
+  The NKSP language is also more strict on declaration of array variables: so
+  far it was possible to declare exotic array variables of size zero. This is no
+  longer allowed and results in a parser error now instead of a parser warning
+  as before.
+
+  In this release we are no longer shipping pregenerated parsers with the
+  release tarball. Instead LinuxSampler now has a strict build dependency for
+  Flex and Bison to auto generate the parsers from the source language files.
+  Some of you had issues with generating those files with Flex and Bison. These
+  issues have been addressed in this release as well, and there is no longer a
+  need to manually call scripts to regenerate parser files, as they are now
+  automatically regenerated on source file changes by "make".
+
+  Support for ancient lex and yacc has been dropped in this release, so the
+  sampler can only be built with Flex and Bison only. Effectively we already
+  used Flex/Bison-only features for a long time, which were not supported by
+  ancient lex/yacc. In other words: the sampler could not be built with lex/yacc
+  already for a very long time, so we are just making this more clear now with
+  specific configure check and error message instead of cryptic compiler errors.
+  In practice the original lex/yacc were barely seen installed on systems for
+  decades anyway, for good reasons.
+
+  LinuxSampler's test cases can now be conveniently compiled and run with a
+  simple "make check" command. Test coverage has also been extended.
+
+  A bunch of other issues have been fixed as well. As always, please refer to
+  the ChangeLog file for more details.
+
 Version 2.3.1 (26 Mar 2024)
 
   Maintenance release.

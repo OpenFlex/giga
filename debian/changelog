@@ -1,3 +1,10 @@
+linuxsampler (2.4.0) unstable; urgency=low
+
+  * New release.
+  * liblinuxsampler shared library (liblinuxsampler.so) is now at version 8.0.0.
+
+ -- Christian Schoenebeck <cuse@users.sourceforge.net>  Mon, 02 Jun 2025 16:26:43 +0200
+
 linuxsampler (2.3.1.svn10) unstable; urgency=low
 
   * Added build dependency for flex, bison and perl, as auto-generated
