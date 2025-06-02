@@ -8,7 +8,6 @@ pkgconfig_DATA = linuxsampler.pc
 
 EXTRA_DIST = Doxyfile.in \
              linuxsampler.pc.in \
-             linuxsampler.kdevelop \
              Makefile.svn \
              benchmarks/gigsynth.cpp \
              benchmarks/lfobench.h \
