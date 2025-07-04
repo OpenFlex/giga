@@ -3,8 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 Christian Schoenebeck                              *
- *   Copyright (C) 2006-2017 Christian Schoenebeck and Andreas Persson     *
+ *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2011 Andreas Persson                               *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -554,6 +554,11 @@ namespace gig {
     class LowpassTurboFilter : public LowpassFilter {
     public:
         LowpassTurboFilter() { }
+
+        void Reset(FilterData& d) const {
+            LowpassFilter::Reset(d);
+            d.y21 = d.y22 = d.y23 = 0;
+        }
 
         float Apply(FilterData& d, float x) const {
             float y = d.b20 * LowpassFilter::Apply(d, x)

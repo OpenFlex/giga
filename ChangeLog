@@ -1,3 +1,8 @@
+Version SVN trunk (?)
+
+  * GigaStudio/Gigasampler format engine:
+    - Fix low pass turbo filter parameters not been initialized.
+
 Version 2.4.0 (02 Jun 2025)
 
   * general changes:
