@@ -32,6 +32,8 @@
 #include <sstream>
 #include <algorithm>
 #include <math.h>
+#include <locale>
+#include <limits>
 
 #if HAVE_CONFIG_H
 # include <config.h>
@@ -88,10 +90,46 @@ struct result_t {
     String        message;  ///< detailed warning or error message
 };
 
-template<class T> inline String ToString(T o) {
-	std::stringstream ss;
-	ss << o;
-	return ss.str();
+// generalized T to string conversion (for locale irrelevant types)
+template<typename T> inline
+String ToString(const T& value) {
+    //TODO: replace by locale-independent, maybe faster std::to_chars() [C++17]
+    std::stringstream ss;
+    ss << value;
+    return ss.str();
+}
+
+// C-locale guaranteed float to string conversion
+template<> inline
+String ToString(const float& value) {
+    //TODO: replace by locale-independent, maybe faster std::to_chars() [C++17]
+    std::stringstream ss;
+    ss.imbue(std::locale::classic()); // a.k.a. "C" locale
+    ss << value;
+    return ss.str();
+}
+
+// C-locale guaranteed double to string conversion
+template<> inline
+String ToString(const double& value) {
+    //TODO: replace by locale-independent, maybe faster std::to_chars() [C++17]
+    std::stringstream ss;
+    ss.imbue(std::locale::classic()); // a.k.a. "C" locale
+    // stringstream has lower precision by default compared to std::to_string()
+    ss.precision(std::numeric_limits<double>::max_digits10);
+    ss << value;
+    return ss.str();
+}
+
+// generalized, C-locale guaranteed T_arg (some string type) to T_res conversion
+template<typename T_res, typename T_arg> inline
+T_res strTo(const T_arg& arg) {
+    //TODO: replace by locale-independent, maybe faster std::from_chars() [C++17]
+    T_res res;
+    std::istringstream is(arg);
+    is.imbue(std::locale::classic()); // a.k.a. "C" locale
+    is >> res;
+    return res;
 }
 
 inline int ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
@@ -101,9 +139,11 @@ inline int ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
     return i;
 }
 
+// C-locale guaranteed string to float conversion
 inline float ToFloat(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
     float i;
     std::istringstream iss(s);
+    iss.imbue(std::locale::classic()); // a.k.a. "C" locale
     if(!(iss >> i)) throw LinuxSampler::Exception("Not a floating-point number");
     return i;
 }

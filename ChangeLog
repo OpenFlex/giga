@@ -1,5 +1,9 @@
 Version SVN trunk (?)
 
+  * general changes:
+    - Fix locale triggered misbehaviours (affecting floating point to string
+      conversions and vice versa).
+
   * GigaStudio/Gigasampler format engine:
     - Fix low pass turbo filter parameters not been initialized.
 

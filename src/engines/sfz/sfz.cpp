@@ -30,6 +30,7 @@
 #include <cstdio>
 #include <cstring>
 #include <sys/stat.h>
+#include <locale>
 
 #include "../../common/File.h"
 #include "../../common/Path.h"
@@ -1398,6 +1399,7 @@ namespace sfz
     float File::ToFloat(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
         float i;
         std::istringstream iss(s);
+        iss.imbue(std::locale::classic()); // a.k.a. "C" locale
         if(!(iss >> i)) {
             std::ostringstream oss;
             oss << "Line " << currentLine << ": Expected a floating-point number";

@@ -139,7 +139,7 @@ UNIT     (s|(Hz)|B)
 }
 
 {DIGIT}+"."{DIGIT}+ {
-    yylval->fValue = atof(yytext);
+    yylval->fValue = strTo<vmfloat>(yytext);
     return REAL;
 }
 
@@ -198,7 +198,7 @@ UNIT     (s|(Hz)|B)
     {
         const char tmp = yytext[pos];
         yytext[pos] = 0; // mark temporary end of string
-        yylval->fUnitValue.fValue = atof(yytext);
+        yylval->fUnitValue.fValue = strTo<vmfloat>(yytext);
         yytext[pos] = tmp; // restore
     }
 
