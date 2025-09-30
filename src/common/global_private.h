@@ -90,18 +90,9 @@ struct result_t {
     String        message;  ///< detailed warning or error message
 };
 
-// generalized T to string conversion (for locale irrelevant types)
+// generalized C-locale guaranteed T to string conversion
 template<typename T> inline
 String ToString(const T& value) {
-    //TODO: replace by locale-independent, maybe faster std::to_chars() [C++17]
-    std::stringstream ss;
-    ss << value;
-    return ss.str();
-}
-
-// C-locale guaranteed float to string conversion
-template<> inline
-String ToString(const float& value) {
     //TODO: replace by locale-independent, maybe faster std::to_chars() [C++17]
     std::stringstream ss;
     ss.imbue(std::locale::classic()); // a.k.a. "C" locale
@@ -132,9 +123,11 @@ T_res strTo(const T_arg& arg) {
     return res;
 }
 
+// C-locale guaranteed string to int conversion
 inline int ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
     int i;
     std::istringstream iss(s);
+    iss.imbue(std::locale::classic()); // a.k.a. "C" locale
     if(!(iss >> i)) throw LinuxSampler::Exception("Not an integer");
     return i;
 }

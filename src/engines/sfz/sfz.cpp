@@ -1388,6 +1388,7 @@ namespace sfz
     int File::ToInt(const std::string& s) LS_THROWS(LinuxSampler::Exception) {
         int i;
         std::istringstream iss(s);
+        iss.imbue(std::locale::classic()); // a.k.a. "C" locale
         if(!(iss >> i)) {
             std::ostringstream oss;
             oss << "Line " << currentLine << ": Expected an integer";
