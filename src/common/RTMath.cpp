@@ -74,13 +74,9 @@ RTMathBase::time_stamp_t RTMathBase::CreateTimeStamp() {
     uint64_t t;
     asm volatile ("mrs %0, cntvct_el0" : "=r"(t));
     return (time_stamp_t) t;
-    #elif defined(__ARM_ARCH_7A__) || defined(__ARM_ARCH_7S__)
-    uint32_t t;
-    asm volatile ("mrs %0, cntvct_el0" : "=r"(t));
-    return t;
     #elif defined(__APPLE__)
     return (time_stamp_t) mach_absolute_time();
-    #elif defined(__arm__) /* ARMv6 and older */
+    #elif defined(__arm__) /* ARMv7 and older */
     # warning ARM 'mrc' instruction requires special runtime privileges!
     uint32_t t;
     asm volatile ("mrc p15, 0, %0, c15, c12, 1" : "=r" (t));
