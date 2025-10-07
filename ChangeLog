@@ -5,6 +5,9 @@ Version SVN trunk (?)
       conversions and vice versa).
     - ARM: Fix compile error with ARMv7 CPUs (mrs instruction is only supported
       by 64-bit ARM CPUs).
+    - ARM: Fix access to Cycle Count register via mrc instruction on 32-bit
+      ARM CPUs (which according to the specs is accessed via System Control
+      Coprocessor register by c9 0 c13 0).
 
   * GigaStudio/Gigasampler format engine:
     - Fix low pass turbo filter parameters not been initialized.

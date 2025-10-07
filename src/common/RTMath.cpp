@@ -79,7 +79,7 @@ RTMathBase::time_stamp_t RTMathBase::CreateTimeStamp() {
     #elif defined(__arm__) /* ARMv7 and older */
     # warning ARM 'mrc' instruction requires special runtime privileges!
     uint32_t t;
-    asm volatile ("mrc p15, 0, %0, c15, c12, 1" : "=r" (t));
+    asm volatile ("mrc p15, 0, %0, c9, c13, 0" : "=r" (t));
     return t;
     #else // we don't want to use a slow generic solution
     #  error "Sorry, LinuxSampler lacks time stamp code for your system."
