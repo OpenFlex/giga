@@ -12,6 +12,9 @@ Version SVN trunk (?)
   * GigaStudio/Gigasampler format engine:
     - Fix low pass turbo filter parameters not been initialized.
 
+  * packaging changes:
+    - Debian: Raise compatibility level from 9 to 10.
+
 Version 2.4.0 (02 Jun 2025)
 
   * general changes:

@@ -1,3 +1,9 @@
+linuxsampler (2.4.0+svn5) unreleased; urgency=low
+
+  * Raise compatibility level from 9 to 10.
+
+ -- Christian Schoenebeck <cuse@users.sourceforge.net>  Mon, 27 Oct 2025 17:12:39 +0100
+
 linuxsampler (2.4.0) unstable; urgency=low
 
   * New release.
