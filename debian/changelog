@@ -2,6 +2,7 @@ linuxsampler (2.4.0+svn5) unreleased; urgency=low
 
   * Raise compatibility level from 9 to 10.
   * Fix warnings regarding deprecated debhelper options.
+  * Fix warning about /var/lib/linuxsampler/instruments.db not been packaged.
 
  -- Christian Schoenebeck <cuse@users.sourceforge.net>  Mon, 27 Oct 2025 17:12:39 +0100
 
