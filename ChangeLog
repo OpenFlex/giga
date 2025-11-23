@@ -1,3 +1,10 @@
+Version SVN trunk (?)
+
+  * general changes:
+    - Fix configure checks having failed on some systems (caused by exit()
+      function not been declared in auto generated C test programs, which
+      caused a compiler error of the respective test program).
+
 Version 2.4.1 (07 Nov 2025)
 
   * general changes:

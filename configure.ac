@@ -3,7 +3,7 @@
 
 m4_define(linuxsampler_release_major, 2)
 m4_define(linuxsampler_release_minor, 4)
-m4_define(linuxsampler_release_build, 1)
+m4_define(linuxsampler_release_build, 1.svn1)
 
 AC_INIT([linuxsampler],[linuxsampler_release_major.linuxsampler_release_minor.linuxsampler_release_build])
 AC_CONFIG_SRCDIR([configure.ac])
@@ -131,11 +131,11 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #define _GNU_SOURCE 1
 #endif
 #include <features.h>
-void main(void) {
+int main(void) {
 #if _XOPEN_SOURCE >= 500
-exit(0); /* UNIX98 compatible */
+  return 0; /* UNIX98 compatible */
 #else
-exit(-1); /* not UNIX98 compatible */
+  return -1; /* not UNIX98 compatible */
 #endif
 }
 ]])],
@@ -217,7 +217,7 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
     };
     static void bar(Foo o) {
     }
-    int main() {
+    int main(void) {
         bar({
           .a = 2,
           .b = 4.3f,
@@ -263,7 +263,7 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
     };
     static void bar(Foo o) {
     }
-    int main() {
+    int main(void) {
         bar({
           .d = 'z',
           .a = 2
@@ -332,12 +332,12 @@ if test "$config_alsa_driver" = "yes"; then
     AC_LANG_PUSH([C])
     AC_RUN_IFELSE([AC_LANG_SOURCE([[
         #include <alsa/asoundlib.h>
-        void main(void) {
+        int main(void) {
             /* ensure backward compatibility */
             #if !defined(SND_LIB_MAJOR) && defined(SOUNDLIB_VERSION_MAJOR)
             #define SND_LIB_MAJOR SOUNDLIB_VERSION_MAJOR
             #endif
-            exit(SND_LIB_MAJOR);
+            return SND_LIB_MAJOR;
         }
     ]])],
     alsa_major=0,
@@ -346,12 +346,12 @@ if test "$config_alsa_driver" = "yes"; then
     )
     AC_RUN_IFELSE([AC_LANG_SOURCE([[
         #include <alsa/asoundlib.h>
-        void main(void) {
+        int main(void) {
             /* ensure backward compatibility */
             #if !defined(SND_LIB_MINOR) && defined(SOUNDLIB_VERSION_MINOR)
             #define SND_LIB_MINOR SOUNDLIB_VERSION_MINOR
             #endif
-            exit(SND_LIB_MINOR);
+            return SND_LIB_MINOR;
         }
     ]])],
     alsa_minor=0,
@@ -360,12 +360,12 @@ if test "$config_alsa_driver" = "yes"; then
     )
     AC_RUN_IFELSE([AC_LANG_SOURCE([[
         #include <alsa/asoundlib.h>
-        void main(void) {
+        int main(void) {
             /* ensure backward compatibility */
             #if !defined(SND_LIB_SUBMINOR) && defined(SOUNDLIB_VERSION_SUBMINOR)
             #define SND_LIB_SUBMINOR SOUNDLIB_VERSION_SUBMINOR
             #endif
-            exit(SND_LIB_SUBMINOR);
+            return SND_LIB_SUBMINOR;
         }
     ]])],
     alsa_subminor=0,

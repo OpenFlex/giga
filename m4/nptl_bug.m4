@@ -27,8 +27,8 @@ AC_DEFUN([ACX_NPTL_GLIBC_BUG],
 
 #if WIN32
 
-int main() {
-    exit(0);
+int main(void) {
+    return 0;
 }
 
 #else /* POSIX system */
@@ -61,7 +61,7 @@ void* __pthread_launcher(void* p) {
     return NULL;
 }
 
-int main() {
+int main(void) {
 
     // initialize mutex and thread attribute
     pthread_mutexattr_init(&__posix_mutexattr);
@@ -76,7 +76,7 @@ int main() {
     // create and run a 2nd thread
     res = pthread_create(&__thread_id, &__thread_attr, __pthread_launcher, NULL);
     if (res) {
-        exit(-1);
+        return -1;
     }
 
     // give the other thread a chance to spawn
@@ -95,7 +95,7 @@ int main() {
     pthread_mutex_destroy(&__posix_mutex);
     pthread_mutexattr_destroy(&__posix_mutexattr);
 
-    exit(0);
+    return 0;
 }
 #endif /* WIN32 */
 

@@ -83,7 +83,7 @@ my_strdup (char *str)
   return new_str;
 }
 
-int main ()
+int main (void)
 {
   int major, minor, micro;
   char *tmp_version;
