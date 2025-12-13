@@ -5,6 +5,10 @@ Version SVN trunk (?)
       function not been declared in auto generated C test programs, which
       caused a compiler error of the respective test program).
 
+  * packaging changes:
+    - RPM packaging: fix linuxsampler.spec file format (remove leading white
+      line and fix date format of changelog entries).
+
 Version 2.4.1 (07 Nov 2025)
 
   * general changes:
