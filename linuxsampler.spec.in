@@ -1,6 +1,6 @@
 %define name    @PACKAGE@
 %define version @VERSION@
-%define release 21
+%define release 22
 %define prefix  @prefix@
 
 Summary:	LinuxSampler - modular, streaming capable, realtime audio sampler
@@ -87,6 +87,8 @@ if [ -d $RPM_BUILD_ROOT ]; then rm -rf $RPM_BUILD_ROOT; fi
 %{prefix}/include/*
 
 %changelog
+* Wed Dec 17 2025 Christian Schoenebeck <cuse@users.sourceforge.net>
+- prepared for release 2.4.2
 * Fri Nov 07 2025 Christian Schoenebeck <cuse@users.sourceforge.net>
 - prepared for release 2.4.1
 * Mon Jun 02 2025 Christian Schoenebeck <cuse@users.sourceforge.net>
