@@ -3,7 +3,7 @@
 
 m4_define(linuxsampler_release_major, 2)
 m4_define(linuxsampler_release_minor, 4)
-m4_define(linuxsampler_release_build, 2)
+m4_define(linuxsampler_release_build, 2.svn1)
 
 AC_INIT([linuxsampler],[linuxsampler_release_major.linuxsampler_release_minor.linuxsampler_release_build])
 AC_CONFIG_SRCDIR([configure.ac])
@@ -42,8 +42,7 @@ AC_DEFINE_UNQUOTED(LSCP_RELEASE_MINOR, ${LSCP_RELEASE_MINOR}, [LSCP spec minor v
 AM_INIT_AUTOMAKE([subdir-objects])
 AC_PROG_CC
 AC_PROG_CXX
-AC_LIBTOOL_WIN32_DLL
-AC_PROG_LIBTOOL
+LT_INIT([win32-dll])
 AC_CHECK_PROG([FLEX], [flex], [flex], [no])
 if test "$FLEX" = "no"; then
   AC_MSG_ERROR([Flex is required but not installed. Please install Flex.])
