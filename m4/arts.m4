@@ -26,7 +26,7 @@ AC_ARG_ENABLE(artstest, AC_HELP_STRING([--disable-artstest], [do not try to comp
   fi
 
   AC_LANG_SAVE
-  AC_LANG_C
+  AC_LANG([C])
 
   AC_PATH_TOOL(ARTS_CONFIG, artsc-config, no)
   
