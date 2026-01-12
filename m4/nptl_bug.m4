@@ -21,7 +21,8 @@ AC_DEFUN([ACX_NPTL_GLIBC_BUG],
   AC_LANG_SAVE
   AC_LANG([C])
 
-  AC_TRY_RUN([
+  AC_RUN_IFELSE([
+    AC_LANG_SOURCE([
 
 #include <stdlib.h>
 
@@ -98,7 +99,7 @@ int main(void) {
     return 0;
 }
 #endif /* WIN32 */
-
+    ])
   ],[
     AC_MSG_RESULT(no)
     ifelse([$2], , :, [$2])
