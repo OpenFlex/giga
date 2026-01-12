@@ -1,6 +1,8 @@
 # require automake (>= 1.5) due to 'dist-bzip2' option
 AUTOMAKE_OPTIONS = 1.5 dist-bzip2
 
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = man src scripts osx Artwork Documentation debian
 
 pkgconfigdir = $(libdir)/pkgconfig

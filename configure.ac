@@ -43,6 +43,8 @@ AM_INIT_AUTOMAKE([subdir-objects])
 AC_PROG_CC
 AC_PROG_CXX
 LT_INIT([win32-dll])
+AC_CONFIG_MACRO_DIRS([m4])
+
 AC_CHECK_PROG([FLEX], [flex], [flex], [no])
 if test "$FLEX" = "no"; then
   AC_MSG_ERROR([Flex is required but not installed. Please install Flex.])

@@ -3,6 +3,8 @@ Version SVN trunk (?)
   * autoconf / automake:
     - Replace deprecated AC_PROG_LIBTOOL and AC_LIBTOOL_WIN32_DLL by
       LT_INIT([win32-dll]).
+    - Explicitly define "m4" subdirectory as project's location of own M4
+      macros (to silence autoconf's messages).
 
 Version 2.4.2 (17 Dec 2025)
 
