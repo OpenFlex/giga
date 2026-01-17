@@ -8,6 +8,8 @@ Version SVN trunk (?)
     - Replace deprecated AC_TRY_LINK by AC_LINK_IFELSE.
     - Replace deprecated AC_HELP_STRING by AS_HELP_STRING.
     - Check for required Perl module XML::Parser.
+    - Revise build of auto generated source files (regression of SVN r4164),
+      which foremost fixes build errors on parallel builds (make -j)
 
   * Test Cases:
     - NKSP tests: split giant src/scriptvm/tests/NKSPCoreLangTest.cpp into
