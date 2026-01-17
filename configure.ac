@@ -55,6 +55,13 @@ AC_CHECK_PROG([PERL], [perl], [perl], [no])
 if test "$PERL" = "no"; then
   AC_MSG_ERROR([Perl script interpreter is required but not installed. Please install Perl.])
 fi
+AC_MSG_CHECKING([for perl module XML::Parser])
+if $PERL -MXML::Parser -e 1 >/dev/null 2>&1; then
+  AC_MSG_RESULT([yes])
+else
+  AC_MSG_RESULT([no])
+  AC_MSG_ERROR([Perl module XML::Parser is required but not installed.])
+fi
 
 AC_SUBST(SHLIB_VERSION_ARG)
 AC_SUBST(SHARED_VERSION_INFO)
