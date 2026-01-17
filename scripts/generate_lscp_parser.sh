@@ -34,11 +34,3 @@ echo "Generating LSCP parser..."
     $BISON_CMD -o lscp.tab.cpp --defines=lscp.tab.h lscp.y
 )
 echo "Done"
-
-echo -n "Updating Documentation/lscp.xml..."
-(cd $SCRIPTS_DIR && ./update_lscp_grammar.pl)
-echo "Done"
-
-echo -n "Generating src/network/lscp_shell_reference.cpp..."
-(cd $SCRIPTS_DIR && ./generate_lscp_shell_reference.pl)
-echo "Done"
