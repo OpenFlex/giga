@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -44,7 +44,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_play_note::checkArgs(VMFnArgs* args,
                                                          std::function<void(String)> err,
-                                                         std::function<void(String)> wrn)
+                                                         std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -354,7 +354,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_note_off::checkArgs(VMFnArgs* args,
                                                         std::function<void(String)> err,
-                                                        std::function<void(String)> wrn)
+                                                        std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -435,7 +435,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_set_event_mark::checkArgs(VMFnArgs* args,
                                                               std::function<void(String)> err,
-                                                              std::function<void(String)> wrn)
+                                                              std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -490,7 +490,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_delete_event_mark::checkArgs(VMFnArgs* args,
                                                                  std::function<void(String)> err,
-                                                                 std::function<void(String)> wrn)
+                                                                 std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -551,7 +551,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_by_marks::checkArgs(VMFnArgs* args,
                                                         std::function<void(String)> err,
-                                                        std::function<void(String)> wrn)
+                                                        std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -968,7 +968,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_change_cutoff::checkArgs(VMFnArgs* args,
                                                              std::function<void(String)> err,
-                                                             std::function<void(String)> wrn)
+                                                             std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -977,7 +977,8 @@ namespace LinuxSampler {
         if (args->argsCount() >= 2) {
             VMNumberExpr* argCutoff = args->arg(1)->asNumber();
             if (argCutoff->unitType() && !argCutoff->isFinal()) {
-                wrn("Argument 2 implies 'final' value when using Hz as unit for cutoff frequency.");
+                wrn(VM_IMPLICIT_FINAL,
+                    "Argument 2 implies 'final' value when using Hz as unit for cutoff frequency.");
             }
         }
     }
@@ -1200,7 +1201,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_change_attack::checkArgs(VMFnArgs* args,
                                                              std::function<void(String)> err,
-                                                             std::function<void(String)> wrn)
+                                                             std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -1209,7 +1210,8 @@ namespace LinuxSampler {
         if (args->argsCount() >= 2) {
             VMNumberExpr* argTime = args->arg(1)->asNumber();
             if (argTime->unitType() && !argTime->isFinal()) {
-                wrn("Argument 2 implies 'final' value when using seconds as unit for attack time.");
+                wrn(VM_IMPLICIT_FINAL,
+                    "Argument 2 implies 'final' value when using seconds as unit for attack time.");
             }
         }
     }
@@ -1336,7 +1338,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_change_decay::checkArgs(VMFnArgs* args,
                                                             std::function<void(String)> err,
-                                                            std::function<void(String)> wrn)
+                                                            std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -1345,7 +1347,8 @@ namespace LinuxSampler {
         if (args->argsCount() >= 2) {
             VMNumberExpr* argTime = args->arg(1)->asNumber();
             if (argTime->unitType() && !argTime->isFinal()) {
-                wrn("Argument 2 implies 'final' value when using seconds as unit for decay time.");
+                wrn(VM_IMPLICIT_FINAL,
+                    "Argument 2 implies 'final' value when using seconds as unit for decay time.");
             }
         }
     }
@@ -1472,7 +1475,7 @@ namespace LinuxSampler {
 
     void InstrumentScriptVMFunction_change_release::checkArgs(VMFnArgs* args,
                                                               std::function<void(String)> err,
-                                                              std::function<void(String)> wrn)
+                                                              std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -1481,7 +1484,8 @@ namespace LinuxSampler {
         if (args->argsCount() >= 2) {
             VMNumberExpr* argTime = args->arg(1)->asNumber();
             if (argTime->unitType() && !argTime->isFinal()) {
-                wrn("Argument 2 implies 'final' value when using seconds as unit for release time.");
+                wrn(VM_IMPLICIT_FINAL,
+                    "Argument 2 implies 'final' value when using seconds as unit for release time.");
             }
         }
     }
@@ -1620,7 +1624,7 @@ namespace LinuxSampler {
 
     void VMChangeSynthParamFunction::checkArgs(VMFnArgs* args,
                                                std::function<void(String)> err,
-                                               std::function<void(String)> wrn)
+                                               std::function<void(VMDiagnosticType_t,String)> wrn)
     {
         // super class checks
         Super::checkArgs(args, err, wrn);
@@ -1629,7 +1633,8 @@ namespace LinuxSampler {
         if (m_unit && m_unit != VM_BEL && args->argsCount() >= 2) {
             VMNumberExpr* arg = args->arg(1)->asNumber();
             if (arg && arg->unitType() && !arg->isFinal()) {
-                wrn("Argument 2 implies 'final' value when unit type " +
+                wrn(VM_IMPLICIT_FINAL,
+                    "Argument 2 implies 'final' value when unit type " +
                     unitTypeStr(arg->unitType()) + " is used.");
             }
         }

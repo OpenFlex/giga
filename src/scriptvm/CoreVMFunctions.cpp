@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2024 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -459,7 +459,7 @@ bool CoreVMFunction_random::acceptsArgType(vmint iArg, ExprType_t type) const {
 
 void CoreVMFunction_random::checkArgs(VMFnArgs* args,
                                       std::function<void(String)> err,
-                                      std::function<void(String)> wrn)
+                                      std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -478,7 +478,8 @@ void CoreVMFunction_random::checkArgs(VMFnArgs* args,
     {
         String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
-        wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
+        wrn(VM_IMPLICIT_FINAL,
+            "Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
 
@@ -557,7 +558,7 @@ bool CoreVMFunction_inc::returnsFinal(VMFnArgs* args) {
 
 void CoreVMFunction_inc::checkArgs(VMFnArgs* args,
                                    std::function<void(String)> err,
-                                   std::function<void(String)> wrn)
+                                   std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -565,7 +566,8 @@ void CoreVMFunction_inc::checkArgs(VMFnArgs* args,
     // own checks ...
     if (args->arg(0)->asNumber()->unitType()) {
         String unitType = unitTypeStr(args->arg(0)->asNumber()->unitType());
-        wrn("Argument has a unit type (" + unitType + "), only the number before the unit will be incremented by one.");
+        wrn(VM_UNIT_INTEGER_OP,
+            "Argument has a unit type (" + unitType + "), only the number before the unit will be incremented by one.");
     }
 }
 
@@ -598,7 +600,7 @@ bool CoreVMFunction_dec::returnsFinal(VMFnArgs* args) {
 
 void CoreVMFunction_dec::checkArgs(VMFnArgs* args,
                                    std::function<void(String)> err,
-                                   std::function<void(String)> wrn)
+                                   std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -606,7 +608,8 @@ void CoreVMFunction_dec::checkArgs(VMFnArgs* args,
     // own checks ...
     if (args->arg(0)->asNumber()->unitType()) {
         String unitType = unitTypeStr(args->arg(0)->asNumber()->unitType());
-        wrn("Argument has a unit type (" + unitType + "), only the number before the unit will be decremented by one.");
+        wrn(VM_UNIT_INTEGER_OP,
+            "Argument has a unit type (" + unitType + "), only the number before the unit will be decremented by one.");
     }
 }
 
@@ -635,7 +638,7 @@ bool CoreVMFunction_in_range::acceptsArgType(vmint iArg, ExprType_t type) const 
 
 void CoreVMFunction_in_range::checkArgs(VMFnArgs* args,
                                         std::function<void(String)> err,
-                                        std::function<void(String)> wrn)
+                                        std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -660,7 +663,8 @@ void CoreVMFunction_in_range::checkArgs(VMFnArgs* args,
         String b = typeStr(args->arg(1)->exprType());
         String c = typeStr(args->arg(2)->exprType());
         String r = typeStr(REAL_EXPR);
-        wrn("Argument 1 is " + a + ", argument 2 is " + b +
+        wrn(VM_IMPLICIT_CAST,
+            "Argument 1 is " + a + ", argument 2 is " + b +
             ", argument 3 is " + c + ", function result will be " + r + ".");
     }
 }
@@ -755,7 +759,7 @@ bool CoreVMFunction_min::acceptsArgType(vmint iArg, ExprType_t type) const {
 
 void CoreVMFunction_min::checkArgs(VMFnArgs* args,
                                    std::function<void(String)> err,
-                                   std::function<void(String)> wrn)
+                                   std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -773,7 +777,8 @@ void CoreVMFunction_min::checkArgs(VMFnArgs* args,
         String a = typeStr(args->arg(0)->exprType());
         String b = typeStr(args->arg(1)->exprType());
         String c = typeStr(REAL_EXPR);
-        wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
+        wrn(VM_IMPLICIT_CAST,
+            "Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
         return;
     }
     if (args->arg(0)->asNumber()->isFinal() !=
@@ -781,7 +786,8 @@ void CoreVMFunction_min::checkArgs(VMFnArgs* args,
     {
         String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
-        wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
+        wrn(VM_IMPLICIT_FINAL,
+            "Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
 
@@ -850,7 +856,7 @@ bool CoreVMFunction_max::acceptsArgType(vmint iArg, ExprType_t type) const {
 
 void CoreVMFunction_max::checkArgs(VMFnArgs* args,
                                    std::function<void(String)> err,
-                                   std::function<void(String)> wrn)
+                                   std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -868,7 +874,8 @@ void CoreVMFunction_max::checkArgs(VMFnArgs* args,
         String a = typeStr(args->arg(0)->exprType());
         String b = typeStr(args->arg(1)->exprType());
         String c = typeStr(REAL_EXPR);
-        wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
+        wrn(VM_IMPLICIT_CAST,
+            "Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be " + c + ".");
         return;
     }
     if (args->arg(0)->asNumber()->isFinal() !=
@@ -876,7 +883,8 @@ void CoreVMFunction_max::checkArgs(VMFnArgs* args,
     {
         String a = args->arg(0)->asNumber()->isFinal() ? "'final'" : "not 'final'";
         String b = args->arg(1)->asNumber()->isFinal() ? "'final'" : "not 'final'";
-        wrn("Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
+        wrn(VM_IMPLICIT_FINAL,
+            "Argument 1 is " + a + ", whereas argument 2 is " + b + ", function result will be final.");
     }
 }
 
@@ -931,7 +939,7 @@ bool CoreVMFunction_array_equal::acceptsArgType(vmint iArg, ExprType_t type) con
 
 void CoreVMFunction_array_equal::checkArgs(VMFnArgs* args,
                                            std::function<void(String)> err,
-                                           std::function<void(String)> wrn)
+                                           std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);
@@ -946,7 +954,8 @@ void CoreVMFunction_array_equal::checkArgs(VMFnArgs* args,
     if (args->arg(0)->asArray()->arraySize() !=
         args->arg(1)->asArray()->arraySize())
     {
-        wrn("Result of function call is always false, since the passed two arrays were declared with different array sizes.");
+        wrn(VM_REDUNDANT_FUNCTION_USE,
+            "Result of function call is always false, since the passed two arrays were declared with different array sizes.");
     }
 }
 
@@ -1028,7 +1037,7 @@ bool CoreVMFunction_search::acceptsArgType(vmint iArg, ExprType_t type) const {
 
 void CoreVMFunction_search::checkArgs(VMFnArgs* args,
                                       std::function<void(String)> err,
-                                      std::function<void(String)> wrn)
+                                      std::function<void(VMDiagnosticType_t,String)> wrn)
 {
     // super class checks
     Super::checkArgs(args, err, wrn);

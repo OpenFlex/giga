@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2020 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -293,7 +293,7 @@ public:
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -326,7 +326,7 @@ public:
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -346,7 +346,7 @@ public:
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     bool modifiesArg(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -365,7 +365,7 @@ public:
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -441,7 +441,7 @@ public:
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -461,7 +461,7 @@ public:
     bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE { return true; }
     bool acceptsArgFinal(vmint iArg) const OVERRIDE { return true; }
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -477,7 +477,7 @@ public:
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 
@@ -493,7 +493,7 @@ public:
     vmint maxAllowedArgs() const OVERRIDE { return 2; }
     bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
     void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                                   std::function<void(String)> wrn) OVERRIDE;
+                                   std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
     VMFnResult* exec(VMFnArgs* args) OVERRIDE;
 };
 

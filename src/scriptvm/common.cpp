@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2025 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -12,6 +12,55 @@
 #include "editor/SourceToken.h"
 
 namespace LinuxSampler {
+
+    ///////////////////////////////////////////////////////////////////////
+    // functions
+
+    std::vector<VMDiagnosticType_t> allDiagnosticTypes() {
+        return {
+            VM_IGNORED_FINAL,
+            VM_IGNORED_UNIT,
+            VM_IMPLICIT_CAST,
+            VM_IMPLICIT_FINAL,
+            VM_INCOMPLETE_INIT,
+            VM_NO_STATEMENT,
+            VM_OUT_OF_BOUNDS,
+            VM_REDUNDANT_FUNCTION_USE,
+            VM_REDUNDANT_PREPROC_SET,
+            VM_UNIT_INTEGER_OP,
+        };
+    }
+
+    String diagnosticTypeStr(VMDiagnosticType_t type) {
+        switch (type) {
+            case VM_NO_DIAGNOSTIC_TYPE:     return "";
+            case VM_IGNORED_FINAL:          return "ignored-final";
+            case VM_IGNORED_UNIT:           return "ignored-unit";
+            case VM_IMPLICIT_CAST:          return "implicit-cast";
+            case VM_IMPLICIT_FINAL:         return "implicit-final";
+            case VM_INCOMPLETE_INIT:        return "incomplete-init";
+            case VM_NO_STATEMENT:           return "no-statement";
+            case VM_OUT_OF_BOUNDS:          return "out-of-bounds";
+            case VM_REDUNDANT_FUNCTION_USE: return "redundant-function-use";
+            case VM_REDUNDANT_PREPROC_SET:  return "redundant-preproc-set";
+            case VM_UNIT_INTEGER_OP:        return "unit-integer-op";
+        }
+        return "";
+    }
+
+    VMDiagnosticType_t diagnosticType(const String& type) {
+        if (type == "ignored-final")           return VM_IGNORED_FINAL;
+        if (type == "ignored-unit")            return VM_IGNORED_UNIT;
+        if (type == "implicit-cast")           return VM_IMPLICIT_CAST;
+        if (type == "implicit-final")          return VM_IMPLICIT_FINAL;
+        if (type == "incomplete-init")         return VM_INCOMPLETE_INIT;
+        if (type == "no-statement")            return VM_NO_STATEMENT;
+        if (type == "out-of-bounds")           return VM_OUT_OF_BOUNDS;
+        if (type == "redundant-function-use")  return VM_REDUNDANT_FUNCTION_USE;
+        if (type == "redundant-preproc-set")   return VM_REDUNDANT_PREPROC_SET;
+        if (type == "unit-integer-op")         return VM_UNIT_INTEGER_OP;
+        return VM_NO_DIAGNOSTIC_TYPE;
+    }
 
     ///////////////////////////////////////////////////////////////////////
     // class 'VMUnit'
@@ -109,7 +158,7 @@ namespace LinuxSampler {
 
     void VMFunction::checkArgs(VMFnArgs* args,
                                std::function<void(String)> err,
-                               std::function<void(String)> wrn)
+                               std::function<void(VMDiagnosticType_t,String)> wrn)
     {
     }
 

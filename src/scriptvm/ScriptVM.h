@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2025 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -324,6 +324,22 @@ namespace LinuxSampler {
         VMDeploymentCase getDeploymentCase() const;
 
         /**
+         * Turns the requested parser warning on or off.
+         *
+         * @param diagnosticType - parser warning type to be altered
+         * @param b - true: enable requested warning type [default],
+         *            false: disable requested warning type
+         */
+        void setWarningEnabled(VMDiagnosticType_t diagnosticType, bool b = true);
+
+        /**
+         * Returns true if the requested parser warning is turned on.
+         *
+         * @param diagnosticType - requested parser warning type
+         */
+        bool isWarningEnabled(VMDiagnosticType_t diagnosticType) const;
+
+        /**
          * Enables or disables automatic suspension of scripts by the VM.
          * If automatic suspension is enabled then scripts are monitored
          * regarding their execution time and in case they are executing
@@ -384,6 +400,7 @@ namespace LinuxSampler {
         bool m_autoSuspend;
         bool m_acceptExitRes;
         VMDeploymentCase m_deployment;
+        VMDiagnosticType_t m_diagnostics;
         class CoreVMFunction_message* m_fnMessage;
         class CoreVMFunction_exit* m_fnExit;
         class CoreVMFunction_wait* m_fnWait;

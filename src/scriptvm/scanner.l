@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2017 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2018-2025 Christian Schoenebeck
+ * Copyright (c) 2018-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -47,14 +47,17 @@ static void scanner_error(YYLTYPE* locp, LinuxSampler::ParserContext* context, c
                     err);
 }
 
-static void scanner_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context, const char* txt) {
+static void scanner_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context,
+                            LinuxSampler::VMDiagnosticType_t diagnosticType,
+                            const char* txt)
+{
     context->addWrn(locp->first_line, locp->last_line, locp->first_column,
                     locp->last_column, locp->first_byte, locp->length_bytes,
-                    txt);
+                    diagnosticType, txt);
 }
 
 #define SCANNER_ERR(txt)  scanner_error(yylloc, yyextra, txt)
-#define SCANNER_WRN(txt)  scanner_warning(yylloc, yyextra, txt)
+#define SCANNER_WRN(diag,txt)  scanner_warning(yylloc, yyextra, diag, txt)
 
 // shut up warning that 'register' keyword is deprecated as of C++11
 #if defined(__cplusplus) && __cplusplus >= 201103L
@@ -248,7 +251,8 @@ UNIT     (s|(Hz)|B)
     //printf("preproc set condition '%s'\n", yytext);
     bool success = yyextra->setPreprocessorCondition(yytext);
     if (!success) {
-        SCANNER_WRN((String("Preprocessor: Condition '") +
+        SCANNER_WRN(VM_REDUNDANT_PREPROC_SET,
+                    (String("Preprocessor: Condition '") +
                     yytext + "' is already set.").c_str());
     }
 }

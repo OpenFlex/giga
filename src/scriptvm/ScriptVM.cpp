@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2025 Christian Schoenebeck
+ * Copyright (c) 2014 - 2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -210,7 +210,8 @@ namespace LinuxSampler {
 
     ScriptVM::ScriptVM() :
         m_eventHandler(NULL), m_parserContext(NULL), m_autoSuspend(true),
-        m_acceptExitRes(false), m_deployment(VM_PRODUCTION)
+        m_acceptExitRes(false), m_deployment(VM_PRODUCTION),
+        m_diagnostics(defaultDiagnostics())
     {
         m_fnMessage = new CoreVMFunction_message;
         m_fnExit = new CoreVMFunction_exit(this);
@@ -360,6 +361,8 @@ namespace LinuxSampler {
         ParserContext* context = new ParserContext(this);
         //printf("parserCtx=0x%lx\n", (uint64_t)context);
         std::istringstream iss(s);
+
+        context->diagnostics = m_diagnostics;
 
         context->registerBuiltInConstIntVariables( builtInConstIntVariables() );
         context->registerBuiltInConstRealVariables( builtInConstRealVariables() );
@@ -584,6 +587,22 @@ namespace LinuxSampler {
 
     VMDeploymentCase ScriptVM::getDeploymentCase() const {
         return m_deployment;
+    }
+
+    void ScriptVM::setWarningEnabled(VMDiagnosticType_t diagnosticType, bool b) {
+        if (!diagnosticType) return;
+        if (b)
+            m_diagnostics = static_cast<VMDiagnosticType_t>(
+                m_diagnostics | diagnosticType
+            );
+        else
+            m_diagnostics = static_cast<VMDiagnosticType_t>(
+                m_diagnostics & ~(diagnosticType)
+            );
+    }
+
+    bool ScriptVM::isWarningEnabled(VMDiagnosticType_t diagnosticType) const {
+        return m_diagnostics & diagnosticType;
     }
 
     void ScriptVM::setAutoSuspendEnabled(bool b) {

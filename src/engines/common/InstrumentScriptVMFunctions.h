@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014 - 2020 Christian Schoenebeck
+ * Copyright (c) 2014 - 2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -31,7 +31,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitType(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -106,7 +106,7 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -120,7 +120,7 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -134,7 +134,7 @@ namespace LinuxSampler {
         vmint maxAllowedArgs() const OVERRIDE { return 2; }
         bool acceptsArgType(vmint iArg, ExprType_t type) const OVERRIDE { return type == INT_EXPR;}
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -152,7 +152,7 @@ namespace LinuxSampler {
         bool modifiesArg(vmint iArg) const OVERRIDE { return false; }
         ExprType_t returnType(VMFnArgs* args) OVERRIDE { return INT_ARR_EXPR; }
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* allocResult(VMFnArgs* args) OVERRIDE;
         void bindResult(VMFnResult* res) OVERRIDE;
         VMFnResult* boundResult() const OVERRIDE;
@@ -228,7 +228,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -258,7 +258,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -276,7 +276,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -294,7 +294,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
         VMFnResult* exec(VMFnArgs* args) OVERRIDE;
     protected:
         InstrumentScriptVM* m_vm;
@@ -321,7 +321,7 @@ namespace LinuxSampler {
         bool acceptsArgUnitPrefix(vmint iArg, StdUnit_t type) const OVERRIDE;
         bool acceptsArgFinal(vmint iArg) const OVERRIDE;
         void checkArgs(VMFnArgs* args, std::function<void(String)> err,
-                       std::function<void(String)> wrn) OVERRIDE;
+                       std::function<void(VMDiagnosticType_t,String)> wrn) OVERRIDE;
 
         template<class T_NoteParamType, T_NoteParamType NoteBase::_Override::*T_noteParam,
                 vmint T_synthParam,

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2025 Christian Schoenebeck
+ * Copyright (c) 2014-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -186,6 +186,38 @@ namespace LinuxSampler {
         VM_AUTOMATED_TESTS,  ///< VM is running as part of fully automated test cases.
         VM_LIVE_TESTING,     ///< VM is currently being tested manually by a person.
         VM_PRODUCTION,       ///< VM is currently running in a production environment.
+    };
+
+    /** @brief Diagnostic flags supported by parser.
+     *
+     * The following parser issues are optional parser warnings that can be
+     * turned on or off.
+     *
+     * @see ScriptVM::setWarningEnabled()
+     */
+    enum VMDiagnosticType_t {
+        /// No issue or issue not covered by any of the listed diagnostic flags.
+        VM_NO_DIAGNOSTIC_TYPE = 0,
+        /// Final operator ("!") is ignored.
+        VM_IGNORED_FINAL = 1,
+        /// Standard measuring unit is ignored as irrelevant for statement.
+        VM_IGNORED_UNIT = (1<<1),
+        /// Automatic type conversion is performed.
+        VM_IMPLICIT_CAST = (1<<2),
+        /// Automatic "finalness" is applied.
+        VM_IMPLICIT_FINAL = (1<<3),
+        /// Array initialization is missing scalar values for given array size.
+        VM_INCOMPLETE_INIT = (1<<4),
+        /// Is not a statement.
+        VM_NO_STATEMENT = (1<<5),
+        /// Array access beyond size of array.
+        VM_OUT_OF_BOUNDS = (1<<6),
+        /// Possibly unnecessary use of function.
+        VM_REDUNDANT_FUNCTION_USE = (1<<7),
+        /// Redundant proprocessor SET_CONDITION(x) as condition is already set.
+        VM_REDUNDANT_PREPROC_SET = (1<<8),
+        /// Integer operation is applied on an expression containing a unit.
+        VM_UNIT_INTEGER_OP = (1<<9),
     };
 
     // just symbol prototyping
@@ -1083,7 +1115,7 @@ namespace LinuxSampler {
          */
         virtual void checkArgs(VMFnArgs* args,
                                std::function<void(String)> err,
-                               std::function<void(String)> wrn);
+                               std::function<void(VMDiagnosticType_t,String)> wrn);
 
         /** @brief Allocate storage location for function's result value.
          *
@@ -1823,6 +1855,7 @@ namespace LinuxSampler {
     struct ParserIssue : CodeBlock {
         String txt; ///< Human readable explanation text of the parser issue.
         ParserIssueType_t type; ///< Whether this issue is either a parser error or just a parser warning.
+        VMDiagnosticType_t diagnosticType; ///< Diagnostic flag associated with this issue (if any).
 
         /**
          * Print this issue out to the console (stdio).
@@ -1851,6 +1884,21 @@ namespace LinuxSampler {
          */
         inline bool isWrn() const { return type == PARSER_WARNING; }
     };
+
+    /**
+     * Returns all diagnostic flags supported by parser.
+     */
+    std::vector<VMDiagnosticType_t> allDiagnosticTypes();
+
+    /**
+     * Returns string representation of supplied diagnostic flag.
+     */
+    String diagnosticTypeStr(VMDiagnosticType_t type);
+
+    /**
+     * Returns diagnostic flag for supplied string presentation.
+     */
+    VMDiagnosticType_t diagnosticType(const String& type);
 
     /**
      * Convenience function used for converting an ExprType_t constant to a

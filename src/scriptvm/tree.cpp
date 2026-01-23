@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2020 - 2025 Christian Schoenebeck
+ * Copyright (c) 2020 - 2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -2632,6 +2632,7 @@ void ParserContext::addErr(int firstLine, int lastLine, int firstColumn,
 {
     ParserIssue e;
     e.type = PARSER_ERROR;
+    e.diagnosticType = VM_NO_DIAGNOSTIC_TYPE;
     e.txt = txt;
     e.firstLine = firstLine;
     e.lastLine = lastLine;
@@ -2645,10 +2646,14 @@ void ParserContext::addErr(int firstLine, int lastLine, int firstColumn,
 
 void ParserContext::addWrn(int firstLine, int lastLine, int firstColumn,
                            int lastColumn, int firstByte, int lengthBytes,
-                           const char* txt)
+                           VMDiagnosticType_t diagnostic, const char* txt)
 {
+    if (diagnostic && !(this->diagnostics & diagnostic))
+        return;
+
     ParserIssue w;
     w.type = PARSER_WARNING;
+    w.diagnosticType = diagnostic;
     w.txt = txt;
     w.firstLine = firstLine;
     w.lastLine = lastLine;

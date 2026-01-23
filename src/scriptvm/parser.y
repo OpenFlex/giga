@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2017 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2018-2025 Christian Schoenebeck
+ * Copyright (c) 2018-2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -18,12 +18,13 @@
     using namespace LinuxSampler;
 
     void InstrScript_error(YYLTYPE* locp, LinuxSampler::ParserContext* context, const char* err);
-    void InstrScript_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context, const char* txt);
+    void InstrScript_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context,
+                             VMDiagnosticType_t diagnosticType, const char* txt);
     int InstrScript_tnamerr(char* yyres, const char* yystr);
     int InstrScript_lex(YYSTYPE* lvalp, YYLTYPE* llocp, void* scanner);
     #define scanner context->scanner
     #define PARSE_ERR(loc,txt)  yyerror(&loc, context, txt)
-    #define PARSE_WRN(loc,txt)  InstrScript_warning(&loc, context, txt)
+    #define PARSE_WRN(loc,diag,txt)  InstrScript_warning(&loc, context, diag, txt)
     #define PARSE_DROP(loc) \
         context->addPreprocessorComment( \
             loc.first_line, loc.last_line, loc.first_column+1, \
@@ -232,7 +233,8 @@ opt_result:
                 initArgs->argRef(0) : ExpressionRef();
         const ExprType_t declType = exprTypeOfVarName(name);
         if (sizeExpr && sizeExpr->isFinal())
-            PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+            PARSE_WRN(@3, VM_IGNORED_FINAL,
+                      "Final operator '!' is meaningless here.");
         if (context->localVarTable.count(name)) {
             PARSE_ERR(@2, (String("Redeclaration of function result variable '") + name + "'.").c_str());
         } else if ($3 && !$3->isConstExpr()) {
@@ -440,14 +442,14 @@ statements:
         if ($1) {
             if (!isNoOperation($1)) $$->add($1); // filter out NoOperation statements
         } else 
-            PARSE_WRN(@1, "Not a statement.");
+            PARSE_WRN(@1, VM_NO_STATEMENT, "Not a statement.");
     }
     | statements statement  {
         $$ = $1;
         if ($2) {
             if (!isNoOperation($2)) $$->add($2); // filter out NoOperation statements
         } else
-            PARSE_WRN(@2, "Not a statement.");
+            PARSE_WRN(@2, VM_NO_STATEMENT, "Not a statement.");
     }
 
 statement:
@@ -468,9 +470,11 @@ statement:
             IntExprRef expr = $3;
             if (expr->asNumber()->unitType() ||
                 expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'while' loops contains a unit.");
+                PARSE_WRN(@3, VM_IGNORED_UNIT,
+                          "Condition for 'while' loops contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+                PARSE_WRN(@3, VM_IGNORED_FINAL,
+                          "Final operator '!' is meaningless here.");
             $$ = new While(expr, $5);
         } else {
             PARSE_ERR(@3, "Condition for 'while' loops must be integer expression.");
@@ -485,9 +489,11 @@ statement:
             IntExprRef expr = $3;
             if (expr->asNumber()->unitType() ||
                 expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
+                PARSE_WRN(@3, VM_IGNORED_UNIT,
+                          "Condition for 'if' contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+                PARSE_WRN(@3, VM_IGNORED_FINAL,
+                          "Final operator '!' is meaningless here.");
             $$ = new If($3, $5, $7);
         } else {
             PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
@@ -499,9 +505,11 @@ statement:
             IntExprRef expr = $3;
             if (expr->asNumber()->unitType() ||
                 expr->asNumber()->hasUnitFactorEver())
-                PARSE_WRN(@3, "Condition for 'if' contains a unit.");
+                PARSE_WRN(@3, VM_IGNORED_UNIT,
+                          "Condition for 'if' contains a unit.");
             else if (expr->isFinal() && expr->isConstExpr())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+                PARSE_WRN(@3, VM_IGNORED_FINAL,
+                          "Final operator '!' is meaningless here.");
             $$ = new If($3, $5);
         } else {
             PARSE_ERR(@3, "Condition for 'if' must be integer expression.");
@@ -516,7 +524,8 @@ statement:
                 $$ = new SelectCase(new IntLiteral({ .value = 0 }), $3);
             } else {
                 if (expr->isFinal() && expr->isConstExpr())
-                    PARSE_WRN(@2, "Final operator '!' is meaningless here.");
+                    PARSE_WRN(@2, VM_IGNORED_FINAL,
+                              "Final operator '!' is meaningless here.");
                 $$ = new SelectCase(expr, $3);
             }
         } else {
@@ -735,9 +744,11 @@ variable_declaration:
                       " values were assigned." ).c_str());
         } else {
             if (sizeExpr && sizeExpr->isFinal())
-                PARSE_WRN(@5, "Final operator '!' is meaningless here.");
+                PARSE_WRN(@5, VM_IGNORED_FINAL,
+                          "Final operator '!' is meaningless here.");
             if (args && args->argsCount() < size)
-                PARSE_WRN(@5, (String("Array variable '") + name +
+                PARSE_WRN(@5, VM_INCOMPLETE_INIT,
+                          (String("Array variable '") + name +
                           "' was declared with size " + ToString(size) +
                           " but only " + ToString(args->argsCount()) +
                           " values were assigned." ).c_str());
@@ -922,8 +933,9 @@ functioncall:
                 fn->checkArgs(&*args, [&](String err) {
                     PARSE_ERR(@2, (String("Built-in function '") + name + "()': " + err).c_str());
                     argsOK = false;
-                }, [&](String wrn) {
-                    PARSE_WRN(@2, (String("Built-in function '") + name + "()': " + wrn).c_str());
+                }, [&](VMDiagnosticType_t diagnosticType, String wrn) {
+                    PARSE_WRN(@2, diagnosticType,
+                              (String("Built-in function '") + name + "()': " + wrn).c_str());
                 });
             }
             $$ = new FunctionCall(name, args, argsOK ? fn : NULL);
@@ -1058,12 +1070,14 @@ assignment:
         else if ($6->asNumber()->isFinal())
             PARSE_ERR(@6, "Final operator '!' not allowed for array variables.");
         else if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((ArrayExprRef)var)->arraySize())
-            PARSE_WRN(@3, (String("Index ") + ToString($3->asInt()->evalInt()) +
-                          " exceeds size of array variable '" + name +
-                          "' which was declared with size " +
-                          ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
+            PARSE_WRN(@3, VM_OUT_OF_BOUNDS,
+                      (String("Index ") + ToString($3->asInt()->evalInt()) +
+                      " exceeds size of array variable '" + name +
+                      "' which was declared with size " +
+                      ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
         else if ($3->asInt()->isFinal())
-            PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+            PARSE_WRN(@3, VM_IGNORED_FINAL,
+                      "Final operator '!' is meaningless here.");
 
         if (!var) {
             $$ = new NoOperation;
@@ -1129,12 +1143,14 @@ unary_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if ($3->isConstExpr() && $3->asInt()->evalInt() >= ((ArrayExprRef)var)->arraySize())
-                PARSE_WRN(@3, (String("Index ") + ToString($3->asInt()->evalInt()) +
-                               " exceeds size of array variable '" + name +
-                               "' which was declared with size " +
-                               ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
+                PARSE_WRN(@3, VM_OUT_OF_BOUNDS,
+                          (String("Index ") + ToString($3->asInt()->evalInt()) +
+                          " exceeds size of array variable '" + name +
+                          "' which was declared with size " +
+                          ToString(((ArrayExprRef)var)->arraySize()) + ".").c_str());
             else if ($3->asInt()->isFinal())
-                PARSE_WRN(@3, "Final operator '!' is meaningless here.");
+                PARSE_WRN(@3, VM_IGNORED_FINAL,
+                          "Final operator '!' is meaningless here.");
             if (var->exprType() == REAL_ARR_EXPR) {
                 $$ = new RealArrayElement(var, $3);
             } else {
@@ -1165,10 +1181,11 @@ unary_expr:
         } else {
             if ($3->isConstExpr() &&
                 $3->asInt()->evalInt() >= fn->arraySize())
-                PARSE_WRN(@3, ("Index " + ToString($3->asInt()->evalInt()) +
-                               " exceeds size of result of user function '" + fn->functionName() +
-                               "' which was declared to return an array of size " +
-                               ToString(fn->arraySize()) + ".").c_str());
+                PARSE_WRN(@3, VM_OUT_OF_BOUNDS,
+                          ("Index " + ToString($3->asInt()->evalInt()) +
+                          " exceeds size of result of user function '" + fn->functionName() +
+                          "' which was declared to return an array of size " +
+                          ToString(fn->arraySize()) + ".").c_str());
             if (fn->exprType() == REAL_ARR_EXPR) {
                 $$ = new RealArrayElement(fn, $3);
             } else {
@@ -1267,9 +1284,11 @@ logical_or_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asInt()->isFinal() && !rhs->asInt()->isFinal())
-                PARSE_WRN(@3, "Right operand of 'or' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of 'or' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asInt()->isFinal() && rhs->asInt()->isFinal())
-                PARSE_WRN(@1, "Left operand of 'or' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of 'or' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Or(lhs, rhs);
         }
     }
@@ -1295,9 +1314,11 @@ logical_and_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asInt()->isFinal() && !rhs->asInt()->isFinal())
-                PARSE_WRN(@3, "Right operand of 'and' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of 'and' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asInt()->isFinal() && rhs->asInt()->isFinal())
-                PARSE_WRN(@1, "Left operand of 'and' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of 'and' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new And(lhs, rhs);
         }
     }
@@ -1321,9 +1342,11 @@ bitwise_or_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asInt()->isFinal() && !rhs->asInt()->isFinal())
-                PARSE_WRN(@3, "Right operand of '.or.' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '.or.' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asInt()->isFinal() && rhs->asInt()->isFinal())
-                PARSE_WRN(@1, "Left operand of '.or.' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '.or.' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new BitwiseOr(lhs, rhs);
         }
     }
@@ -1349,9 +1372,11 @@ bitwise_and_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asInt()->isFinal() && !rhs->asInt()->isFinal())
-                PARSE_WRN(@3, "Right operand of '.and.' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '.and.' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asInt()->isFinal() && rhs->asInt()->isFinal())
-                PARSE_WRN(@1, "Left operand of '.and.' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '.and.' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new BitwiseAnd(lhs, rhs);
         }
     }
@@ -1374,9 +1399,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '<' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '<' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '<' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '<' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::LESS_THAN, rhs);
         }
     }
@@ -1396,9 +1423,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '>' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '>' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '>' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '>' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::GREATER_THAN, rhs);
         }
     }
@@ -1418,9 +1447,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '<=' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '<=' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '<=' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '<=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::LESS_OR_EQUAL, rhs);
         }
     }
@@ -1440,9 +1471,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '>=' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '>=' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '>=' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '>=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::GREATER_OR_EQUAL, rhs);
         }
     }
@@ -1462,9 +1495,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '=' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '=' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '=' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '=' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::EQUAL, rhs);
         }
     }
@@ -1484,9 +1519,11 @@ rel_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '#' comparison is not 'final', left operand is 'final' though.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '#' comparison is not 'final', left operand is 'final' though.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '#' comparison is not 'final', right operand is 'final' though.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '#' comparison is not 'final', right operand is 'final' though.");
             $$ = new Relation(lhs, Relation::NOT_EQUAL, rhs);
         }
     }
@@ -1513,9 +1550,11 @@ add_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '+' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '+' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '+' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '+' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Add(lhs,rhs);
         }
     }
@@ -1539,9 +1578,11 @@ add_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '-' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '-' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '-' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '-' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Sub(lhs,rhs);
         }
     }
@@ -1568,9 +1609,11 @@ mul_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '*' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '*' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '*' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '*' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Mul(lhs,rhs);
         }
     }
@@ -1600,9 +1643,11 @@ mul_expr:
             $$ = new IntLiteral({ .value = 0 });
         } else {
             if (lhs->asNumber()->isFinal() && !rhs->asNumber()->isFinal())
-                PARSE_WRN(@3, "Right operand of '/' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of '/' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asNumber()->isFinal() && rhs->asNumber()->isFinal())
-                PARSE_WRN(@1, "Left operand of '/' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of '/' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Div(lhs,rhs);
         }
     }
@@ -1621,9 +1666,11 @@ mul_expr:
             if (rhs->asInt()->unitType() || rhs->asInt()->hasUnitFactorEver())
                 PARSE_ERR(@3, "Operands of modulo operator must not use any unit.");
             if (lhs->asInt()->isFinal() && !rhs->asInt()->isFinal())
-                PARSE_WRN(@3, "Right operand of 'mod' operation is not 'final', result will be 'final' though since left operand is 'final'.");
+                PARSE_WRN(@3, VM_IMPLICIT_FINAL,
+                          "Right operand of 'mod' operation is not 'final', result will be 'final' though since left operand is 'final'.");
             else if (!lhs->asInt()->isFinal() && rhs->asInt()->isFinal())
-                PARSE_WRN(@1, "Left operand of 'mod' operation is not 'final', result will be 'final' though since right operand is 'final'.");
+                PARSE_WRN(@1, VM_IMPLICIT_FINAL,
+                          "Left operand of 'mod' operation is not 'final', result will be 'final' though since right operand is 'final'.");
             $$ = new Mod(lhs,rhs);
         }
     }
@@ -1637,11 +1684,13 @@ void InstrScript_error(YYLTYPE* locp, LinuxSampler::ParserContext* context, cons
                     err);
 }
 
-void InstrScript_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context, const char* txt) {
+void InstrScript_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context,
+                         VMDiagnosticType_t diagnosticType, const char* txt)
+{
     //fprintf(stderr, "WRN %d: %s\n", locp->first_line, txt);
     context->addWrn(locp->first_line, locp->last_line, locp->first_column+1,
                     locp->last_column+1, locp->first_byte, locp->length_bytes,
-                    txt);
+                    diagnosticType, txt);
 }
 
 /// Custom implementation of yytnamerr() to ensure quotation is always stripped from token names before printing them to error messages.

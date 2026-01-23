@@ -1,7 +1,7 @@
 /*                                                              -*- c++ -*-
  *
  * Copyright (c) 2014 - 2019 Christian Schoenebeck and Andreas Persson
- * Copyright (c) 2020 - 2025 Christian Schoenebeck
+ * Copyright (c) 2020 - 2026 Christian Schoenebeck
  *
  * http://www.linuxsampler.org
  *
@@ -60,6 +60,22 @@ enum class StackCtx_t : char {
     CURRENT,
     PREVIOUS
 };
+
+constexpr VMDiagnosticType_t defaultDiagnostics() {
+    return static_cast<VMDiagnosticType_t>(
+        VM_IGNORED_FINAL |
+        VM_IGNORED_UNIT |
+        VM_IMPLICIT_CAST |
+        VM_IMPLICIT_FINAL |
+        VM_INCOMPLETE_INIT |
+        VM_NO_STATEMENT |
+        VM_OUT_OF_BOUNDS |
+        VM_REDUNDANT_FUNCTION_USE |
+        VM_REDUNDANT_PREPROC_SET |
+        VM_UNIT_INTEGER_OP |
+        0
+    );
+}
 
 /**
  * Convenience function used for retrieving the (assumed) data type of a given
@@ -1223,6 +1239,7 @@ public:
     void* scanner;
     std::istream* is;
     int nbytes;
+    VMDiagnosticType_t diagnostics;
     std::vector<ParserIssue> vErrors;
     std::vector<ParserIssue> vWarnings;
     std::vector<ParserIssue> vIssues;
@@ -1269,7 +1286,7 @@ public:
     ExecContext* execContext;
 
     ParserContext(VMFunctionProvider* parent) :
-        scanner(NULL), is(NULL), nbytes(0),
+        scanner(NULL), is(NULL), nbytes(0), diagnostics(defaultDiagnostics()),
         globalIntVarCount(0), globalRealVarCount(0), globalStrVarCount(0),
         globalUnitFactorCount(0),
         polyphonicIntVarCount(0), polyphonicRealVarCount(0),
@@ -1294,7 +1311,8 @@ public:
     void addErr(int firstLine, int lastLine, int firstColumn, int lastColumn,
                 int firstByte, int lengthBytes, const char* txt);
     void addWrn(int firstLine, int lastLine, int firstColumn, int lastColumn,
-                int firstByte, int lengthBytes, const char* txt);
+                int firstByte, int lengthBytes, VMDiagnosticType_t diagnostic,
+                const char* txt);
     void addPreprocessorComment(int firstLine, int lastLine, int firstColumn,
                                 int lastColumn, int firstByte, int lengthBytes);
     void createScanner(std::istream* is);

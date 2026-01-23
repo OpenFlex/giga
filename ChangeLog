@@ -11,6 +11,13 @@ Version SVN trunk (?)
     - Revise build of auto generated source files (regression of SVN r4164),
       which foremost fixes build errors on parallel builds (make -j)
 
+  * Real-time instrument scripts:
+    - NKSP parser: allow disablig parser warnings via new C++ API method
+      ScriptVM::setWarningEnabled(), and ScriptVM::isWarningEnabled() to
+      retrieve the current setting.
+    - VM C++ API: add enum VMDiagnosticType_t, as well as functions
+      allDiagnosticTypes(), diagnosticTypeStr() and diagnosticType().
+
   * Test Cases:
     - NKSP tests: split giant src/scriptvm/tests/NKSPCoreLangTest.cpp into
       multiple source files.
