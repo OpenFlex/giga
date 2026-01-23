@@ -313,7 +313,7 @@ namespace LinuxSampler {
          * @param deployment - intended use case for this VM
          *                     (default: VM_PRODUCTION)
          */
-        void setDeploymentCase(VMDeploymentCase deployment);
+        void setDeploymentCase(VMDeploymentCase_t deployment);
 
         /**
          * Returns the current intended use case environment of this virtual
@@ -321,7 +321,7 @@ namespace LinuxSampler {
          *
          * @see setDeploymentCase()
          */
-        VMDeploymentCase getDeploymentCase() const;
+        VMDeploymentCase_t getDeploymentCase() const;
 
         /**
          * Configure the requested parser issue type to be either treated as a
@@ -408,7 +408,7 @@ namespace LinuxSampler {
         ParserContext* m_parserContext;
         bool m_autoSuspend;
         bool m_acceptExitRes;
-        VMDeploymentCase m_deployment;
+        VMDeploymentCase_t m_deployment;
         VMDiagnosticType_t m_errorDiagnostics;
         VMDiagnosticType_t m_warningDiagnostics;
         class CoreVMFunction_message* m_fnMessage;

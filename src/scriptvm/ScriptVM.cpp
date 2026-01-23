@@ -583,11 +583,11 @@ namespace LinuxSampler {
         return m_parserContext->execContext;
     }
 
-    void ScriptVM::setDeploymentCase(VMDeploymentCase deployment) {
+    void ScriptVM::setDeploymentCase(VMDeploymentCase_t deployment) {
         m_deployment = deployment;
     }
 
-    VMDeploymentCase ScriptVM::getDeploymentCase() const {
+    VMDeploymentCase_t ScriptVM::getDeploymentCase() const {
         return m_deployment;
     }
 

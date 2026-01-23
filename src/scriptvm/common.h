@@ -193,11 +193,18 @@ namespace LinuxSampler {
      *
      * @see ScriptVM::setDeploymentCase()
      */
-    enum VMDeploymentCase {
+    enum VMDeploymentCase_t {
         VM_AUTOMATED_TESTS,  ///< VM is running as part of fully automated test cases.
         VM_LIVE_TESTING,     ///< VM is currently being tested manually by a person.
         VM_PRODUCTION,       ///< VM is currently running in a production environment.
     };
+
+    /**
+     * @deprecated This type name is only provided for backward compatibility
+     *             and will be removed. Use its new type name VMDeploymentCase_t
+     *             instead.
+     */
+    typedef VMDeploymentCase_t VMDeploymentCase DEPRECATED_API;
 
     /** @brief Diagnostic flags supported by parser.
      *

@@ -25,6 +25,8 @@ Version SVN trunk (?)
       string to output of warning/error message.
     - VM C++ API: const-ify ParserIssue::dump() and move implementation from
       header to unit.
+    - VM C++ API: rename VMDeploymentCase -> VMDeploymentCase_t (and add
+      deprecated alias for backward compatibility).
 
   * Test Cases:
     - NKSP tests: split giant src/scriptvm/tests/NKSPCoreLangTest.cpp into

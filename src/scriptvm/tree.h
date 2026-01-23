@@ -1403,7 +1403,7 @@ public:
             stringLiteral("") { }
     } exitRes;
     int localDataObjCount;
-    VMDeploymentCase deployment;
+    VMDeploymentCase_t deployment;
 
     ExecContext();
     virtual ~ExecContext();
