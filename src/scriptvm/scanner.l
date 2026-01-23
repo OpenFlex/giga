@@ -41,10 +41,12 @@
     }                                   \
 }
 
+using namespace LinuxSampler;
+
 static void scanner_error(YYLTYPE* locp, LinuxSampler::ParserContext* context, const char* err) {
     context->addErr(locp->first_line, locp->last_line, locp->first_column,
                     locp->last_column, locp->first_byte, locp->length_bytes,
-                    err);
+                    VM_NO_DIAGNOSTIC_TYPE, err);
 }
 
 static void scanner_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context,
@@ -63,8 +65,6 @@ static void scanner_warning(YYLTYPE* locp, LinuxSampler::ParserContext* context,
 #if defined(__cplusplus) && __cplusplus >= 201103L
 # define register
 #endif
-
-using namespace LinuxSampler;
 
 static int countNewLineChars(const char* txt) {
     int n = 0;

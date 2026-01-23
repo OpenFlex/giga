@@ -324,20 +324,29 @@ namespace LinuxSampler {
         VMDeploymentCase getDeploymentCase() const;
 
         /**
-         * Turns the requested parser warning on or off.
+         * Configure the requested parser issue type to be either treated as a
+         * warning, error or not being reported (i.e. suppressed).
          *
-         * @param diagnosticType - parser warning type to be altered
-         * @param b - true: enable requested warning type [default],
-         *            false: disable requested warning type
+         * @param diagnosticType - parser issue type to be altered
+         * @param treatment - how to be treated
          */
-        void setWarningEnabled(VMDiagnosticType_t diagnosticType, bool b = true);
+        void setDiagnostic(VMDiagnosticType_t diagnosticType,
+                           VMDiagnosticResult_t treatment);
 
         /**
-         * Returns true if the requested parser warning is turned on.
+         * Returns how the requested parser issue is going to be treated
+         * (i.e. either as warning, error or suppressed).
          *
-         * @param diagnosticType - requested parser warning type
+         * @param diagnosticType - requested parser issue type
          */
-        bool isWarningEnabled(VMDiagnosticType_t diagnosticType) const;
+        VMDiagnosticResult_t getDiagnostic(VMDiagnosticType_t diagnosticType) const;
+
+        /**
+         * Returns how the requested parser issue is treated by default.
+         *
+         * @param diagnosticType - requested parser issue type
+         */
+        VMDiagnosticResult_t getDiagnosticDefault(VMDiagnosticType_t diagnosticType) const;
 
         /**
          * Enables or disables automatic suspension of scripts by the VM.
@@ -400,7 +409,8 @@ namespace LinuxSampler {
         bool m_autoSuspend;
         bool m_acceptExitRes;
         VMDeploymentCase m_deployment;
-        VMDiagnosticType_t m_diagnostics;
+        VMDiagnosticType_t m_errorDiagnostics;
+        VMDiagnosticType_t m_warningDiagnostics;
         class CoreVMFunction_message* m_fnMessage;
         class CoreVMFunction_exit* m_fnExit;
         class CoreVMFunction_wait* m_fnWait;

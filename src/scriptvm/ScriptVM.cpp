@@ -211,7 +211,8 @@ namespace LinuxSampler {
     ScriptVM::ScriptVM() :
         m_eventHandler(NULL), m_parserContext(NULL), m_autoSuspend(true),
         m_acceptExitRes(false), m_deployment(VM_PRODUCTION),
-        m_diagnostics(defaultDiagnostics())
+        m_errorDiagnostics(defaultErrorDiagnostics()),
+        m_warningDiagnostics(defaultWarningDiagnostics())
     {
         m_fnMessage = new CoreVMFunction_message;
         m_fnExit = new CoreVMFunction_exit(this);
@@ -362,7 +363,8 @@ namespace LinuxSampler {
         //printf("parserCtx=0x%lx\n", (uint64_t)context);
         std::istringstream iss(s);
 
-        context->diagnostics = m_diagnostics;
+        context->errorDiagnostics = m_errorDiagnostics;
+        context->warningDiagnostics = m_warningDiagnostics;
 
         context->registerBuiltInConstIntVariables( builtInConstIntVariables() );
         context->registerBuiltInConstRealVariables( builtInConstRealVariables() );
@@ -589,20 +591,61 @@ namespace LinuxSampler {
         return m_deployment;
     }
 
-    void ScriptVM::setWarningEnabled(VMDiagnosticType_t diagnosticType, bool b) {
-        if (!diagnosticType) return;
-        if (b)
-            m_diagnostics = static_cast<VMDiagnosticType_t>(
-                m_diagnostics | diagnosticType
-            );
-        else
-            m_diagnostics = static_cast<VMDiagnosticType_t>(
-                m_diagnostics & ~(diagnosticType)
-            );
+    inline void setBit(VMDiagnosticType_t& fields, VMDiagnosticType_t bit) {
+        fields = static_cast<VMDiagnosticType_t>(fields | bit);
     }
 
-    bool ScriptVM::isWarningEnabled(VMDiagnosticType_t diagnosticType) const {
-        return m_diagnostics & diagnosticType;
+    inline void clearBit(VMDiagnosticType_t& fields, VMDiagnosticType_t bit) {
+        fields = static_cast<VMDiagnosticType_t>(fields & ~bit);
+    }
+
+    void ScriptVM::setDiagnostic(VMDiagnosticType_t diagnosticType,
+                                 VMDiagnosticResult_t treatment)
+    {
+        if (!diagnosticType) return;
+
+        switch (treatment) {
+            case VM_DIAGNOSTIC_NO_ISSUE:
+                clearBit(m_errorDiagnostics, diagnosticType);
+                clearBit(m_warningDiagnostics, diagnosticType);
+                break;
+            case VM_DIAGNOSTIC_WARNING:
+                clearBit(m_errorDiagnostics, diagnosticType);
+                setBit(m_warningDiagnostics, diagnosticType);
+                break;
+            case VM_DIAGNOSTIC_ERROR:
+                setBit(m_errorDiagnostics, diagnosticType);
+                clearBit(m_warningDiagnostics, diagnosticType);
+                break;
+        }
+    }
+
+    VMDiagnosticResult_t ScriptVM::getDiagnostic(VMDiagnosticType_t diagnosticType) const
+    {
+        if (!diagnosticType)
+            return VM_DIAGNOSTIC_NO_ISSUE;
+
+        if (m_errorDiagnostics & diagnosticType)
+            return VM_DIAGNOSTIC_ERROR;
+
+        if (m_warningDiagnostics & diagnosticType)
+            return VM_DIAGNOSTIC_WARNING;
+
+        return VM_DIAGNOSTIC_NO_ISSUE;
+    }
+
+    VMDiagnosticResult_t ScriptVM::getDiagnosticDefault(VMDiagnosticType_t diagnosticType) const
+    {
+        if (!diagnosticType)
+            return VM_DIAGNOSTIC_NO_ISSUE;
+
+        if (defaultErrorDiagnostics() & diagnosticType)
+            return VM_DIAGNOSTIC_ERROR;
+
+        if (defaultWarningDiagnostics() & diagnosticType)
+            return VM_DIAGNOSTIC_WARNING;
+
+        return VM_DIAGNOSTIC_NO_ISSUE;
     }
 
     void ScriptVM::setAutoSuspendEnabled(bool b) {

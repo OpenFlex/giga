@@ -2628,11 +2628,11 @@ ParserContext::~ParserContext() {
 
 void ParserContext::addErr(int firstLine, int lastLine, int firstColumn,
                            int lastColumn, int firstByte, int lengthBytes,
-                           const char* txt)
+                           VMDiagnosticType_t diagnostic, const char* txt)
 {
     ParserIssue e;
     e.type = PARSER_ERROR;
-    e.diagnosticType = VM_NO_DIAGNOSTIC_TYPE;
+    e.diagnosticType = diagnostic;
     e.txt = txt;
     e.firstLine = firstLine;
     e.lastLine = lastLine;
@@ -2648,7 +2648,13 @@ void ParserContext::addWrn(int firstLine, int lastLine, int firstColumn,
                            int lastColumn, int firstByte, int lengthBytes,
                            VMDiagnosticType_t diagnostic, const char* txt)
 {
-    if (diagnostic && !(this->diagnostics & diagnostic))
+    if (diagnostic && (this->errorDiagnostics & diagnostic)) {
+        addErr(firstLine, lastLine, firstColumn, lastColumn,
+               firstByte, lengthBytes, diagnostic, txt);
+        return;
+    }
+
+    if (diagnostic && !(this->warningDiagnostics & diagnostic))
         return;
 
     ParserIssue w;

@@ -53,6 +53,17 @@ namespace LinuxSampler {
         PARSER_WARNING ///< Script parser encountered a warning, the script may be executed if desired, but the script may not necessarily behave as originally intended by the script author.
     };
 
+    /**
+     * Defines the treatment of a configurable parser issue. That is whether the
+     * identified issue shall be treated as warning, error or not being
+     * reported.
+     */
+    enum VMDiagnosticResult_t {
+        VM_DIAGNOSTIC_NO_ISSUE, ///< Don't report the identified issue.
+        VM_DIAGNOSTIC_WARNING,  ///< Report the identified issue as a warning.
+        VM_DIAGNOSTIC_ERROR     ///< Report the identified issue as an error.
+    };
+
     /** @brief Expression's data type.
      *
      * Identifies to which data type an expression within a script evaluates to.
@@ -191,9 +202,9 @@ namespace LinuxSampler {
     /** @brief Diagnostic flags supported by parser.
      *
      * The following parser issues are optional parser warnings that can be
-     * turned on or off.
+     * turned on or off, or be promoted to parser errors.
      *
-     * @see ScriptVM::setWarningEnabled()
+     * @see ScriptVM::setDiagnostic()
      */
     enum VMDiagnosticType_t {
         /// No issue or issue not covered by any of the listed diagnostic flags.

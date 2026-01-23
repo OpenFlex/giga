@@ -61,7 +61,13 @@ enum class StackCtx_t : char {
     PREVIOUS
 };
 
-constexpr VMDiagnosticType_t defaultDiagnostics() {
+constexpr VMDiagnosticType_t defaultErrorDiagnostics() {
+    return static_cast<VMDiagnosticType_t>(
+        0
+    );
+}
+
+constexpr VMDiagnosticType_t defaultWarningDiagnostics() {
     return static_cast<VMDiagnosticType_t>(
         VM_IGNORED_FINAL |
         VM_IGNORED_UNIT |
@@ -1239,7 +1245,8 @@ public:
     void* scanner;
     std::istream* is;
     int nbytes;
-    VMDiagnosticType_t diagnostics;
+    VMDiagnosticType_t errorDiagnostics;
+    VMDiagnosticType_t warningDiagnostics;
     std::vector<ParserIssue> vErrors;
     std::vector<ParserIssue> vWarnings;
     std::vector<ParserIssue> vIssues;
@@ -1286,7 +1293,9 @@ public:
     ExecContext* execContext;
 
     ParserContext(VMFunctionProvider* parent) :
-        scanner(NULL), is(NULL), nbytes(0), diagnostics(defaultDiagnostics()),
+        scanner(NULL), is(NULL), nbytes(0),
+        errorDiagnostics(defaultErrorDiagnostics()),
+        warningDiagnostics(defaultWarningDiagnostics()),
         globalIntVarCount(0), globalRealVarCount(0), globalStrVarCount(0),
         globalUnitFactorCount(0),
         polyphonicIntVarCount(0), polyphonicRealVarCount(0),
@@ -1309,7 +1318,8 @@ public:
     uint localDataSizePadded() const;
     void dropLocalVariables();
     void addErr(int firstLine, int lastLine, int firstColumn, int lastColumn,
-                int firstByte, int lengthBytes, const char* txt);
+                int firstByte, int lengthBytes, VMDiagnosticType_t diagnostic,
+                const char* txt);
     void addWrn(int firstLine, int lastLine, int firstColumn, int lastColumn,
                 int firstByte, int lengthBytes, VMDiagnosticType_t diagnostic,
                 const char* txt);
