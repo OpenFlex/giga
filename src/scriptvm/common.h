@@ -1869,18 +1869,9 @@ namespace LinuxSampler {
         VMDiagnosticType_t diagnosticType; ///< Diagnostic flag associated with this issue (if any).
 
         /**
-         * Print this issue out to the console (stdio).
+         * Print this issue out to the console (stdout).
          */
-        inline void dump() {
-            switch (type) {
-                case PARSER_ERROR:
-                    printf("[ERROR] line %d, column %d: %s\n", firstLine, firstColumn, txt.c_str());
-                    break;
-                case PARSER_WARNING:
-                    printf("[Warning] line %d, column %d: %s\n", firstLine, firstColumn, txt.c_str());
-                    break;
-            }
-        }
+        void dump() const;
 
         /**
          * Returns true if this issue is a parser error. In this case the parsed

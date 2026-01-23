@@ -21,6 +21,10 @@ Version SVN trunk (?)
       the default handling (warning, error, suppressed) for the requested
       parser issue type.
     - VM C++ API: add enum VMDiagnosticResult_t.
+    - VM C++ API: ParserIssue::dump(): append diagnostic type (in brackets) as
+      string to output of warning/error message.
+    - VM C++ API: const-ify ParserIssue::dump() and move implementation from
+      header to unit.
 
   * Test Cases:
     - NKSP tests: split giant src/scriptvm/tests/NKSPCoreLangTest.cpp into

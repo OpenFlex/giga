@@ -252,6 +252,31 @@ namespace LinuxSampler {
     }
 
     ///////////////////////////////////////////////////////////////////////
+    // class 'ParserIssue'
+
+    static String _bracketStr(VMDiagnosticType_t type) {
+        if (!type) return "";
+        String s = diagnosticTypeStr(type);
+        if (s.empty()) return "";
+        return " [" + s + "]";
+    }
+
+    void ParserIssue::dump() const {
+        switch (type) {
+            case PARSER_ERROR:
+                printf("[ERROR] line %d, column %d: %s%s\n",
+                       firstLine, firstColumn, txt.c_str(),
+                       _bracketStr(diagnosticType).c_str());
+                break;
+            case PARSER_WARNING:
+                printf("[Warning] line %d, column %d: %s%s\n",
+                       firstLine, firstColumn, txt.c_str(),
+                       _bracketStr(diagnosticType).c_str());
+                break;
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////
     // class 'VMSourceToken'
 
     VMSourceToken::VMSourceToken() : m_token(NULL) {
