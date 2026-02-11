@@ -27,6 +27,8 @@ Version SVN trunk (?)
       header to unit.
     - VM C++ API: rename VMDeploymentCase -> VMDeploymentCase_t (and add
       deprecated alias for backward compatibility).
+    - NKSP parser: fix empty scripts to be accepted as valid scripts as well
+      (i.e. fix them having caused a syntax error).
 
   * Test Cases:
     - NKSP tests: split giant src/scriptvm/tests/NKSPCoreLangTest.cpp into

@@ -97,7 +97,7 @@
 %token END_OF_FILE 0 "end of file"
 %token UNKNOWN_CHAR "unknown character"
 
-%type <nEventHandlers> script sections
+%type <nEventHandlers> script opt_sections sections
 %type <nEventHandler> section eventhandler
 %type <nStatements> statements opt_statements
 %type <nStatement> statement assignment variable_declaration global_variable_declaration
@@ -115,8 +115,16 @@
 %%
 
 script:
-    sections  {
+    opt_sections  {
         $$ = context->handlers = $1;
+    }
+
+opt_sections:
+    /* epsilon (empty argument) */  {
+        $$ = new EventHandlers();
+    }
+    | sections  {
+        $$ = $1;
     }
 
 sections:
