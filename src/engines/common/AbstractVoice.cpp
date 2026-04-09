@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2020 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2026 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2013-2017 Andreas Persson                               *
  *                                                                         *
@@ -94,7 +94,7 @@ namespace LinuxSampler {
      *           (either due to an error or e.g. because no region is
      *           defined for the given key)
      */
-    int AbstractVoice::Trigger (
+    int AbstractVoice::Trigger(
         AbstractEngineChannel*  pEngineChannel,
         Pool<Event>::Iterator&  itNoteOnEvent,
         int                     PitchBend,

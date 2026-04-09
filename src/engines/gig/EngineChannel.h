@@ -3,9 +3,9 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2008 Christian Schoenebeck                       *
- *   Copyright (C) 2009 - 2012 Christian Schoenebeck and Grigor Iliev      *
- *   Copyright (C) 2012 - 2016 Christian Schoenebeck and Andreas Persson   *
+ *   Copyright (C) 2005 - 2026 Christian Schoenebeck                       *
+ *   Copyright (C) 2009 - 2012 Grigor Iliev                                *
+ *   Copyright (C) 2012 - 2016 Andreas Persson                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -47,7 +47,9 @@ namespace LinuxSampler { namespace gig {
             virtual void ResetInternal(bool bResetEngine) OVERRIDE;
             virtual String InstrumentFileName() OVERRIDE;
             virtual String InstrumentFileName(int index) OVERRIDE;
-
+#if CONFIG_PRELISTEN_FEATURE
+            virtual void SendPrelisten(void* pStruct, String sStructType, bool bOn, uint8_t iKey, uint8_t iVelocity) OVERRIDE;
+#endif
             virtual AbstractEngine::Format GetEngineFormat() OVERRIDE;
 
             void reloadScript(::gig::Script* script);

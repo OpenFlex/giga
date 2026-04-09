@@ -11,6 +11,10 @@ Version SVN trunk (?)
     - Revise build of auto generated source files (regression of SVN r4164),
       which foremost fixes build errors on parallel builds (make -j)
 
+  * Instrument Editor API:
+    - Implement "prelisten" feature which e.g. allows a sound designer to
+      listen to only one specific layer of a multi-layer instrument.
+
   * Real-time instrument scripts:
     - NKSP parser: allow disablig parser warnings or promoting them to errors
       via new C++ API method ScriptVM::setDiagnostic(), and

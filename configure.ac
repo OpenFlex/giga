@@ -3,7 +3,7 @@
 
 m4_define(linuxsampler_release_major, 2)
 m4_define(linuxsampler_release_minor, 4)
-m4_define(linuxsampler_release_build, 2.svn4)
+m4_define(linuxsampler_release_build, 2.svn5)
 
 AC_INIT([linuxsampler],[linuxsampler_release_major.linuxsampler_release_minor.linuxsampler_release_build])
 AC_CONFIG_SRCDIR([configure.ac])
@@ -1307,6 +1307,21 @@ if test "$config_master_volume_sysex_by_port" = "yes"; then
   AC_DEFINE_UNQUOTED(CONFIG_MASTER_VOLUME_SYSEX_BY_PORT, 1, [Define to 1 if you want global volume sysex message only be applied to the respective MIDI port.])
 fi
 
+AC_ARG_ENABLE(prelisten-feature,
+  [  --enable-prelisten-feature
+                          Enable instrument editor prelisten feature, which
+                          allows a sound designer e.g. to only listen to on
+                          specific layer of an instrument while working with an
+                          instrument editor application in live mode, to
+                          immediately understand how the instrument is comprised
+                          exactly (default=yes).],
+  [config_prelisten_feature="$enableval"],
+  [config_prelisten_feature="yes"]
+)
+if test "$config_prelisten_feature" = "yes"; then
+  AC_DEFINE_UNQUOTED(CONFIG_PRELISTEN_FEATURE, 1, [Define to 1 if you want to enable the prelisten feature for instrument editors.])
+fi
+
 AC_ARG_ENABLE(plugin-dir,
   [  --enable-plugin-dir
                           Directory where the sampler shall look for potential plugins,
@@ -1530,6 +1545,7 @@ echo "# Process Muted Channels: ${config_process_muted_channels}"
 echo "# Process All-Notes-Off MIDI message: ${config_process_all_notes_off}"
 echo "# Apply global volume SysEx by MIDI port: ${config_master_volume_sysex_by_port}"
 echo "# Interpolate Volume: ${config_interpolate_volume}"
+echo "# Prelisten Feature: ${config_prelisten_feature}"
 echo "# Instruments database support: ${config_instruments_db}"
 if test "$config_instruments_db" = "yes"; then
 echo "# Instruments DB default location: ${config_default_instruments_db_file}"

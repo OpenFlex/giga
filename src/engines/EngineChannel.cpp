@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2026 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -81,7 +81,11 @@ namespace LinuxSampler {
     EngineChannel::~EngineChannel() {
         delete p;
     }
-    
+
+    void EngineChannel::SendPrelisten(void* pStruct, String sStructType, bool bOn, uint8_t Key, uint8_t Velocity) {
+        dmsg(1,("EngineChannel: Prelisten feature not available for this engine in this build.\n"));
+    }
+
     /**
      * Sometimes an instrument is splitted over several files. For example
      * the GigaStudio format may split an instrument over a certain amount

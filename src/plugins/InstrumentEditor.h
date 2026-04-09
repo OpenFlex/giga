@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2015 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2026 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -208,6 +208,26 @@ namespace LinuxSampler {
          *                    InstrumentManager::LaunchInstrumentEditor()
          */
         void Launch(EngineChannel* pEngineChannel, void* pInstrument, String sTypeName, String sTypeVersion, void* pUserData = NULL);
+
+        /** @brief Trigger or kill a prelistening voice.
+         *
+         * This method may be called by the instrument editor to order the
+         * sampler to issue prelistening of the supplied instrument data
+         * structure. This way a sound designer may e.g. intuitively play only
+         * one layer of an instrument consisting actually several layers, or
+         * playing one specific velocity split. So this is a very useful feature
+         * for sound designers while working on rather complex sounds.
+         *
+         * @param pStruct     - data structure to prelisten
+         * @param sStructType - name of the data structure (i.e. its C++
+         *                      struct or class name)
+         * @param bOn         - @c true for triggering a prelistening voice, or
+         *                      @c false for killing the previously launched
+         *                      prelisten voice
+         * @param Key         - MIDI note number for triggering the voice
+         * @param Velocity    - MIDI velocity number for triggering the voice
+         */
+        void Prelisten(void* pStruct, String sStructType, bool bOn, uint8_t Key, uint8_t Velocity);
 
         /**
          * Returns the EngineChannel for which this instrument editor was

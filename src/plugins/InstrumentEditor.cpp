@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- *   Copyright (C) 2007 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2007 - 2026 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -21,6 +21,7 @@
 #include "InstrumentEditor.h"
 
 #include "../common/global_private.h"
+#include "../engines/EngineChannel.h"
 
 #include <algorithm>
 #include <functional>
@@ -73,6 +74,10 @@ namespace LinuxSampler {
         // done
         StopThread();
         return iResult;
+    }
+
+    void InstrumentEditor::Prelisten(void* pStruct, String sStructType, bool bOn, uint8_t Key, uint8_t Velocity) {
+        pEngineChannel->SendPrelisten(pStruct, sStructType, bOn, Key, Velocity);
     }
 
     EngineChannel* InstrumentEditor::GetEngineChannel() {

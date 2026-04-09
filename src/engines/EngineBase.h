@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2025 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2026 Christian Schoenebeck                         *
  *   Copyright (C) 2009-2012 Grigor Iliev                                  *
  *   Copyright (C) 2012-2017 Andreas Persson                               *
  *                                                                         *
@@ -52,13 +52,28 @@ namespace LinuxSampler {
     class EngineBase: public AbstractEngine, public RegionPools<R>, public NotePool<V> {
 
         public:
+#if CONFIG_PRELISTEN_FEATURE
+            struct PrelistenRequest {
+                EngineChannelBase<V, R, I>*   pEngineChannel;
+                R*                            pRgn;
+                bool                          on;
+                uint8_t                       Key;
+                uint8_t                       Velocity;
+            };
+#endif // CONFIG_PRELISTEN_FEATURE
+
             typedef typename RTList< Note<V> >::Iterator NoteIterator;
             typedef typename RTList<V>::Iterator VoiceIterator;
             typedef typename Pool<V>::Iterator PoolVoiceIterator;
             typedef typename RTList<RR*>::Iterator RootRegionIterator;
             typedef typename MidiKeyboardManager<V>::MidiKey MidiKey;
-            
-            EngineBase() : noteIDPool(GLOBAL_MAX_NOTES), SuspendedRegions(128) {
+
+            EngineBase() :
+#if CONFIG_PRELISTEN_FEATURE
+                prelistenQueue(32),
+#endif
+                noteIDPool(GLOBAL_MAX_NOTES), SuspendedRegions(128)
+            {
                 pDiskThread          = NULL;
                 pNotePool            = new Pool< Note<V> >(GLOBAL_MAX_NOTES);
                 pNotePool->setPoolElementIDsReservedBits(INSTR_SCRIPT_EVENT_ID_RESERVED_BITS);
@@ -167,7 +182,12 @@ namespace LinuxSampler {
                         }
                     }
                 }
-                
+
+                // only used for instrument editor applications
+                #if CONFIG_PRELISTEN_FEATURE
+                ProcessPrelistenEvents();
+                #endif
+
                 // In case scale tuning has been changed, recalculate pitch for
                 // all active voices.
                 ProcessScaleTuningChange();
@@ -620,6 +640,71 @@ namespace LinuxSampler {
                 return pRegionPool[index];
             }
 
+#if CONFIG_PRELISTEN_FEATURE
+
+            void LaunchPrelistenVoice(
+                EngineChannelBase<V, R, I>*   pChannel,
+                R*                            pRgn,
+                uint8_t                       iNoteKey,
+                uint8_t                       iVelocity
+            ) {
+                if (iNoteKey < 0 || iNoteKey > 127) {
+                    dmsg(1,("Engine: Invalid note %d for prelisten event!\n", iNoteKey));
+                    return;
+                }
+
+                Pool<Event>::Iterator itEvent = pGlobalEvents->allocAppend();
+                if (!itEvent) {
+                    dmsg(1,("Engine: Unable to launch prelisten voice (event pool empty)\n"));
+                    return;
+                }
+
+                midi_chan_t midiChan = pChannel->MidiChannel();
+                if (midiChan == midi_chan_all) midiChan = midi_chan_1;
+
+                *itEvent                     = pEventGenerator->CreateEvent();
+                itEvent->Type                = Event::type_note_on;
+                itEvent->Param.Note.Key      = iNoteKey;
+                itEvent->Param.Note.Velocity = iVelocity;
+                itEvent->Param.Note.Channel  = midiChan;
+                itEvent->pEngineChannel      = pChannel;
+
+                MidiKey* pKey = &pChannel->pMIDIKeyInfo[iNoteKey];
+
+                // move note on event to the key's own event list
+                itEvent = itEvent.moveToEndOf(pKey->pEvents);
+
+                note_id_t noteID = LaunchNewNote(pChannel, itEvent);
+                NoteIterator itNote = GetNotePool()->fromID(noteID);
+                if (!itNote) {
+                    // no error message here, since LaunchNewNote() should have printed it already
+                    pGlobalEvents->free(itEvent);
+                    return;
+                }
+
+                PoolVoiceIterator itVoice = GetVoicePool()->allocAppend();
+                if (itVoice) {
+                    InitNewVoice(pChannel, pRgn, itEvent, Voice::type_prelisten, 0, 0, false, false, itVoice);
+                    itVoice.moveToEndOf(itNote->pActiveVoices);
+                } else {
+                    dmsg(1,("Engine: Unable to launch prelisten voice (voice pool empty)\n"));
+                    GetNotePool()->free(itNote);
+                    pGlobalEvents->free(itEvent);
+                }
+            }
+
+            void KillPrelistenVoice(
+                EngineChannelBase<V, R, I>*   pChannel,
+                R*                            pRgn,
+                uint8_t                       iNoteKey,
+                uint8_t                       iVelocity
+            ) {
+                //TODO: only kill the actual prelisten voice (which is marked with Voice::type_prelisten)
+                pChannel->KillAllVoicesImmediately();
+            }
+
+#endif // CONFIG_PRELISTEN_FEATURE
+
             // implementation of abstract methods derived from class 'LinuxSampler::NotePool'
             virtual Pool<V>* GetVoicePool() OVERRIDE { return pVoicePool; }
             virtual Pool< Note<V> >* GetNotePool() OVERRIDE { return pNotePool; }
@@ -676,6 +761,9 @@ namespace LinuxSampler {
             RTList<Event>*               pVoiceStealingQueue;   ///< All voice-launching events which had to be postponed due to free voice shortage.
             Mutex                        ResetInternalMutex;    ///< Mutex to protect the ResetInternal function for concurrent usage (e.g. by the lscp and instrument loader threads).
             int iMaxDiskStreams;
+#if CONFIG_PRELISTEN_FEATURE
+            RingBuffer<PrelistenRequest,false> prelistenQueue;  ///< Only for instrument editor applications: request for prelistening with one specific voice.
+#endif
 
             NoteBase* NoteByID(note_id_t id) OVERRIDE {
                 NoteIterator itNote = GetNotePool()->fromID(id);
@@ -765,6 +853,21 @@ namespace LinuxSampler {
 
                 return newNoteID; // success
             }
+
+#if CONFIG_PRELISTEN_FEATURE
+
+            void ProcessPrelistenEvents() {
+                while (prelistenQueue.read_space()) {
+                    PrelistenRequest r;
+                    prelistenQueue.pop(&r);
+                    if (r.on)
+                        LaunchPrelistenVoice(r.pEngineChannel, r.pRgn, r.Key, r.Velocity);
+                    else
+                        KillPrelistenVoice(r.pEngineChannel, r.pRgn, r.Key, r.Velocity);
+                }
+            }
+
+#endif // CONFIG_PRELISTEN_FEATURE
 
             /**
              * Dispatch and handle all events in this audio fragment for the given
@@ -2640,7 +2743,7 @@ namespace LinuxSampler {
              *           if the voice wasn't triggered (for example when no region is
              *           defined for the given key).
              */
-            virtual PoolVoiceIterator LaunchVoice (
+            virtual PoolVoiceIterator LaunchVoice(
                 EngineChannel*          pEngineChannel,
                 Pool<Event>::Iterator&  itNoteOnEvent,
                 int                     iLayer,

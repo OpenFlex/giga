@@ -3,9 +3,8 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2008 Christian Schoenebeck                         *
- *   Copyright (C) 2009 Christian Schoenebeck and Grigor Iliev             *
- *   Copyright (C) 2014-2016 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2026 Christian Schoenebeck                         *
+ *   Copyright (C) 2009 Grigor Iliev                                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -57,6 +56,7 @@ namespace LinuxSampler { namespace gig {
             virtual void ProcessPolyphonicKeyPressure(LinuxSampler::EngineChannel* pEngineChannel, Pool<Event>::Iterator& itNotePressureEvent) OVERRIDE;
             virtual void CreateInstrumentScriptVM() OVERRIDE;
             friend class Voice;
+            friend class EngineChannel;
 
         protected:
             virtual DiskThread* CreateDiskThread() OVERRIDE;

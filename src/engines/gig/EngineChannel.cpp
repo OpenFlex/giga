@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005 - 2020 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2026 Christian Schoenebeck                       *
  *   Copyright (C) 2009 - 2012 Grigor Iliev                                *
  *   Copyright (C) 2012 - 2016 Andreas Persson                             *
  *                                                                         *
@@ -207,7 +207,33 @@ namespace LinuxSampler { namespace gig {
                     (pInstrument->DimensionKeyRange.high - pInstrument->DimensionKeyRange.low + 1);
         }
     }
-    
+
+#if CONFIG_PRELISTEN_FEATURE
+
+    void EngineChannel::SendPrelisten(void* pStruct, String sStructType, bool bOn, uint8_t iKey, uint8_t iVelocity) {
+        dmsg(2,("EngineChannel::SendPrelisten(%p,'%s',%d,%d,%d)\n", pStruct, sStructType.c_str(), bOn, iKey, iVelocity));
+        if (sStructType == "gig::DimensionRegion") {
+            ::gig::DimensionRegion* pDimRgn = (::gig::DimensionRegion*) pStruct;
+            Engine* engine = dynamic_cast<Engine*>(pEngine);
+
+            Engine::PrelistenRequest r;
+            r.pEngineChannel = this;
+            r.pRgn           = pDimRgn;
+            r.on             = bOn;
+            r.Key            = iKey;
+            r.Velocity       = iVelocity;
+
+            if (!engine->prelistenQueue.push(&r)) {
+                dmsg(1,("Engine: prelistening queue full!\n"));
+                return;
+            }
+        } else {
+            dmsg(1,("Engine: prelistening of unknown structure '%s' requested. This is a bug!\n", sStructType.c_str()));
+        }
+    }
+
+#endif // CONFIG_PRELISTEN_FEATURE
+
     String EngineChannel::InstrumentFileName() {
         return EngineChannelBase<Voice, ::gig::DimensionRegion, ::gig::Instrument>::InstrumentFileName();
     }

@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003,2004 by Benno Senoner and Christian Schoenebeck    *
- *   Copyright (C) 2005-2011 Christian Schoenebeck                         *
+ *   Copyright (C) 2005-2026 Christian Schoenebeck                         *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -52,7 +52,10 @@ namespace LinuxSampler {
                 type_release_trigger_required = 1 << 1,  ///< If the key of this voice will be released, it causes a release triggered voice to be spawned
                 type_release_trigger = 1 << 2,           ///< Release triggered voice which cannot be killed by releasing its key
                 type_one_shot = 1 << 3,                  ///< Voice should not be released by note off
-                type_controller_triggered = 1 << 4       ///< Voice is triggered by MIDI CC instead of a note on
+                type_controller_triggered = 1 << 4,      ///< Voice is triggered by MIDI CC instead of a note on
+                #if CONFIG_PRELISTEN_FEATURE
+                type_prelisten = 1 << 5,                 ///< Voice was triggered by an instrument editor for prelistening only one specific aspect of the instrument (e.g. only one layer).
+                #endif
             };
 
             struct PitchInfo {
