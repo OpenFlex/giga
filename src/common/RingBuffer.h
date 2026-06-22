@@ -3,7 +3,7 @@
  *   LinuxSampler - modular, streaming capable sampler                     *
  *                                                                         *
  *   Copyright (C) 2003, 2004 by Benno Senoner and Christian Schoenebeck   *
- *   Copyright (C) 2005 - 2025 Christian Schoenebeck                       *
+ *   Copyright (C) 2005 - 2026 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -87,9 +87,12 @@ public:
     void resize(int sz, int wrap_elements = -1) {
         if (wrap_elements == -1)
             wrap_elements = this->wrap_elements;
-        
-        delete [] buf;
-        
+
+        // check is usually redundant, it just matters for custom new/delete
+        // operator implementations not being standard compliant
+        if (buf)
+            delete [] buf;
+
         _allocBuffer(sz, wrap_elements);
     }
 
@@ -454,6 +457,17 @@ public:
         // the write-with-wrap functions need wrap_elements extra
         // space in the buffer to be able to copy the wrap space
         sz += wrap_elements;
+
+        // special case: the RingBuffer might be initialized in application code
+        // with size == 0 or size == 1 first, and then resized at a later point
+        // (in those two particular cases we would otherwise end up with an
+        // unrequested size of 2 below instead)
+        if (sz <= 1) {
+            size = sz;
+            size_mask = 1;
+            buf = new T[size + wrap_elements];
+            return;
+        }
 
         int power_of_two;
         for (power_of_two = 1;
