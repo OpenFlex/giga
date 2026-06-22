@@ -1,7 +1,7 @@
 /***************************************************************************
  *                                                                         *
  *   Copyright (C) 2007 - 2009 Grigor Iliev                                *
- *   Copyright (C) 2016 Christian Schoenebeck                              *
+ *   Copyright (C) 2016 - 2026 Christian Schoenebeck                       *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -39,7 +39,9 @@ namespace LinuxSampler {
              * Registers the specified listener for receiving event messages.
              */
             void AddListener(L l) {
-                 vListenerList.push_back(l);
+                for (const auto it : vListenerList)
+                    if (it == l) return;
+                vListenerList.push_back(l);
             }
 
             /**

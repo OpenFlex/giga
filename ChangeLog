@@ -13,6 +13,8 @@ Version SVN trunk (?)
 
   * general changes:
     - RingBuffer: fix undefined behaviour in case of buffer size 0 or 1.
+    - EventListeners: fix AddListener() by preventing internal listeners
+      from being accidentally registered more than once.
 
   * Instrument Editor API:
     - Implement "prelisten" feature which e.g. allows a sound designer to
